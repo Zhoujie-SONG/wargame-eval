@@ -9,6 +9,7 @@ bad (cannot proceed). A step is blocked by any bad check, warning on any warn ch
 from app.db import db
 from app.services import competition as comp
 from app.services import submissions as subs
+from app.services import agent_runtime
 from app.services.dataset import overview
 
 ORDER = ('dataset', 'submissions', 'batches', 'analytics')
@@ -65,9 +66,25 @@ def _submissions(all_subs, roster):
     if not selected:
         return _step('submissions', [_check('bad', '名单为空，请至少选择一支队伍')], '')
     checks = [_check('ok', f'已选 {len(selected)} 支队伍')]
-    broken = [s['team_name'] for s in selected if not s['available']]
+    agents = [s for s in selected if s.get('submission_type') == 'agent']
+    broken = [s['team_name'] for s in selected if not s['available'] and s.get('submission_type') != 'agent']
     if broken:
         checks.append(_check('bad', f'模型或 Prompt 缺失：{_names(broken)}'))
+    broken_agents = [s['team_name'] for s in agents if not s['available']]
+    if broken_agents:
+        checks.append(_check('bad', f'模型或参赛程序缺失：{_names(broken_agents)}'))
+    if agents:
+        pending = [s['team_name'] for s in agents if s.get('selftest_status') != 'passed']
+        checks.append(_check('bad', f'参赛程序尚未通过离线自检：{_names(pending)}') if pending
+                      else _check('ok', '所选参赛程序均已通过离线自检'))
+        try:
+            runtime = agent_runtime.runtime_status()
+        except Exception:
+            runtime = {'available': False, 'reason': 'Docker 隔离环境检查失败，请检查服务后刷新'}
+        checks.append(_check('ok', '参赛程序 Docker 隔离环境可用') if runtime.get('available')
+                      else _check('bad', '参赛程序运行环境不可用：' + (runtime.get('reason') or '请检查 Docker 和隔离镜像')))
+        if len(agents) != len(selected):
+            checks.append(_check('bad', 'Agent 程序与 Prompt 方案不能混在同一批次，请调整参赛名单'))
     nocred = [s['team_name'] for s in selected if not s['credential_provided']]
     checks.append(_check('bad', f'未提供凭据：{_names(nocred)}') if nocred else _check('ok', '凭据齐全'))
     outdated = [f"{s['team_name']}（{s['submission_version']}→{s['latest_version']}）"

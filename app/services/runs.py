@@ -12,7 +12,9 @@ from app.core.model_client import make_client
 from app.core.security import credentials, encrypt, decrypt
 from app.core.inference import infer, Stopped
 from app.core.scorer import score
-from app.services.monitor import ensure as ensure_monitor, lightweight_report, set_times
+from app.services.monitor import ensure as ensure_monitor, lightweight_report, set_times, public_agent_package
+
+AGENT_PROTOCOL = 'wargame_qa_agent_v1'
 
 
 def now():
@@ -30,6 +32,17 @@ def dataset_digest(rows):
 
 
 def prepare_run(data, context=None):
+    agent_package = None
+    if data.mode == 'agent':
+        if not data.agent_package_id:
+            raise ValueError('智能体模式必须选择提交包')
+        if data.early_stop:
+            raise ValueError('智能体模式不支持平台提前结束；请在智能体内按统一预算编排')
+        from app.services.agent_packages import freeze_package
+        agent_package = dict(freeze_package(data.agent_package_id, require_selftest=True))
+        agent_package['protocol_version'] = AGENT_PROTOCOL
+    elif data.agent_package_id is not None:
+        raise ValueError('仅智能体模式允许选择智能体提交包')
     if data.official and (data.dimension is not None or data.limit is not None or data.question_ids):
         raise ValueError('正式比赛必须全量评测 1,279 道 QA，不允许维度、题数或题目 ID 筛选')
     cfg = context['config'] if context else settings()
@@ -75,6 +88,13 @@ def prepare_run(data, context=None):
                 'started_at': None, 'finished_at': None}
     rules = {'config': cfg, 'dataset': snapshot['dataset_sha256'],
              'images': [(q['question_id'], q['image']) for q in rows]}
+    if agent_package:
+        snapshot['agent_package'] = agent_package
+        # Different teams' implementations remain comparable under identical
+        # public resources and protocol; a team's package hash is provenance.
+        rules['agent'] = {key: agent_package[key] for key in (
+            'protocol_version', 'rules_version', 'rules_sha256',
+            'rules_resources_sha256', 'image_id')}
     snapshot['cohort'] = dataset_digest(rules)[:16]
     return snapshot, encrypt(key)
 
@@ -115,7 +135,9 @@ def report(run_id, include_results=True):
     end = body.get('finished_at') or now()
     elapsed = (datetime.fromisoformat(end)-datetime.fromisoformat(started)).total_seconds() if started else 0
     value = dict(run_id=run_id, name=body['name'], status=row['status'], kind=body['kind'],
-                 model=public_model, mode=body['mode'], prompt_version=body['prompt']['version'],
+                 model=public_model, mode=body['mode'],
+                 prompt_version=None if body['mode']=='agent' else body['prompt']['version'],
+                 agent_package=public_agent_package(body.get('agent_package')),
                  calls_per_question=body['calls'], early_stop=body['early_stop'], budget=body['config']['competition'],
                  cohort=body['cohort'], dataset_sha256=body['dataset_sha256'],
                  created_at=row['created_at'], started_at=started, finished_at=body.get('finished_at'),
@@ -227,6 +249,9 @@ class Runner:
             with db() as c:
                 c.execute("UPDATE runs SET status='stopped' WHERE id=?", (run_id,))
             return
+        if body['mode'] == 'agent':
+            from app.services.agent_packages import validate_frozen
+            await asyncio.to_thread(validate_frozen, body['agent_package'])
         body['started_at'] = now()
         with db() as c:
             c.execute("UPDATE runs SET status='running',body=? WHERE id=?", (dumps(body), run_id))
@@ -264,10 +289,25 @@ class Runner:
             # The model path receives only these public fields; private QA stays here for scoring.
             public = {k: q[k] for k in ('input_text', 'question_type', 'options', 'image')}
             try:
-                value = await infer(public, body['prompt'], client, body['mode'], body['calls'],
-                                    body['config']['competition']['max_calls_per_question'],
-                                    body['config']['competition']['timeout_per_question_seconds'],
-                                    save_call, should_stop, body['early_stop'])
+                if body['mode'] == 'agent':
+                    from pathlib import Path
+                    from app.core.prompt_manager import initial_messages
+                    from app.services.agent_runtime import execute_package
+                    request = {'question_id': qid, 'question_type': public['question_type'],
+                               'options': list(public['options']),
+                               'messages': initial_messages(public, {})}
+                    package = body['agent_package']
+                    value = await execute_package(
+                        package_path=Path(package['package_path']), request=request,
+                        rules_path=Path(package['rules_path']), model=body['model'], model_client=client,
+                        max_calls=min(body['calls'], body['config']['competition']['max_calls_per_question']),
+                        timeout=body['config']['competition']['timeout_per_question_seconds'],
+                        save_call=save_call, should_stop=should_stop, image_id=package.get('image_id'))
+                else:
+                    value = await infer(public, body['prompt'], client, body['mode'], body['calls'],
+                                        body['config']['competition']['max_calls_per_question'],
+                                        body['config']['competition']['timeout_per_question_seconds'],
+                                        save_call, should_stop, body['early_stop'])
             except Stopped:
                 return False
             except (OSError, ValueError) as exc:

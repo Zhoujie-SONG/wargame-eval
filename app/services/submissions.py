@@ -212,18 +212,33 @@ def roster_ids(c):
 
 def list_submissions():
     with db() as c:
-        rows=c.execute('SELECT s.*,m.body AS model,p.body AS prompt,m.secret FROM submissions s LEFT JOIN models m ON m.id=s.model_id '
-                       'LEFT JOIN prompts p ON p.id=s.prompt_id ORDER BY s.team_id,s.created_at DESC').fetchall()
+        rows=c.execute('SELECT s.*,m.body AS model,p.body AS prompt,m.secret, '
+                       'al.package_id AS agent_package_id,ap.manifest AS package_manifest, '
+                       'ap.sha256 AS package_sha256,ap.selftest_status FROM submissions s '
+                       'LEFT JOIN models m ON m.id=s.model_id LEFT JOIN prompts p ON p.id=s.prompt_id '
+                       'LEFT JOIN agent_submission_links al ON al.submission_id=s.id '
+                       'LEFT JOIN agent_packages ap ON ap.id=al.package_id '
+                       'ORDER BY s.team_id,s.created_at DESC').fetchall()
     output=[];seen=set();latest={}
     for r in rows:
         model=json.loads(r['model']) if r['model'] else {};prompt=json.loads(r['prompt']) if r['prompt'] else {}
+        is_agent=bool(r['agent_package_id'])
+        try:
+            manifest=json.loads(r['package_manifest']) if r['package_manifest'] else {}
+        except (TypeError,ValueError):
+            manifest={}
+        if not isinstance(manifest,dict):manifest={}
+        available=bool(model and manifest and r['package_sha256']) if is_agent else bool(model and prompt)
         is_latest=r['team_id'] not in seen
         seen.add(r['team_id'])
         if is_latest:latest[r['team_id']]=r['version']
         output.append({'id':r['id'],'team_id':r['team_id'],'team_name':r['name'],'submission_version':r['version'],
                        'model_id':model.get('model_id'),'provider':model.get('provider'),'api_base_url':model.get('base_url'),
                        'is_aggregator':model.get('is_aggregator'),'credential_provided':bool(r['secret'] or model.get('api_key_env')),
-                       'prompt_version':prompt.get('version'),'available':bool(model and prompt),
+                       'prompt_version':prompt.get('version'),'available':available,
+                       'submission_type':'agent' if is_agent else 'prompt','agent_package_id':r['agent_package_id'],
+                       'package_name':(manifest.get('display_name') or manifest.get('name')) if is_agent else None,
+                       'package_sha256':r['package_sha256'],'selftest_status':r['selftest_status'],
                        'is_latest':is_latest,'latest_version':latest.get(r['team_id']),
                        'credential_source':'环境变量' if model.get('api_key_env') else ('API Key' if r['secret'] else '未提供')})
     return output

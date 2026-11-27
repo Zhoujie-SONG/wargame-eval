@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>态势感知赛道 · 庙算杯竞赛评测平台</title>
+  <link rel="icon" href="/assets/favicon-transparent.png">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/portal.css">
+  <script src="/assets/results.js" defer></script>
+</head>
+<body class="public-portal">
+  <a class="skip-link" href="#main">跳至主要内容</a>
+  <aside>
+    <div class="brand"><a class="brand-heading" href="/" aria-label="庙算杯竞赛评测平台首页"><img class="brand-logo" src="/assets/favicon.png" width="40" height="40" alt=""><span class="brand-title"><span>庙算杯</span><span>竞赛评测平台</span></span></a></div>
+    <nav aria-label="页面导航">
+      <a class="nav-link" href="/">赛道选择</a>
+      <div class="nav-group"><h2>态势感知赛道</h2>
+        <a class="nav-link" href="#ranking">选手排行榜</a>
+        <a class="nav-link" href="#history">评测记录</a>
+        <a class="nav-link" href="#comparison">成绩对比</a>
+      </div>
+    </nav>
+  </aside>
+  <main id="main">
+    <header><h1>态势感知赛道</h1><button id="refresh" type="button" class="secondary">刷新成绩</button></header>
+    <p id="load-status" role="status" aria-live="polite">正在读取评测成绩…</p>
+    <noscript><p>请开启 JavaScript 查看成绩。</p></noscript>
+    <section id="ranking" class="panel" aria-labelledby="ranking-title" hidden>
+      <h2 id="ranking-title">选手排行榜</h2>
+      <p class="result-note">按同一评测组内每支队伍的最高正式综合分排名，同分并列。</p>
+      <div class="group-field" id="group-field">
+        <label for="group">评测组</label><select id="group"></select>
+      </div>
+      <div class="table-scroll" id="ranking-table"></div>
+    </section>
+    <section id="history" class="panel" aria-labelledby="history-title" hidden>
+      <h2 id="history-title">评测记录</h2>
+      <p class="result-note">勾选 2 至 8 条记录，可在下方对比综合分和四维准确率。</p>
+      <div class="comparison-toolbar row">
+        <input type="search" id="search" placeholder="查找队伍、版本或模型" aria-label="查找队伍、版本或模型">
+        <button type="button" class="secondary" id="clear-selection">清空选择</button>
+        <span id="selection-count" role="status" aria-live="polite"></span>
+      </div>
+      <div id="history-table" class="comparison-table-wrap"></div>
+    </section>
+    <section id="comparison" class="panel" aria-labelledby="comparison-title" hidden>
+      <h2 id="comparison-title">成绩对比</h2>
+      <p id="comparison-note" class="result-note" aria-live="polite"></p>
+      <div id="charts" class="comparison-charts"></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -32,7 +32,8 @@ class RunConfig(Strict):
     name: str = Field(min_length=1, max_length=100)
     model_id: str
     prompt_id: str
-    mode: Literal['single_pass', 'self_refine', 'majority_vote'] = 'single_pass'
+    mode: Literal['single_pass', 'self_refine', 'majority_vote', 'agent'] = 'single_pass'
+    agent_package_id: str | None = Field(default=None, min_length=1, max_length=100)
     calls: int = Field(default=3, ge=1, le=100)
     early_stop: bool = False
     official: bool = False
@@ -70,7 +71,7 @@ class BatchConfig(Strict):
     request_key: str = Field(min_length=8, max_length=100)
     name: str = Field(min_length=1, max_length=100)
     submission_ids: list[str] = Field(min_length=1, max_length=100)
-    mode: Literal['single_pass', 'self_refine', 'majority_vote'] = 'single_pass'
+    mode: Literal['single_pass', 'self_refine', 'majority_vote', 'agent'] = 'single_pass'
     calls: int = Field(default=1, ge=1, le=100)
     early_stop: bool = False
     official: bool = Field(default=True, description='新建批次只允许正式比赛；历史测试批次仅供查看')

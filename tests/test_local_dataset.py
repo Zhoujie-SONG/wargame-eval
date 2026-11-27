@@ -171,7 +171,7 @@ def test_local_cannot_replace_existing_questions_or_images(local_data):
 @pytest.mark.parametrize('first_entry', ['paths', 'workspace', 'upload'])
 def test_import_entry_points_preserve_existing_schema_and_digest(local_data, monkeypatch, first_entry):
     """The three entry points must never migrate an unchanged local dataset."""
-    import app.main as main
+    import app.organizer as main
     data, client = local_data, local_data['client']
     monkeypatch.setattr(main, 'ROOT', data['qa'].parent)
     (data['images'] / 'qa_all.json').write_bytes(data['qa'].read_bytes())

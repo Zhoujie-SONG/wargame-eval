@@ -1,4 +1,32 @@
-# 庙算杯态势感知赛道测评系统（Wargame-Eval）V1.4
+# 庙算杯多赛道评测结果
+
+运行 `python start.py --open-browser`（Windows 也可双击 **启动评测.cmd**）。首页提供态势感知、对手和策略三个赛道。态势感知赛道展示公布的成绩、选手排行榜、自选雷达图与综合分对比。同一规则组内每支队伍取最佳正式成绩，各版本都可在评测记录中查看。
+
+选手通过邮件向主办方提交参赛程序。主办方在外部完成评测后，运行 `python scripts/publish_results.py 成绩.json` 发布汇总结果。数据格式、历史成绩迁移和更新方法见[发布成绩说明](docs/public-results.md)。成果展示服务只读取已发布数据。
+
+## 赛道页面接入
+
+| 页面 | 访问地址 | 页面文件 |
+| --- | --- | --- |
+| 赛道选择 | `/` | `app/public_web/index.html` |
+| 态势感知 | `/tracks/situation` | `app/public_web/situation.html` |
+| 对手 | `/tracks/opponent` | `app/public_web/opponent.html` |
+| 策略 | `/tracks/strategy` | `app/public_web/strategy.html` |
+
+对手和策略赛道可以分别替换自己的页面文件，并把专属脚本和样式放在 `app/public_web/`，通过 `/assets/` 引用。新赛道的数据接口可在 `app/main.py` 接入独立的只读路由。现有模型评测与参赛程序代码保存在主办方工程中。
+
+<details>
+<summary>原主办方评测工作台文档（供维护历史评测流程使用）</summary>
+
+# 庙算杯态势感知赛道测评系统（Wargame-Eval）
+
+## 程序提交接口（新增）
+
+当前主要参赛接口为 **submission.zip 项目提交**。开发者可以修改提示词、规则检索、工具、模型调用流程和公开示例；模型与密钥、预算、官方规则版本和评分由平台统一管理。模板位于 [submission/](submission/)，完整说明见 [参赛程序提交与运行说明](docs/agent-submissions.md)。
+
+网页“参赛名单”提供完整开发套件、提交模板和规则下载，支持 **上传 ZIP → Docker 离线自检 → 绑定平台模型 → 注册参赛**。正式批次选择“参赛程序自主流程”。自检使用模拟模型，不产生模型费用；运行环境缺失时只允许上传，禁止执行。Docker 使用 Linux 容器，准备方式见 [隔离运行说明](docker/agent/README.md)。
+
+旧 JSON/CSV Prompt 提交继续兼容，历史成绩保持不变；它们与程序提交分别建立批次。下文涉及三段 Prompt、无需编写 Agent 的内容均为兼容模式说明。新开发者请以 submission 指南为准。
 
 可运行的 FastAPI + SQLite 单管理员平台，包含四个正式比赛页面和四个开发者页面，历史报告并入比赛结果页。默认只监听本机；不需要选手编写 Agent。支持从工作区 `images/qa_all.json` 一键导入 **1279 道独立 QA 与 240 个截图帧**，原样保留源文件的题目输入、选项和 GT；仍兼容原始 Markdown ZIP。
 
@@ -274,3 +302,5 @@ python tests/perf_monitor.py
 ```
 
 最后一项独立脚本生成 3 个批次 × 10 支队伍 × 1,279 题 × 每题 3 次调用的合成数据（较大的模拟模型输出），重复计时 `get_batch` 与 `list_batches`；默认中位耗时门槛为 **250 毫秒**，可通过 `WARGAME_MONITOR_MAX_MS` 调整。性能测试不调用任何真实模型 API。旧库初次回填不属于稳态计时范围。
+
+</details>

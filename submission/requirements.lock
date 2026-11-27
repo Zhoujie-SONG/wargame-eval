@@ -1,0 +1,2 @@
+# The default agent uses only the Python standard library.
+# Do not add arbitrary installation commands or remote dependency URLs.

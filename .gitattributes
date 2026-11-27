@@ -1,0 +1,5 @@
+/推演规则_完整纯文本_Final.md text eol=lf
+/official_resources/rules/rules.md text eol=lf
+/official_resources/rules/chunks.jsonl text eol=lf
+/public_test/v1/questions.json -text whitespace=cr-at-eol
+/public_test/v1/answers.json -text whitespace=cr-at-eol

@@ -1,0 +1,10 @@
+{
+  "protocol_version": "wargame_qa_agent_v1",
+  "name": "demo_team",
+  "display_name": "示例参赛队伍",
+  "version": "1.0.0",
+  "runtime": "wargame-python-v1",
+  "entrypoint": ["python", "-u", "agent.py"],
+  "dependency_lock": "requirements.lock",
+  "rules_version": "wargame-rules-v1"
+}

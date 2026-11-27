@@ -20,3 +20,11 @@ data/*.pid
 /selected_240_six_groups/
 /deepseek-participant-submission.json
 /config/deepseek-participant-submission*.json
+/data/agent_packages/
+/data/public_splits/
+/dist/
+/browser-agent-validation-*/
+/data/published/
+/本轮成绩.json
+/原始复盘.zip
+/submission_demo.zip

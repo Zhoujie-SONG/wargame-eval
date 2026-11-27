@@ -14,7 +14,11 @@ const bar=(cls,value,max)=>'<progress class="'+cls+'" max="'+(max||1)+'" value="
 const kpi=(label,value,note,extra='')=>'<div class="kpi"><small>'+e(label)+'</small><strong>'+e(value)+'</strong><em>'+e(note)+'</em>'+extra+'</div>';
 function badge(status){const l=statusLabel(status);return '<span class="status status-'+l.cls+'">'+e(l.text)+'</span>'}
 function fmtDuration(sec){const m=Math.round((sec||0)/60);if(m<1)return '不足 1 分钟';const h=Math.floor(m/60);return h?h+' 小时 '+(m%60)+' 分':m+' 分钟'}
-const MODE_NAMES={single_pass:'Single-pass · 单次推理',self_refine:'Self-refine · 多轮检查修正',majority_vote:'Majority-vote · 独立采样投票'};
+const MODE_NAMES={single_pass:'Single-pass · 单次推理',self_refine:'Self-refine · 多轮检查修正',majority_vote:'Majority-vote · 独立采样投票',agent:'参赛程序自主流程'};
+function selectedSubmissions(){return cs.submissions.filter(s=>cs.selected.has(s.id))}
+function agentModeIssue(){const selected=selectedSubmissions(),agents=selected.filter(s=>s.submission_type==='agent');if(!selected.length)return '';if(agents.length&&agents.length!==selected.length)return 'Agent 程序与 Prompt 方案需分开建立批次，请调整参赛名单。';const mode=$('#batch-form').elements.mode.value;if(agents.length&&mode!=='agent')return 'Agent 程序必须使用“参赛程序自主流程”，不能叠加外层三种推理策略。';if(!agents.length&&mode==='agent')return 'Prompt 方案不能使用“参赛程序自主流程”，请选择原有推理策略。';return ''}
+function updateBatchCalls(resetSingle=false){updateCallsControl($('#batch-form'),'#batch-calls-help',resetSingle);const agent=$('#batch-form').elements.mode.value==='agent';if(agent)$('#batch-calls-help').textContent='参赛程序自主安排每题流程；所有模型调用统一计入每题预算，不再叠加平台的多轮修正或投票循环。';$('#batch-rate-limit-help').textContent=agent?'参赛程序调用网关遇到 HTTP 429 时，本次调用计入每题预算，平台不自动重试。程序自行重试仍受每题调用与超时预算限制。':'遇到限流（HTTP 429）自动等待重试，不计错、不占调用次数和答题时间。'}
+function syncAgentMode(){const selected=selectedSubmissions();if(!cs.launching&&!cs.pendingLaunch&&selected.length===cs.selected.size&&selected.length&&selected.every(s=>s.submission_type==='agent')){$('#batch-form').elements.mode.value='agent';updateBatchCalls()}}
 const concurrencyNow=()=>{const f=$('#batch-form');return +(f&&f.elements&&f.elements.concurrency&&f.elements.concurrency.value||4)};
 function renderProbe(){const box=$('#probe-result');if(!box||!cs.probe)return;const list=cs.probe,names=new Map((cs.submissions||[]).map(x=>[x.id,x.team_name]));
  const LV=[1,2,4,8,16],cell=(r,l)=>{const x=(r.levels||[]).find(v=>v.level===l);return x?(x.ok===l?'<span class="probe-ok">✓</span>':'<span class="probe-bad">'+(x.limited?'限流':'失败')+'</span>'):'—'};
@@ -27,13 +31,13 @@ function renderProbe(){const box=$('#probe-result');if(!box||!cs.probe)return;co
   +(pick?'<p>各队稳定并发的最小值是 <b>'+min+' 路</b>，建议全队统一使用 <b>'+pick+' 路</b>。 <button type="button" class="secondary" id="probe-apply">采用 '+pick+' 路</button></p>':'')}
 function renderLaunchSummary(){const f=$('#batch-form');if(!f||!f.elements)return;const mode=f.elements.mode.value,calls=mode==='single_pass'?1:(+f.elements.calls.value||1),teams=cs.selected.size;
  const rows=[['参赛队伍',teams+' 支（在“参赛名单”调整）'],['每队题数','1,279 道 QA'],['推理策略',MODE_NAMES[mode]||mode],['每题最大调用',calls+' 次'],['队内并发',concurrencyNow()+' 套题同时做（全队统一，各队同时开始；套内先子问题后主问题）'],['最大 API 请求数',teams?fmt(teams)+' × 1,279 × '+calls+' = '+fmt(teams*1279*calls):'—']];
- $('#launch-summary').innerHTML='<dl class="kv">'+rows.map(([k,v])=>'<div><dt>'+e(k)+'</dt><dd>'+e(v)+'</dd></div>').join('')+'</dl>'+(cs.probePick&&concurrencyNow()>cs.probePick?'<p class="roster-warning">所选并发高于检测结果（'+cs.probePick+' 路），可能触发限流；限流会自动等待重试，但会拖慢比赛。</p>':'')}
+ $('#launch-summary').innerHTML='<dl class="kv">'+rows.map(([k,v])=>'<div><dt>'+e(k)+'</dt><dd>'+e(v)+'</dd></div>').join('')+'</dl>'+(mode==='agent'?'<p class="form-help">程序内的全部模型调用共用每题预算；平台仅执行一次程序入口，不叠加多轮修正或独立投票。</p>':'')+(agentModeIssue()?'<p class="roster-warning" role="alert">'+e(agentModeIssue())+'</p>':'')+(cs.probePick&&concurrencyNow()>cs.probePick?'<p class="roster-warning">所选并发高于检测结果（'+cs.probePick+' 路），可能触发限流；'+(mode==='agent'?'HTTP 429 计入调用预算，平台不自动重试。':'限流会自动等待重试，但会拖慢比赛。')+'</p>':'')}
 function askConfirm(title,text){const dialog=$('#confirm-dialog');$('#confirm-title').textContent=title;$('#confirm-text').textContent=text;
  return new Promise(resolve=>{dialog.addEventListener('close',()=>resolve(dialog.returnValue==='confirm'),{once:true});dialog.returnValue='cancel';dialog.showModal()})}
 function selectionNotice(list){return (list||[]).map(v=>v.previous_version?'队伍 '+v.team_name+' 已从 '+v.previous_version+' 切换到 '+v.submission_version:'队伍 '+v.team_name+' 的 '+v.submission_version+' 已加入参赛名单').join('；')}
 function invalidate(){renderLaunchSummary();if(cs.launching||cs.pendingLaunch)return;cs.revision++;cs.requestKey=crypto.randomUUID();$('#batch-launch-status').textContent=''}
 function modeLabel(official){return official?'正式比赛｜全量 1,279 道 QA':'历史测试｜非正式成绩'}
-function setLaunchState(busy,message=''){cs.launching=busy;const locked=busy||!!cs.pendingLaunch;for(const control of $('#batch-form').querySelectorAll('input,select'))control.disabled=locked;for(const control of document.querySelectorAll('[data-team-version],#reset-roster-latest,#clear-teams,#team-filter,#probe-concurrency'))control.disabled=locked;$('#start-official-batch').disabled=busy;$('#start-official-batch').textContent=busy?'正在处理…':cs.pendingLaunch?'重试 / 查看本批次启动结果':'开始正式测评';$('#batch-launch-status').textContent=message;if(!locked)updateCallsControl($('#batch-form'),'#batch-calls-help')}
+function setLaunchState(busy,message=''){cs.launching=busy;const locked=busy||!!cs.pendingLaunch;for(const control of $('#batch-form').querySelectorAll('input,select'))control.disabled=locked;for(const control of document.querySelectorAll('[data-team-version],#reset-roster-latest,#clear-teams,#team-filter,#probe-concurrency'))control.disabled=locked;$('#start-official-batch').disabled=busy;$('#start-official-batch').textContent=busy?'正在处理…':cs.pendingLaunch?'重试 / 查看本批次启动结果':'开始正式测评';$('#batch-launch-status').textContent=message;if(!locked)updateBatchCalls()}
 async function confirmOfficialStart(batch){
  const dialog=$('#official-start-dialog'),p=batch.plan;
  const items=p.items||[];
@@ -47,13 +51,13 @@ async function confirmOfficialStart(batch){
   ['截图状态',p.real_images_complete?'完整':'不完整'],
   ['模型状态',p.max_external_requests===p.max_requests?'全部真实模型':'存在不合法配置']]);
  const showPreflight=items.some(item=>item.preflight_result!==undefined&&item.preflight_result!==null);
- const heads=['队伍 / ID','方案版本','模型 ID','聚合代理','Prompt 版本','凭据来源'];
+const heads=['队伍 / ID','方案版本','模型 ID','聚合代理','Prompt / 程序版本','凭据来源'];
  if(showPreflight)heads.push('最近连通性检查');
  const roster=items.length?'<h3>即将冻结的参赛名单</h3>'+table(heads,items.map(item=>{
     const newer=latest.get(item.team_id),old=newer&&newer.submission_version!==item.submission_version;
     const cells=[e(item.team_name)+' / '+e(item.team_id),
       e(item.submission_version)+(old?'<br><span class="roster-outdated">有更新版本 '+e(newer.submission_version)+'（未选中）</span>':''),
-      e(item.model_id),item.is_aggregator?'是':'否',e(item.prompt_version),
+      e(item.model_id),item.is_aggregator?'是':'否',item.submission_type==='agent'?e(item.package_name||'Agent 程序')+'<br>'+e((item.package_sha256||'').slice(0,12)):e(item.prompt_version),
       e(item.credential_source||'已提供')];
     if(showPreflight)cells.push(item.preflight_result==null?'—':e(String(item.preflight_result)));
     return cells;
@@ -70,7 +74,7 @@ async function loadSubmissions(){
  if(!cs.launching&&!cs.pendingLaunch){
    cs.selected=new Set(roster.submission_ids.filter(id=>latest.some(s=>s.id===id&&s.provider!=='mock'&&s.available)));
  }
- const hasTeams=latest.some(s=>s.provider!=='mock');const panel=$('#import-panel');if(panel)panel.open=!hasTeams;
+ const hasTeams=latest.some(s=>s.provider!=='mock');const panel=$('#import-panel');if(panel&&hasTeams)panel.open=false;
   renderTeamSelection();
 }
 async function saveRosterSelection(){
@@ -87,6 +91,7 @@ async function restoreLatestRoster(){
  notice('已恢复为每队最新可用版本，请核对选手名单。');
 }
 function renderTeamSelection(){
+ syncAgentMode();
  const search=$('#team-filter').value.toLowerCase(),locked=cs.launching||cs.pendingLaunch;
  const teams=new Map();
  for(const s of cs.submissions){if(s.provider==='mock'||!s.available)continue;if(!teams.has(s.team_id))teams.set(s.team_id,[]);teams.get(s.team_id).push(s)}
@@ -96,15 +101,15 @@ function renderTeamSelection(){
    const select='<select data-team-version="'+e(id)+'" aria-label="'+e(shown.team_name)+' 参赛版本"'+(locked?' disabled':'')+'>'+options+'</select>';
    let state=['未参赛','gray'];
    if(chosen)state=!chosen.credential_provided?['缺凭据','red']:!chosen.is_latest?['非最新版本','yellow']:['就绪','green'];
-   return [e(shown.team_name)+'<br><span class="muted">'+e(id)+'</span>',select,e(shown.model_id),shown.is_aggregator?'是':'否',
+   return [e(shown.team_name)+'<br><span class="muted">'+e(id)+'</span>',select+'<span class="package-meta">'+(shown.submission_type==='agent'?'Agent 程序 · '+e(shown.package_name||''):'Prompt 方案')+'</span>',e(shown.model_id),shown.is_aggregator?'是':'否',
      shown.credential_provided?e(shown.credential_source||'已提供'):'<span class="status status-red">未提供</span>',
      '<span class="status status-'+state[1]+'">'+state[0]+'</span>'+(chosen&&!chosen.is_latest?'<br><span class="roster-outdated">有更新版本 '+e(chosen.latest_version||'')+'</span>':'')];
  });
  $('#submission-selection-status').textContent='已选择 '+cs.selected.size+' 支队伍（共导入 '+teams.size+' 支）';
- $('#batch-submissions').innerHTML=rows.length?table(['队伍','参赛版本','模型','聚合代理','API 凭据','状态'],rows):'<p class="empty-hint">'+(teams.size?'没有匹配的队伍。':'还没有导入参赛配置。请先在上方“导入选手配置”中导入选手 JSON。')+'</p>';
+ $('#batch-submissions').innerHTML=rows.length?table(['队伍','参赛版本','模型','聚合代理','API 凭据','状态'],rows):'<p class="empty-hint">'+(teams.size?'没有匹配的队伍。':'还没有参赛方案。请在上方上传 submission.zip、自检并注册；已有 JSON 方案可在兼容导入中导入。')+'</p>';
  renderLaunchSummary();
 }
-function batchPayload(){const f=$('#batch-form');const mode=f.elements.mode.value,calls=+f.elements.calls.value;if(mode==='single_pass'&&calls!==1)throw Error('单次推理固定 1 次调用；如需多次，请选择多轮修正或独立投票');if(!Number.isInteger(calls)||calls<1||calls>state.settings.competition.max_calls_per_question)throw Error('调用次数超出主办方上限');return {request_key:cs.requestKey,name:f.elements.name.value,submission_ids:[...cs.selected],mode,calls,early_stop:mode==='self_refine'&&f.elements.early_stop.checked,official:true,dimension:null,limit:null,question_ids:[],concurrency:concurrencyNow()}}
+function batchPayload(){const issue=agentModeIssue();if(issue)throw Error(issue);const f=$('#batch-form');const mode=f.elements.mode.value,calls=+f.elements.calls.value;if(mode==='single_pass'&&calls!==1)throw Error('单次推理固定 1 次调用；如需多次，请选择多轮修正或独立投票');if(!Number.isInteger(calls)||calls<1||calls>state.settings.competition.max_calls_per_question)throw Error('调用次数超出主办方上限');return {request_key:cs.requestKey,name:f.elements.name.value,submission_ids:[...cs.selected],mode,calls,early_stop:mode==='self_refine'&&f.elements.early_stop.checked,official:true,dimension:null,limit:null,question_ids:[],concurrency:concurrencyNow()}}
 async function loadBatches(skipProgress=false){const rows=await api('/evaluation-batches');
  $('#batch-list').innerHTML=rows.length?table(['批次','队伍状态','QA 进度','请求 / 耗时','操作'],rows.map(b=>[e(b.name)+'<br><span class="tag">'+e(modeLabel(b.plan.official))+'</span><br>'+badge(b.status),
    b.finished+' 完成 / '+b.teams+' 队',b.completed+' / '+b.total+'<progress max="'+(b.total||1)+'" value="'+b.completed+'"></progress>',fmt(b.actual_calls)+' 次 / '+fmtDuration(b.elapsed_seconds),
@@ -216,8 +221,8 @@ $('#clear-teams').onclick=action(async()=>{
  renderTeamSelection();invalidate();
 });
 $('#batch-form').oninput=invalidate;
-$('#batch-form').elements.mode.onchange=()=>{updateCallsControl($('#batch-form'),'#batch-calls-help',true);invalidate()};
-$('#batch-form').elements.calls.onchange=()=>{updateCallsControl($('#batch-form'),'#batch-calls-help');invalidate()};
+$('#batch-form').elements.mode.onchange=()=>{updateBatchCalls(true);invalidate()};
+$('#batch-form').elements.calls.onchange=()=>{updateBatchCalls();invalidate()};
 $('#batch-form').onsubmit=action(startOfficial);
 $('#analytics-batch').onchange=action(()=>loadAnalytics(true));$('#analytics-top').onchange=action(()=>loadAnalytics());$('#analytics-audience').onchange=action(()=>loadAnalytics());$('#refresh-analytics').onclick=action(()=>loadAnalytics());
 document.addEventListener('change',action(async ev=>{if(ev.target.dataset.teamVersion!==undefined){if(cs.launching||cs.pendingLaunch)return;const before=new Set(cs.selected);
@@ -237,7 +242,8 @@ $('#probe-concurrency').onclick=action(async()=>{
  finally{button.disabled=cs.launching||!!cs.pendingLaunch}
 });
 document.addEventListener('click',ev=>{const b=ev.target.closest('#probe-apply');if(!b||!cs.probePick)return;const f=$('#batch-form');f.elements.concurrency.value=String(cs.probePick);invalidate();notice('已采用 '+cs.probePick+' 套并发')});
-document.addEventListener('wargame:tab',action(async ev=>{if(ev.detail==='submissions')await loadSubmissions();if(ev.detail==='batches'){await loadSubmissions();populateCalls($('#batch-form'),cs.pendingLaunch?.payload.calls);updateCallsControl($('#batch-form'),'#batch-calls-help');setLaunchState(cs.launching,cs.pendingLaunch?'启动结果尚未确认，请沿用原批次重试。':'');renderLaunchSummary()}if(ev.detail==='analytics'){await loadBatches();await loadAnalytics(true)}}));
+document.addEventListener('wargame:tab',action(async ev=>{if(ev.detail==='submissions')await loadSubmissions();if(ev.detail==='batches'){await loadSubmissions();populateCalls($('#batch-form'),cs.pendingLaunch?.payload.calls);updateBatchCalls();setLaunchState(cs.launching,cs.pendingLaunch?'启动结果尚未确认，请沿用原批次重试。':'');renderLaunchSummary()}if(ev.detail==='analytics'){await loadBatches();await loadAnalytics(true)}}));
+document.addEventListener('wargame:packages-updated',action(async()=>{await loadSubmissions();invalidate()}));
 // Progress polling is scoped to the selected batch; historical batch list refreshes
 // only every 15 seconds and never triggers a duplicate /progress request.
 setInterval(async()=>{

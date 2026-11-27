@@ -9,7 +9,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
 def client(tmp_path, monkeypatch):
     import app.settings as settings
     import app.db as database
-    import app.main as main
+    import app.organizer as main
     import app.data.importer as importer
     import app.core.security as security
     import app.core.prompt_manager as prompt_manager

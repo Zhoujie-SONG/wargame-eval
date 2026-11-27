@@ -1,0 +1,16 @@
+{
+  "schema_version": "wargame_rules_manifest_v1",
+  "rules_version": "wargame-rules-v1",
+  "source_file": "rules.md",
+  "original_filename": "推演规则_完整纯文本_Final.md",
+  "source_sha256": "96ab643eb7451d6507cbf48e6ed806ea447233eb91c8038526130b72feabc9af",
+  "source_bytes": 43143,
+  "chunks_file": "chunks.jsonl",
+  "chunks_sha256": "7861b49e91474f9cf948af08c7f02191be8704e96f37076597b25dd9036e1386",
+  "chunk_count": 268,
+  "notes": [
+    "原文逐字节保留；检索片段按章、小节和字母条款编号切分，并保留源行号。",
+    "表格保留原始制表符和空白，尚未生成经人工核验的结构化裁决表。",
+    "原文引用的 adjudication_tables_v1.1.json 与图示未随资料提供；运行不依赖这些缺失附件。"
+  ]
+}

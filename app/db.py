@@ -50,6 +50,13 @@ def init_db():
         CREATE TABLE IF NOT EXISTS organizer_state (key TEXT PRIMARY KEY, body TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS import_previews (
           id TEXT PRIMARY KEY, secret TEXT, created_at TEXT NOT NULL, result TEXT);
+        CREATE TABLE IF NOT EXISTS agent_packages (
+          id TEXT PRIMARY KEY, sha256 TEXT NOT NULL UNIQUE, manifest TEXT NOT NULL,
+          created_at TEXT NOT NULL, selftest_status TEXT NOT NULL DEFAULT 'not_run',
+          selftest_detail TEXT NOT NULL DEFAULT '尚未自检', selftest_fingerprint TEXT NOT NULL DEFAULT '');
+        CREATE TABLE IF NOT EXISTS agent_submission_links (
+          submission_id TEXT PRIMARY KEY REFERENCES submissions(id),
+          package_id TEXT NOT NULL UNIQUE REFERENCES agent_packages(id));
         CREATE TABLE IF NOT EXISTS evaluation_batches (
           id TEXT PRIMARY KEY, request_key TEXT UNIQUE, name TEXT NOT NULL,
           created_at TEXT NOT NULL, body TEXT NOT NULL, started INTEGER NOT NULL DEFAULT 0,
@@ -68,6 +75,8 @@ def init_db():
           run_id TEXT, question_id TEXT, ordinal INTEGER, body TEXT NOT NULL,
           PRIMARY KEY(run_id,question_id,ordinal));
         ''')
+        if 'selftest_fingerprint' not in {row['name'] for row in c.execute('PRAGMA table_info(agent_packages)')}:
+            c.execute("ALTER TABLE agent_packages ADD COLUMN selftest_fingerprint TEXT NOT NULL DEFAULT ''")
         from app.services.monitor import install
         install(c)
         # Never replay an ambiguous, potentially charged request after a crash.

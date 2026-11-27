@@ -19,7 +19,7 @@ def write_json(folder, rows):
 
 @pytest.fixture
 def local_dataset(client, tmp_path, monkeypatch):
-    import app.main as main
+    import app.organizer as main
     root = tmp_path / 'workspace'
     folder = root / 'images'
     folder.mkdir(parents=True)
