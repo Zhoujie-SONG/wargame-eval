@@ -8,28 +8,20 @@
   <link rel="stylesheet" href="/assets/style.css">
   <link rel="stylesheet" href="/assets/portal.css">
 </head>
-<body class="public-portal">
-  <a class="skip-link" href="#main">跳至主要内容</a>
+<body class="public-portal track-home">
+  <a class="skip-link" href="#tracks">跳至赛道选择</a>
   <aside>
     <div class="brand"><a class="brand-heading" href="/" aria-label="庙算杯竞赛评测平台首页"><img class="brand-logo" src="/assets/favicon.png" width="40" height="40" alt=""><span class="brand-title"><span>庙算杯</span><span>竞赛评测平台</span></span></a></div>
-    <nav aria-label="页面导航">
-      <a class="nav-link" href="/" aria-current="page">赛道选择</a>
-
+    <nav id="tracks" class="track-nav" aria-labelledby="tracks-title" tabindex="-1">
+      <h1 id="tracks-title">选择赛道</h1>
+      <a class="nav-link" href="/tracks/situation"><span>态势感知<span class="nav-suffix">赛道</span></span><span class="nav-arrow" aria-hidden="true">→</span></a>
+      <a class="nav-link" href="/tracks/opponent"><span>对手<span class="nav-suffix">赛道</span></span><span class="nav-arrow" aria-hidden="true">→</span></a>
+      <a class="nav-link" href="/tracks/strategy"><span>策略<span class="nav-suffix">赛道</span></span><span class="nav-arrow" aria-hidden="true">→</span></a>
     </nav>
   </aside>
-  <main id="main">
-    <header><h1>选择赛道</h1></header>
-    <div class="track-list">
-      <a class="track-card" href="/tracks/situation">
-        <span class="track-name">态势感知赛道</span><span class="track-info">查看评测成绩、选手排名和能力雷达图</span><span class="track-arrow" aria-hidden="true">→</span>
-      </a>
-      <a class="track-card" href="/tracks/opponent">
-        <span class="track-name">对手赛道</span><span class="track-info">评测结果待发布</span><span class="track-arrow" aria-hidden="true">→</span>
-      </a>
-      <a class="track-card" href="/tracks/strategy">
-        <span class="track-name">策略赛道</span><span class="track-info">评测结果待发布</span><span class="track-arrow" aria-hidden="true">→</span>
-      </a>
-    </div>
+  <main class="event-poster" aria-label="赛事海报">
+    <img src="/assets/miaosuan-cup-poster.png" width="900" height="495"
+         alt="第五届庙算杯人机混合大模型对抗赛，知彼知己，模型赋谋">
   </main>
 </body>
 </html>

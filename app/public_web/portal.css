@@ -12,17 +12,6 @@
 .skip-link { position: fixed; z-index: 20; top: 8px; left: 8px; background: white; padding: 8px 14px; transform: translateY(-160%); }
 .skip-link:focus { transform: none; }
 .public-portal main { min-width: 0; }
-.track-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
-.track-card {
-  position: relative; display: flex; flex-direction: column; justify-content: center; gap: 7px; min-height: 145px;
-  padding: 24px 45px 24px 24px; background: white; color: var(--ink); text-decoration: none;
-  border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(31,47,69,.05);
-}
-.track-name { font-size: 20px; font-weight: 650; color: #17406a; }
-.track-info { color: var(--soft); font-size: 13px; }
-.track-arrow { position: absolute; top: 50%; right: 18px; transform: translateY(-50%); color: var(--accent); font-size: 24px; }
-.track-card:hover { border-color: #83a7c6; background: #fbfdff; }
 .group-field { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
 .group-field select { width: auto; max-width: 100%; }
 .public-portal .comparison-table-wrap table { min-width: 880px; }
@@ -34,7 +23,6 @@
 .public-portal button:disabled { cursor: default; }
 .public-portal .table-score { white-space: nowrap; font-weight: 650; color: #183e68; }
 .public-portal .comparison-chart img { max-width: 1050px; }
-@media (max-width: 1050px) { .track-list { grid-template-columns: 1fr; } .track-card { min-height: 96px; } }
 @media (max-width: 700px) {
   .public-portal aside nav, .public-portal aside nav .nav-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .public-portal aside nav .nav-group { margin: 0; padding: 0; border: 0; }
@@ -43,4 +31,116 @@
   .public-portal .comparison-toolbar { display: flex; }
   .group-field { display: block; }
   .group-field select { width: 100%; }
+}
+
+/* Track selection front page */
+.track-home {
+  display: grid;
+  grid-template-columns: clamp(178px, 18vw, 235px) minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+}
+.track-home > aside {
+  position: static;
+  width: auto;
+  min-height: 0;
+  padding: 30px 16px;
+  overflow-y: auto;
+}
+.track-home .track-nav {
+  display: block;
+  flex: none;
+  max-height: none;
+  margin: 0;
+  padding-top: 18px;
+  border-top: 1px solid #33465c;
+  overflow: visible;
+}
+.track-nav h1 {
+  margin: 0 12px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #b0c2d5;
+}
+.track-home .track-nav .nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 46px;
+  margin: 0 0 6px;
+  padding: 9px 12px;
+  color: #e3edf7;
+  background: #1a324b;
+}
+.track-home .track-nav .nav-link:hover,
+.track-home .track-nav .nav-link:focus-visible { background: #294d70; }
+.track-nav .nav-arrow { color: #a3bed6; }
+.track-home .event-poster {
+  position: relative;
+  isolation: isolate;
+  container-type: size;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #10243a;
+  --poster-art: url("/assets/miaosuan-cup-poster.png");
+}
+.event-poster::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -48px;
+  background: var(--poster-art) center / cover no-repeat;
+  filter: blur(36px) brightness(.62);
+}
+.event-poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+@supports (width: 1cqh) {
+  /* Fill the panel while keeping the title and motto inside the visible crop. */
+  .event-poster img {
+    width: min(max(100cqw, 181.82cqh), 117cqw, 196cqh);
+    height: auto;
+  }
+}
+/* Keep the lettering proportional while the outer artwork reaches the panel edges. */
+@container (min-aspect-ratio: 6/5) and (max-aspect-ratio: 5/2) {
+  .event-poster::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    --art-width: min(max(100cqw, 181.82cqh), 117cqw, 196cqh);
+    --side-edge: max(0px, calc(50cqw - var(--art-width) * 0.42222));
+    --top-edge: max(0px, calc(50cqh - var(--art-width) * 0.20389));
+    --bottom-edge: max(0px, calc(50cqh - var(--art-width) * 0.25278));
+    border-image: var(--poster-art) 64 70 20 70 fill /
+      var(--top-edge) var(--side-edge) var(--bottom-edge) var(--side-edge) stretch;
+  }
+}
+@media (max-width: 700px) {
+  .track-home { grid-template-columns: 88px minmax(0, 1fr); }
+  .track-home > aside { padding: 16px 6px; }
+  .track-home .brand { padding: 0 0 16px; }
+  .track-home .brand-heading { justify-content: center; }
+  .track-home .brand-title, .track-home .nav-arrow { display: none; }
+  .track-home .track-nav { padding-top: 14px; }
+  .track-nav h1 { margin: 0 0 12px; text-align: center; }
+  .track-home .track-nav .nav-link {
+    justify-content: center;
+    padding: 9px 4px;
+    text-align: center;
+    line-height: 1.35;
+  }
+  .track-nav .nav-suffix { display: block; }
 }
