@@ -4,6 +4,12 @@
 
 选手通过邮件向主办方提交参赛程序。主办方在外部完成评测后，运行 `python scripts/publish_results.py 成绩.json` 发布汇总结果。数据格式、历史成绩迁移和更新方法见[发布成绩说明](docs/public-results.md)。成果展示服务只读取已发布数据。
 
+## 完整赛题数据
+
+`huaming` 分支的 [datasets/competition/v1](datasets/competition/v1/) 随仓库提供 1,279 道含标准答案的题目（240 道主问题、1,039 道子题）和 240 张 PNG。每条 `qa_all.json` 记录的 `image.path` 相对于该目录，子题与同一主问题共用配图。`replay.source_zip` 保存复盘的相对引用，赛题仓库只分发 QA 和配图。
+
+在 Linux 或 Codex 云端，从仓库根目录运行 `python -m pip install -r requirements.txt`。用 `python -m pytest -q tests/test_local_dataset_import.py -k organizer_full_dataset` 可在临时数据库里验证整套题库与图片。需要操作主办方界面时，运行 `python -m uvicorn app.organizer:app --host 127.0.0.1 --port 8001`，在数据集页点击“一键导入工作区题库与截图”。公开成绩门户继续使用 `python start.py`。
+
 ## 赛道页面接入
 
 | 页面 | 访问地址 | 页面文件 |
@@ -47,7 +53,7 @@ V1.4 使用左侧分组导航，正式比赛按 **01 数据集 → 02 参赛名�
 - **参赛选手**：阅读可独立分发的 [《庙算杯态势感知赛道参赛须知》](docs/participant-guide.md)，填写 [JSON 参赛配置模板](examples/participant-submission.json)，通过主办方指定的安全渠道提交。
 - **Prompt 细节**：见 [三段 Prompt 提交与调用说明](docs/prompt-submission.md)。
 
-公开仓库仅发布程序、配置模板和测试，不发布含隐藏 GT 的 QA JSON / ZIP、数据库、截图、Prompt 运行记录或凭据。首次克隆后数据集为空，请将主办方私有题库和截图放入根目录 `images/`，在数据集页一键导入；也可上传私有 ZIP，或将 ZIP 命名为 `selected_240_six_groups.zip` 放在根目录。私有 `images/`、解压的 `selected_240_six_groups/`、本地参赛凭据文件及原始 ZIP 均被 Git 和 Docker 构建忽略。缺少相应私有数据时，依赖它的测试会明确跳过，其余测试照常运行。
+本分支已附完整 QA、标准答案和配图。数据库、本机配置、运行记录及原始复盘归档由主办方单独管理。
 
 正式比赛流程：**导入参赛方案 → 选择队伍与推理策略/次数 → 开始正式测评 → 确认 → 自动冻结、创建、入队并进入监控**。批量入口固定全量 1279 QA，仅真实模型与真实截图；Mock 和局部测试只在开发者选项的单任务入口进行。历史测试批次保留查看与导出，不进入正式榜。次数选择器按主办方上限动态生成，Single-pass 只执行 1 次，多轮策略可选 1～N 次。
 
@@ -155,18 +161,16 @@ JSON 导入会直接完成格式校验和整批保存，**不需要再做 Excel/
 
 ### 从 qa_all.json 一键导入
 
-目录放在**服务所在机器的项目根目录**，浏览器不需要逐个选择文件：
+工作区按钮对应无请求体的 `POST /api/dataset/import-local`，默认读取仓库附带的数据。
 
 ```text
-wargame-eval/
+datasets/competition/v1/
+  qa_all.json
   images/
-    qa_all.json
-    G01-01_G01-01_step0_<UUID>.png
-    G01-02_G01-02_step2710_<UUID>.png
-    ...
+    G01/ ... G06/
 ```
 
-打开 **正式比赛 → 01 数据集**，选择 **“工作区一键导入”** 并点击 **“一键导入工作区题库与截图”**（页面会先显示 `qa_all.json` 与截图是否找到）。此按钮向 `POST /api/dataset/import-local` 发送无请求体的请求，只读取固定的本地 `images/` 目录，不调用模型 API。主办方需确认该目录内的截图为真实比赛截图，导入后图片按真实来源登记。
+为兼容已有部署，服务若找到根目录的 `images/qa_all.json`，会优先导入该文件与同目录截图。数据集页显示实际选用的路径和图片数。
 
 **保留本地路径导入**：数据已经存放在 G 盘等其他目录时，选择第 4 个页签“本地路径导入”，填写 `qa_all.json` 和截图文件夹的完整路径，点击“一键导入 QA 与截图”。首次进入数据集页会通过 `GET /api/dataset/local-source` 加载既有路径；两条路径齐全时默认显示该页签，之后保留管理员手动选择的导入方式和填写内容。该入口使用同一个 `POST /api/dataset/import-local`，但带 JSON 请求体 `{"qa_path":"完整 JSON 路径","images_dir":"完整截图目录"}`；直接读取服务所在电脑上的文件，无需复制或浏览器上传。它保留原本地导入的严格规则：完整校验后写入，相同数据重复导入安全，**不同题库拒绝覆盖**。导入成功后自动刷新题库、截图与比赛就绪状态；运行或排队期间的限制仍适用。Docker 中需填写容器可访问的挂载路径。
 

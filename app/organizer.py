@@ -121,11 +121,20 @@ def import_bundled():
     return import_zip(candidates[0].read_bytes())
 
 
+def workspace_dataset():
+    local = ROOT / 'images'
+    bundled = ROOT / 'datasets' / 'competition' / 'v1'
+    if (local / 'qa_all.json').is_file() or not (bundled / 'qa_all.json').is_file():
+        return local / 'qa_all.json', local
+    return bundled / 'qa_all.json', bundled / 'images'
+
+
 @app.post('/api/dataset/import-local')
 def import_local_dataset(value: LocalDatasetImport | None = None):
     if value is None:
         from app.data.local_importer import import_local
-        return import_local(ROOT / 'images')
+        qa, images = workspace_dataset()
+        return import_local(images, qa)
     from app.data.importer import import_local
     result = import_local(value.qa_path, value.images_dir)
     source = HOME / 'local-source.json'
@@ -153,10 +162,10 @@ def local_dataset_source():
 
 @app.get('/api/dataset/workspace')
 def workspace_files():
-    folder = ROOT / 'images'
-    qa = folder / 'qa_all.json'
-    shots = sum(1 for p in folder.iterdir() if p.suffix.lower() in ('.png', '.jpg', '.jpeg', '.webp')) if folder.is_dir() else 0
-    return {'qa_found': qa.is_file(), 'image_files': shots}
+    qa, folder = workspace_dataset()
+    shots = sum(1 for p in folder.rglob('*') if p.is_file() and p.suffix.lower() in ('.png', '.jpg', '.jpeg', '.webp'))
+    return {'qa_found': qa.is_file(), 'image_files': shots,
+            'qa_path': qa.relative_to(ROOT).as_posix(), 'image_dir': folder.relative_to(ROOT).as_posix()}
 
 
 @app.post('/api/dataset/import-upload')

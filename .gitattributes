@@ -3,3 +3,4 @@
 /official_resources/rules/chunks.jsonl text eol=lf
 /public_test/v1/questions.json -text whitespace=cr-at-eol
 /public_test/v1/answers.json -text whitespace=cr-at-eol
+/datasets/competition/v1/qa_all.json text eol=lf

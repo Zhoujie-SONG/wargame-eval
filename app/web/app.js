@@ -81,7 +81,7 @@ function importSummary(d){return `${d.changed?'导入完成':'数据一致，无
 $('#import-form').onsubmit=action(async()=>{const d=await api('/dataset/import','POST',new FormData($('#import-form')));notice('导入完成：'+d.total+' 题');await stats();await search()});
 function setImportMode(mode,automatic=false){if(!automatic)localImportState.modeChosen=true;document.querySelectorAll('[data-import-mode]').forEach(b=>{const selected=b.dataset.importMode===mode;b.classList.toggle('on',selected);b.setAttribute('aria-selected',String(selected))});document.querySelectorAll('[data-import-pane]').forEach(p=>{p.hidden=p.dataset.importPane!==mode});if(mode==='workspace')workspaceCheck().catch(()=>{});if(mode==='local-path')loadLocalSource()}
 async function workspaceCheck(){const box=$('#workspace-check');if(!box)return;const w=await api('/dataset/workspace');const row=(ok,name,note)=>'<div class="check"><span class="check-dot '+(ok?'ok':'bad')+'">'+(ok?'✓':'✗')+'</span><b>'+e(name)+'</b><span class="check-note">'+e(note)+'</span></div>';
- box.innerHTML=row(w.qa_found,'qa_all.json',w.qa_found?'项目根目录 images/ 内已找到':'未找到：请放入项目根目录 images/ 文件夹，或改用“手动选择文件”')+row(w.image_files>0,'截图',w.image_files>0?'images/ 内共 '+w.image_files+' 张':'images/ 内没有截图：请放入截图，或改用“手动选择文件”')}
+ box.innerHTML=row(w.qa_found,'qa_all.json',w.qa_found?w.qa_path:'工作区未找到题库，可手动选择文件')+row(w.image_files>0,'截图',w.image_dir+' 内共 '+w.image_files+' 张')}
 document.querySelectorAll('[data-import-mode]').forEach(b=>{b.onclick=()=>setImportMode(b.dataset.importMode)});
 const localImportState={sourceRequest:null,modeChosen:false,pending:false,started:false};
 async function loadLocalSource(){
