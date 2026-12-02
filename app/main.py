@@ -396,8 +396,11 @@ def export(run_id: str, format: str):
 
 from app.api.competition import router as competition_router
 from app.api.entry_json import router as json_entry_router
+from app.api.strategy_participant import router as strategy_participant_router
 app.include_router(competition_router)
 app.include_router(json_entry_router)
+app.include_router(strategy_participant_router)
+app.mount('/strategy',StaticFiles(directory=ROOT/'app/web/strategy',html=True),name='strategy')
 app.mount('/static',StaticFiles(directory=ROOT/'app/web'),name='static')
 
 

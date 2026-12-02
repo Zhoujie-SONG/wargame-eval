@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#141829">
+  <meta name="description" content="第五届庙算杯人机混合大模型对抗赛策略赛道：了解五类兵棋任务，下载练习包，开发智能体并检测源码提交包。">
+  <title>运筹帷幄 · 策略赛道 | 第五届庙算杯人机混合大模型对抗赛</title>
+  <link rel="stylesheet" href="assets/participant.css">
+  <link rel="stylesheet" href="assets/example.css">
+</head>
+<body>
+<header class="global">
+  <div class="global-inner">
+    <a class="brand" href="https://wargame.ia.ac.cn/main" aria-label="庙算首页"><img src="assets/miaosuan-logo.png" width="120" height="48" alt="庙算 陆战兵棋"></a>
+    <span class="site-name">策略赛道</span>
+    <nav class="tabs" role="tablist" aria-label="参赛专区">
+      <button id="tab-overview" role="tab" aria-controls="pane-overview" aria-selected="true" data-to="overview">赛道介绍</button>
+      <button id="tab-guide" role="tab" aria-controls="pane-guide" aria-selected="false" data-to="guide">开发与练习</button>
+      <button id="tab-check" role="tab" aria-controls="pane-check" aria-selected="false" data-to="check">提交包检测</button>
+    </nav>
+    <a class="event-home" href="https://wargame.ia.ac.cn/event">返回赛事中心 ↗</a>
+  </div>
+</header>
+<main>
+  <section class="hero" id="overview-hero">
+    <div class="wrap hero-inner">
+      <p class="event-label">第五届庙算杯人机混合大模型对抗赛</p>
+      <h1>运筹帷幄</h1>
+      <p class="track-label">策略赛道</p>
+      <p class="hero-desc">让智能体理解兵棋局面，完成推理与决策</p>
+      <div class="hero-actions">
+        <a class="button-primary" data-download download="miaosuan_100_practice.zip" href="downloads/miaosuan_100_practice.zip"><span data-icon="download"></span>下载100题完整参赛包</a>
+        <a class="button-outline" href="#guide" data-to="guide"><span data-icon="book-open"></span>查看参赛指南</a>
+      </div>
+      <p class="hero-note">含 <span data-release-count>100</span> 道练习题，五类任务各 20 题</p>
+    </div>
+  </section>
+  <section id="pane-overview" role="tabpanel" aria-labelledby="tab-overview">
+    <section class="task-section wrap" id="track-tasks">
+      <div class="section-title"><h2>五类任务</h2><p>点击题型标题，查看本例题目与答案</p></div>
+      <div class="task-diagram">
+        <figure class="case-map">
+          <figcaption><strong>讲解例题：夺控点争夺</strong><span>WD-080758</span></figcaption>
+          <a class="map-zoom-trigger" href="#example-map" data-map-open aria-label="放大地图94第462帧的真实局面图">
+            <img src="assets/example-battlefield.png" width="2059" height="1590" alt="夺控点争夺：红1在5558、红2在5959、蓝1在5561。蓝方控制50分夺控点，图中标出双方射击与机动候选。">
+          </a>
+          <div class="case-map-caption"><strong>图中<span>蓝方</span>应该怎么选择？</strong><a href="#example-map" data-map-open><span data-icon="search"></span>放大局面图</a></div>
+        </figure>
+        <div class="llm-bridge" aria-label="由大语言模型理解局面并完成五类任务"><span class="bridge-in" aria-hidden="true"></span><span class="processor-mark" data-icon="cpu"></span><strong>LLM</strong><span class="bridge-out" aria-hidden="true"></span></div>
+        <section class="task-hierarchy" aria-label="综合策略与四类子问题">
+          <div class="main-task"><span data-icon="clipboard-strategy"></span><div><h3><a class="type-link" href="#example/comprehensive_decision" data-example-type="comprehensive_decision">综合策略生成</a></h3><p>制定本方完整策略</p></div></div>
+          <p class="support-bridge">四类子问题支撑综合决策</p>
+          <ul class="subtask-list">
+            <li><span data-icon="scale"></span><h3><a class="type-link" href="#example/situation_understanding" data-example-type="situation_understanding">可行动作分析</a></h3></li>
+            <li><span data-icon="chart-no-axes-combined"></span><h3><a class="type-link" href="#example/interaction_prediction" data-example-type="interaction_prediction">行动结果推演</a></h3></li>
+            <li><span data-icon="gauge"></span><h3><a class="type-link" href="#example/value_estimation" data-example-type="value_estimation">局面价值评估</a></h3></li>
+            <li><span data-icon="strategy-branches"></span><h3><a class="type-link" href="#example/equilibrium_selection" data-example-type="equilibrium_selection">博弈策略计算</a></h3></li>
+          </ul>
+        </section>
+      </div>
+      <p class="task-independence">五类任务独立作答</p>
+    </section>
+    <section class="difficulty-section" id="track-difficulties">
+      <div class="wrap difficulty-inner">
+        <h2>五种决策难点</h2>
+        <ul class="difficulty-list">
+          <li><span data-icon="eye"></span>部分可观测</li>
+          <li><span data-icon="timer"></span>动态变化</li>
+          <li><span data-icon="network"></span>大联合动作空间</li>
+          <li><span data-icon="git-branch"></span>长时域规划</li>
+          <li><span data-icon="shuffle"></span>随机效应</li>
+        </ul>
+      </div>
+    </section>
+    <section class="start-section wrap" id="track-scoring">
+      <div class="start-row">
+        <h2>开发与提交</h2>
+        <ol class="start-flow" aria-label="参赛流程">
+          <li><a data-download download="miaosuan_100_practice.zip" href="downloads/miaosuan_100_practice.zip"><span data-icon="download"></span>下载参赛包</a></li>
+          <li><a href="#guide" data-to="guide"><span data-icon="code-xml"></span>本地开发与练习</a></li>
+          <li><a href="#check" data-to="check"><span data-icon="shield-check"></span>检测源码包</a></li>
+        </ol>
+        <div class="start-note"><p>生成 submission.zip 后，<br>检查源码包结构并查看报告</p><p>每题满分 1 分，按累计得分评价</p></div>
+        <a class="button-primary" href="#check" data-to="check">检测提交包 <span aria-hidden="true">→</span></a>
+      </div>
+      <details class="technical-details scoring-details"><summary>查看完整计分规则</summary><div id="scoring-content"></div></details>
+    </section>
+  </section>
+  <section id="pane-guide" class="wrap secondary-page" role="tabpanel" aria-labelledby="tab-guide" hidden>
+    <div class="page-head"><h2><span class="heading-icon" data-icon="code-xml"></span>下载、开发与本地练习</h2><p>从官方练习包开始，修改智能体并运行题目，最后生成源码提交包。</p></div>
+    <div class="development-layout">
+      <div class="work-panel">
+        <section class="download-section"><span class="download-file-icon" data-icon="package"></span><div><p class="eyebrow">完整参赛包</p><h3>miaosuan_100_practice.zip</h3><p><span id="current-size">100</span> 道练习题 · 五类各 20 题 · Python 3.11／3.12</p></div><a id="download" data-download class="button-primary" download="miaosuan_100_practice.zip" href="downloads/miaosuan_100_practice.zip"><span data-icon="download"></span>下载100题完整参赛包</a></section>
+        <p class="release-note">包含100题、测评代码、智能体、最新规则及运行／提交脚本。解压后阅读 README.md，使用包内同版程序完成练习与计分。</p>
+        <p class="release-note"><strong>统一评测基准模型：</strong>百炼北京 Qwen3.7 Plus 固定快照（关闭思考），调用ID为 <code>qwen3.7-plus-2026-05-26</code>；所有队伍使用相同模型及每题预算，其余正式参数与次数以赛前公告为准。</p>
+        <div id="guide-content"></div>
+      </div>
+      <aside class="workflow-note"><h3><span data-icon="package"></span>准备好的交付物</h3><div class="deliverable-name">submission.zip</div><p>由打包脚本收集你编写的 Python 源码，供提交前检测及赛事运行使用。</p><h3>本地练习完成后</h3><p>确认程序能按题目要求返回答案，再运行打包命令，进入下一步检测源码包。</p><a href="#check" data-to="check" class="text-link">进入提交包检测 →</a></aside>
+    </div>
+  </section>
+  <section id="pane-check" class="wrap secondary-page" role="tabpanel" aria-labelledby="tab-check" hidden>
+    <div class="page-head"><h2><span class="heading-icon" data-icon="shield-check"></span>检测生成的源码提交包</h2><p>上传打包脚本生成的 submission.zip，检查文件结构，并获得修正提示和检查报告。</p></div>
+    <div class="check-layout work-panel">
+      <div><form id="package-check-form">
+        <div class="drop-zone" id="package-drop"><span class="upload-illustration" data-icon="upload"></span><strong>上传 submission.zip</strong><span>将文件拖到这里，或从本机选择</span><label class="choose-file">选择 ZIP 文件<input id="package-file" type="file" accept=".zip,application/zip"></label></div>
+        <div id="selected-package" class="selected-package" role="status">尚未选择文件</div>
+        <div class="check-actions"><button id="check-package" class="check-cta" type="submit" disabled>开始检查</button><span id="check-service" class="check-service" role="status">正在连接检测服务</span></div>
+        <p id="check-service-detail" class="small-print"></p>
+      </form><div id="check-result" class="check-result" aria-live="polite" hidden></div></div>
+      <aside class="check-requirements"><h3><span data-icon="list-checks"></span>检查项目</h3><ul><li>根目录含非空 <code>agent.py</code></li><li>允许的 Python 源码文件与目录</li><li>UTF-8 编码</li><li>ZIP 有效性和大小限制</li></ul><p class="small-print">ZIP 上限 <span id="check-size-limit">20 MiB</span>。可选模块包括 <code>llm.py</code>、<code>tools/*.py</code> 与自编 <code>src/</code> 模块。</p><div class="check-followup"><h3><span data-icon="file-check-2"></span>检查完成后</h3><p>根据报告修正源码并重新打包。通过检查后，保存该版本，按组委会公布的渠道完成正式提交。</p><p class="small-print">本页提供源码结构检查。程序输入输出与运行表现由隔离环境自检核验。</p><a href="#guide" data-to="guide" class="text-link">返回开发与练习，重新打包 →</a></div></aside>
+    </div>
+  </section>
+</main>
+<dialog id="example-dialog" class="example-dialog" aria-labelledby="example-title">
+  <header class="example-dialog-head"><div><p class="eyebrow">讲解例题 · 夺控点争夺</p><h2 id="example-title"></h2></div><button class="example-close" type="button" data-close-example aria-label="关闭例题">关闭</button></header>
+  <nav class="example-type-nav" aria-label="切换本例题型">
+    <a href="#example/comprehensive_decision" data-example-type="comprehensive_decision">综合策略</a><a href="#example/situation_understanding" data-example-type="situation_understanding">可行动作</a><a href="#example/interaction_prediction" data-example-type="interaction_prediction">结果推演</a><a href="#example/value_estimation" data-example-type="value_estimation">价值评估</a><a href="#example/equilibrium_selection" data-example-type="equilibrium_selection">博弈策略</a>
+  </nav>
+  <div class="example-view-tabs" role="tablist" aria-label="例题内容"><button id="example-tab-question" type="button" role="tab" aria-controls="example-question-panel" aria-selected="true" data-example-view="question">实际题目</button><button id="example-tab-answer" type="button" role="tab" aria-controls="example-answer-panel" aria-selected="false" data-example-view="answer">参考答案与解析</button></div>
+  <section id="example-question-panel" class="example-panel" role="tabpanel" aria-labelledby="example-tab-question"><div id="example-question-content" class="example-markdown"></div></section>
+  <section id="example-answer-panel" class="example-panel" role="tabpanel" aria-labelledby="example-tab-answer" hidden><h3>参考答案</h3><pre id="example-answer" class="example-answer"></pre><h3>解析</h3><div id="example-explanation" class="example-explanation"></div><h3>作答格式</h3><p id="example-format"></p></section>
+</dialog>
+<dialog id="map-dialog" class="map-dialog" aria-labelledby="map-dialog-title"><header class="example-dialog-head"><div><h2 id="map-dialog-title">夺控点争夺</h2><p>地图94，第462帧</p></div><button class="example-close" type="button" data-close-map>关闭</button></header><img src="assets/example-battlefield.png" width="2059" height="1590" alt="PPT中核准的真实局面及候选行动标注高清图"></dialog>
+<footer><div class="wrap"><span>第五届庙算杯人机混合大模型对抗赛 <span class="footer-divider">|</span> 策略赛道</span><a href="https://wargame.ia.ac.cn/main">赛事官网 ↗</a></div></footer>
+<script src="assets/release.js"></script>
+<script src="assets/icons.js"></script>
+<script src="assets/guide.js"></script>
+<script src="assets/example-SS_001199.js"></script>
+<script src="assets/example.js"></script>
+<script src="assets/package-check.js"></script>
+<script src="assets/participant.js"></script>
+</body>
+</html>
