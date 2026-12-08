@@ -3,23 +3,307 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>对手赛道 · 庙算杯竞赛评测平台</title>
+  <meta name="theme-color" content="#122f4a">
+  <title>对手赛道 · 智能体测试</title>
   <link rel="icon" href="/assets/favicon-transparent.png">
-  <link rel="stylesheet" href="/assets/style.css">
-  <link rel="stylesheet" href="/assets/portal.css">
+  <link rel="stylesheet" href="/assets/agent-track.css">
+  <script src="/assets/agent-track.js" defer></script>
 </head>
-<body class="public-portal">
-  <a class="skip-link" href="#main">跳至主要内容</a>
-  <aside>
-    <div class="brand"><a class="brand-heading" href="/" aria-label="庙算杯竞赛评测平台首页"><img class="brand-logo" src="/assets/favicon.png" width="40" height="40" alt=""><span class="brand-title"><span>庙算杯</span><span>竞赛评测平台</span></span></a></div>
-    <nav aria-label="页面导航">
-      <a class="nav-link" href="/">赛道选择</a>
-      <a class="nav-link" href="/tracks/opponent" aria-current="page">对手赛道</a>
-    </nav>
-  </aside>
-  <main id="main">
-    <header><h1>对手赛道</h1></header>
-    <section class="panel"><h2>评测结果</h2><p class="result-note">本赛道的评测结果将在这里发布。</p></section>
+<body class="agent-page">
+  <a class="skip" href="#overview">跳至主要内容</a>
+  <header class="topbar">
+    <div class="wrap bar">
+      <a class="logo" href="#overview">
+        <svg class="logo-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <path fill="#1eb98a" d="M16 2.2 28.2 9.2v13.6L16 29.8 3.8 22.8V9.2Z"/>
+          <path fill="#fff" d="M16 8.6 22.2 12.2v7.2L16 23 9.8 19.4v-7.2Z"/>
+        </svg>
+        <span>智能体测试赛</span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">菜单</button>
+      <nav id="site-nav" class="site-nav" aria-label="页面导航">
+        <a href="#overview" data-nav class="is-current" aria-current="true">赛事概览</a>
+        <a href="#tracks" data-nav>赛道介绍</a>
+        <a href="#ranking" data-nav>能力榜单</a>
+        <a href="#portrait" data-nav>AI 画像</a>
+        <a href="#docs" data-nav>开发文档</a>
+      </nav>
+      <div class="bar-actions">
+        <button class="btn btn-nav-solid" type="button" data-notice="submit">提交智能体</button>
+        <button class="btn btn-nav-ghost" type="button" data-notice="login">登录</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" id="overview" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1 id="hero-title">任务驱动的智能体测试</h1>
+        <p class="hero-lead">多维能力测评 · 行为特征刻画 · 任务适配判断</p>
+        <p>开放环境与 SDK，支持自主迭代，以统一任务检验智能体表现。</p>
+        <div class="hero-actions">
+          <a class="btn btn-hero-solid" href="#guide">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M6 3.5h9.2A2.8 2.8 0 0 1 18 6.3V20.5l-6-2.6-6 2.6V3.5Z"/></svg>
+            查看参赛指南
+          </a>
+          <button class="btn btn-hero-ghost" type="button" data-notice="sdk">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+            获取环境与 SDK
+          </button>
+        </div>
+      </div>
+      <div class="hero-art">
+        <img src="/assets/agent/hero_tasks.png" width="647" height="195" alt="进攻夺控、侦察与要点防守三项任务示意图">
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <div class="wrap">
+      <section class="panel progress" aria-labelledby="progress-title">
+        <div class="progress-main">
+          <h2 id="progress-title" class="section-title">赛事进程</h2>
+          <ol class="steps">
+            <li class="done"><span class="mark" aria-hidden="true">✓</span><span>环境开放</span></li>
+            <li class="current"><span class="flag">示例阶段</span><span class="mark" aria-hidden="true"></span><span>智能体公开迭代</span></li>
+            <li><span class="mark" aria-hidden="true"></span><span>智能体最终提交</span></li>
+            <li><span class="mark" aria-hidden="true"></span><span>统一测评</span></li>
+          </ol>
+        </div>
+        <div class="stats">
+          <ul class="metrics">
+            <li>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" d="M12 3.5 4 8l8 4.5L20 8l-8-4.5Z"/><path fill="none" stroke="currentColor" stroke-width="1.7" d="M4 12.2 12 16.7l8-4.5M4 16.2 12 20.7l8-4.5"/></svg>
+              <span><strong>3</strong> 类任务</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+              <span><strong>约 15</strong> 个场景变体</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M5 19V10M12 19V5M19 19v-7"/></svg>
+              <span><strong>4</strong> 类评估指标</span>
+            </li>
+          </ul>
+          <p>设计预览 · 排名与画像均为示例数据</p>
+        </div>
+      </section>
+
+      <section id="tracks" aria-labelledby="tracks-title">
+        <h2 id="tracks-title" class="section-title">赛道介绍--三大任务场景</h2>
+        <div class="tasks">
+          <article class="task-card">
+            <div class="task-copy">
+              <h3><span>01</span>进攻夺控</h3>
+              <p>按令夺点，兼顾时效与战损</p>
+              <ul class="pills">
+                <li>指令跟随</li>
+                <li>路径规划</li>
+              </ul>
+            </div>
+            <img src="/assets/agent/task_attack.png" width="231" height="146" alt="进攻夺控示意图">
+          </article>
+          <article class="task-card">
+            <div class="task-copy">
+              <h3><span>02</span>侦察</h3>
+              <p>空地协同搜索，快速发现全部目标</p>
+              <ul class="pills">
+                <li>指令跟随</li>
+                <li>协同搜索</li>
+              </ul>
+            </div>
+            <img src="/assets/agent/task_recon.png" width="237" height="146" alt="侦察示意图，包含无人机与车辆">
+          </article>
+          <article class="task-card">
+            <div class="task-copy">
+              <h3><span>03</span>要点防守</h3>
+              <p>合理部署兵力，持续控制关键要点</p>
+              <ul class="pills">
+                <li>要点控制</li>
+                <li>攻防转换</li>
+              </ul>
+            </div>
+            <img src="/assets/agent/task_defense.png" width="250" height="146" alt="要点防守示意图">
+          </article>
+        </div>
+      </section>
+
+      <section class="submit-band" aria-labelledby="submit-title">
+        <div>
+          <h2 id="submit-title">提交智能体通道</h2>
+          <p class="flow">接入环境 → 本地迭代 → 提交智能体 → 查看测评</p>
+          <p class="preview-line">当前为设计预览。提交和登录尚未接入，此页不会接收文件。</p>
+        </div>
+        <div class="submit-side">
+          <button class="btn-submit" type="button" data-notice="submit">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3.2 11.2 20.8 3.4l-6.2 17.2-2.7-6.6-8.7-2.8Z"/></svg>
+            提交智能体
+          </button>
+          <div class="submit-links">
+            <a class="btn-soft" href="#spec">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" d="M7 3.5h7l5 5V20.5H7v-17Z"/><path fill="none" stroke="currentColor" stroke-width="1.7" d="M14 3.8V9h5"/></svg>
+              接口规范
+            </a>
+            <a class="btn-soft" href="#submit-note">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M12 11v5M12 8h.01"/></svg>
+              提交说明
+            </a>
+          </div>
+          <p class="submit-caption">统一规则 · 统一任务 · 统一评分口径</p>
+        </div>
+      </section>
+
+      <div class="columns">
+        <section class="board" id="ranking" aria-labelledby="ranking-title">
+          <div class="card-head">
+            <h2 id="ranking-title">能力维度排名</h2>
+            <span class="badge">示例数据</span>
+          </div>
+          <div class="tabs" id="rank-tabs" role="tablist" aria-label="排名维度">
+            <button type="button" role="tab" id="tab-overall" data-view="overall" aria-selected="true" aria-controls="rank-table">综合表现</button>
+            <button type="button" role="tab" id="tab-follow" data-view="follow" aria-selected="false" aria-controls="rank-table">指令跟随</button>
+            <button type="button" role="tab" id="tab-coop" data-view="coop" aria-selected="false" aria-controls="rank-table">协同决策</button>
+            <button type="button" role="tab" id="tab-situation" data-view="situation" aria-selected="false" aria-controls="rank-table">态势获取</button>
+          </div>
+          <p id="rank-status" class="visually-hidden" role="status"></p>
+          <div class="table-scroll">
+            <table class="rank-table" id="rank-table">
+              <caption class="visually-hidden">能力维度排名，示例数据</caption>
+              <thead>
+                <tr>
+                  <th scope="col">排名</th>
+                  <th scope="col">智能体 / 团队</th>
+                  <th scope="col">综合得分</th>
+                  <th scope="col">进攻夺控</th>
+                  <th scope="col">侦察</th>
+                  <th scope="col">要点防守</th>
+                </tr>
+              </thead>
+              <tbody id="rank-body">
+                <tr class="lead">
+                  <td><span class="medal medal-1">1</span></td>
+                  <td><button type="button" class="agent-name" data-agent="Agent-01">Agent-01</button> <span class="delta up">▲+1</span></td>
+                  <td class="score-main">90.8</td>
+                  <td>91.5</td>
+                  <td>90.1</td>
+                  <td>90.7</td>
+                </tr>
+                <tr>
+                  <td><span class="medal medal-2">2</span></td>
+                  <td><button type="button" class="agent-name" data-agent="Agent-02">Agent-02</button> <span class="delta down">▼-1</span></td>
+                  <td class="score-main">87.6</td>
+                  <td>88.2</td>
+                  <td>86.9</td>
+                  <td>87.8</td>
+                </tr>
+                <tr>
+                  <td><span class="medal medal-3">3</span></td>
+                  <td><button type="button" class="agent-name" data-agent="Agent-03">Agent-03</button> <span class="delta up">▲+2</span></td>
+                  <td class="score-main">83.9</td>
+                  <td>84.0</td>
+                  <td>83.5</td>
+                  <td>84.3</td>
+                </tr>
+                <tr>
+                  <td><span class="rank-plain">4</span></td>
+                  <td><button type="button" class="agent-name" data-agent="Agent-04">Agent-04</button> <span class="delta flat">—</span></td>
+                  <td class="score-main">78.6</td>
+                  <td>79.1</td>
+                  <td>77.9</td>
+                  <td>78.8</td>
+                </tr>
+                <tr>
+                  <td><span class="rank-plain">5</span></td>
+                  <td><button type="button" class="agent-name" data-agent="Agent-05">Agent-05</button> <span class="delta down">▼-1</span></td>
+                  <td class="score-main">72.4</td>
+                  <td>73.0</td>
+                  <td>71.8</td>
+                  <td>72.6</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="rank-foot">
+            <button type="button" class="text-link" id="rank-more">查看完整榜单</button>
+          </div>
+          <p id="rank-more-note" class="more-note" hidden></p>
+        </section>
+
+        <section class="portrait" id="portrait" aria-labelledby="portrait-title">
+          <div class="card-head">
+            <h2 id="portrait-title">AI 能力画像</h2>
+            <div class="portrait-tools">
+              <label class="visually-hidden" for="agent-select">选择智能体</label>
+              <select id="agent-select">
+                <option value="Agent-01">Agent-01</option>
+                <option value="Agent-02">Agent-02</option>
+                <option value="Agent-03">Agent-03</option>
+                <option value="Agent-04">Agent-04</option>
+                <option value="Agent-05">Agent-05</option>
+              </select>
+              <span class="badge">示例</span>
+            </div>
+          </div>
+          <div id="radar" class="radar">
+            <p class="radar-fallback">示例画像默认展示 Agent-01。六个轴只是设计预览，计算口径尚未确定。</p>
+          </div>
+          <ul class="legend">
+            <li><i class="swatch swatch-agent" aria-hidden="true"></i>当前智能体</li>
+            <li><i class="swatch swatch-ref" aria-hidden="true"></i>参考均值</li>
+          </ul>
+          <p class="chart-note">六个轴为展示示例，计算口径尚未确定，不代表已实测结果。</p>
+          <div class="traits">
+            <h3>行为特征与过程指标</h3>
+            <div class="trait-row">
+              <ul class="trait-list">
+                <li>
+                  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h7l-1 8 10-14h-7l0-6Z"/></svg>
+                  灵活度
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M3 18.5 9.2 8.2 13 14.2 15.2 10 21 18.5H3Z"/></svg>
+                  地形利用
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="none" stroke="currentColor" stroke-width="1.7" d="M12 8.2v3.8l2.6 1.6"/></svg>
+                  武器运用
+                </li>
+              </ul>
+              <p>综合任务情境解读，不以单项高低直接判断优劣</p>
+            </div>
+            <p id="trait-detail">示例刻画：指令执行连贯，接近路线多贴着掩蔽，火力调用次数不多。</p>
+          </div>
+        </section>
+      </div>
+
+      <section class="docs" id="docs" aria-labelledby="docs-title">
+        <h2 id="docs-title" class="section-title">开发文档</h2>
+        <div class="docs-grid">
+          <article class="docs-card" id="guide">
+            <h3>参赛指南</h3>
+            <p>开放环境与 SDK 供参与者在本地自主迭代。提交之后由主办方做统一测评，用来刻画智能体的多维能力和行为特征，并支持后续选用与任务适配判断。</p>
+            <p>环境包和 SDK 的下载地址尚未提供。本页按钮不会开始下载。</p>
+          </article>
+          <article class="docs-card" id="spec">
+            <h3>接口规范</h3>
+            <p>任务分进攻夺控、侦察、要点防守三类，每类约 5 个场景变体。评估看四类指标：任务完成 reward、灵活度、地形利用、武器运用。</p>
+            <p>能力表现和行为特征分开解释。灵活度、地形利用、武器运用用来描述过程，不按单项高低直接判断优劣。画像中的六个轴目前只是展示示例。</p>
+          </article>
+          <article class="docs-card" id="submit-note">
+            <h3>提交说明</h3>
+            <p>预定流程是接入环境、本地迭代、提交智能体、查看测评。正式提交还需要身份校验、智能体包上传、提交记录和统一测评结果回填。</p>
+            <p>这些接口都还没有接上。此页不会接收文件，也不会把点击记成一次提交。</p>
+          </article>
+        </div>
+      </section>
+      <p class="foot">设计预览。排名、能力画像和赛事阶段都是示例，不代表正式测评结果。</p>
+    </div>
   </main>
+
+  <dialog id="notice" aria-labelledby="notice-title">
+    <h2 id="notice-title" tabindex="-1">设计预览</h2>
+    <div id="notice-body"></div>
+    <button type="button" id="notice-close">知道了</button>
+  </dialog>
 </body>
 </html>

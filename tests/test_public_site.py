@@ -22,6 +22,21 @@ def test_public_routes_and_private_boundaries():
         assert client.post("/api/public/results").status_code == 405
 
 
+def test_opponent_track_is_agent_preview():
+    with TestClient(main.app) as client:
+        page = client.get("/tracks/opponent")
+        assert page.status_code == 200
+        assert "任务驱动的智能体测试" in page.text
+        assert "示例数据" in page.text
+        assert 'type="file"' not in page.text
+        for name in ("hero_tasks.png", "task_attack.png", "task_recon.png", "task_defense.png"):
+            asset = client.get(f"/assets/agent/{name}")
+            assert asset.status_code == 200
+            assert asset.headers["content-type"].startswith("image/")
+        assert client.get("/assets/agent-track.css").status_code == 200
+        assert client.get("/assets/agent-track.js").status_code == 200
+
+
 def test_comparisons_select_only_published_records(monkeypatch):
     dims = {key: {"accuracy": 0.5} for key in ("L2_main", "L3_main", "L1_sub", "L2_sub")}
     rows = [{"id": key, "team": "<script>测试</script>", "version": key, "model": "A",
