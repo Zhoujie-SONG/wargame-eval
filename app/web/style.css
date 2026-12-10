@@ -9,8 +9,8 @@
   --ink: #162638;
   --ink-2: #43576b;
   --ink-3: #64748b;
-  --line: #e2eaf2;
-  --line-2: #cbd7e6;
+  --line: #e6eef3;
+  --line-2: #cfdce6;
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
   --accent-soft: rgba(37, 99, 235, 0.10);
@@ -20,10 +20,10 @@
   --warn-soft: rgba(245, 158, 11, 0.14);
   --bad: #dc2626;
   --bad-soft: rgba(220, 38, 38, 0.12);
-  --radius: 14px;
-  --radius-sm: 9px;
+  --radius: 16px;
+  --radius-sm: 10px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --shadow: 0 4px 20px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow: 0 8px 24px rgba(16, 42, 67, 0.04);
   --muted: var(--ink-3);
   --soft: var(--ink-3);
   font-family: "PingFang SC", "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
@@ -117,15 +117,27 @@ body { margin: 0; color: var(--ink); background: var(--bg); }
 .badge::before {
   content: ""; width: 7px; height: 7px; border-radius: 50%; background: #4ade80;
 }
-.theme-btn {
+.btn-nav-ghost {
   display: inline-flex; align-items: center; justify-content: center;
-  height: 32px; padding: 0 12px; border-radius: 999px;
-  background: transparent; border: 1px solid rgba(255, 255, 255, 0.28);
-  color: #f8fafc; font: inherit; font-size: 12px; cursor: pointer; text-decoration: none; white-space: nowrap;
+  height: 32px; padding: 0 14px; border-radius: 999px;
+  background: transparent; border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #f8fafc; font: inherit; font-size: 13px; cursor: pointer; text-decoration: none; white-space: nowrap;
   transition: background-color 150ms var(--ease-out), transform 120ms var(--ease-out);
 }
-.theme-btn:hover { background: rgba(255, 255, 255, 0.10); text-decoration: none; }
-.theme-btn:active { transform: scale(0.96); }
+.btn-nav-ghost:hover { background: rgba(255, 255, 255, 0.10); text-decoration: none; }
+.btn-nav-ghost:active { transform: scale(0.96); }
+
+/* Opponent-track style section title (4px vertical accent bar) */
+.section-title {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 0 16px; font-size: 18px; font-weight: 700; color: var(--ink);
+}
+.section-title::before {
+  content: ""; width: 4px; height: 18px; border-radius: 2px; background: var(--accent);
+}
+.status-quiet { margin: 8px 0 0; font-size: 13px; color: var(--ink-3); }
+.status-quiet:empty { display: none; }
+.status-line { display: none !important; }
 
 /* ---------- Compact Tactical Hero (matches Track 2 & Track 3) ---------- */
 .hero {
@@ -275,8 +287,8 @@ main { padding: 28px 0 64px; }
   border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
-.panel { padding: 22px 24px; margin-bottom: 16px; }
-.panel h3 { margin: 0 0 12px; font-size: 16px; font-weight: 650; }
+.panel { padding: 24px 26px; margin-bottom: 18px; }
+.panel h3 { margin: 0 0 14px; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
 .panel h2 { margin: 0 0 10px; font-size: 17px; font-weight: 650; }
 .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
 .card { padding: 16px 18px; }

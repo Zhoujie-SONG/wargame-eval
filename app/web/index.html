@@ -13,22 +13,25 @@
   <script src="/static/comparison.js" defer></script>
 </head>
 <body class="workbench-page">
-  <a class="skip" href="#dataset">跳至测评流程</a>
+  <a class="skip" href="#dataset">跳至主要内容</a>
 
   <header class="topbar">
     <div class="wrap bar">
       <a class="brand" href="#overview">
-        <img class="brand-logo" src="/static/favicon.png?v=1.4-logo" alt="" width="28" height="28">
+        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+          <path fill="#2563eb" d="M16 2.2 28.2 9.2v13.6L16 29.8 3.8 22.8V9.2Z"/>
+          <path fill="#fff" d="M16 8.6 22.2 12.2v7.2L16 23 9.8 19.4v-7.2Z"/>
+        </svg>
         <span>态势感知赛道</span>
       </a>
-      <nav class="flow-nav" aria-label="测评流程导航">
-        <button type="button" data-tab="dataset" class="active" aria-current="page"><span class="step-idx">01</span>配置与启动<span class="dot" aria-hidden="true">○</span></button>
-        <button type="button" data-tab="analytics"><span class="step-idx">02</span>监控与成绩<span class="dot" aria-hidden="true">○</span></button>
+      <nav class="flow-nav" aria-label="页面导航">
+        <button type="button" data-tab="dataset" class="active" aria-current="page">配置与启动<span class="dot" aria-hidden="true">○</span></button>
+        <button type="button" data-tab="analytics">监控与成绩<span class="dot" aria-hidden="true">○</span></button>
       </nav>
       <div class="bar-right">
-        <a class="theme-btn" href="/">← 返回门户</a>
+        <a class="btn-nav-ghost" href="/">← 返回门户</a>
         <span id="health" class="badge">连接中</span>
-        <button id="theme-toggle" type="button" class="theme-btn" aria-label="切换主题">深/浅</button>
+        <button id="theme-toggle" type="button" class="btn-nav-ghost" aria-label="切换主题">深/浅</button>
       </div>
     </div>
   </header>
@@ -36,11 +39,11 @@
   <section class="hero" id="overview">
     <div class="wrap hero-grid">
       <div>
-        <h1 id="title">态势感知 · 一站式测评</h1>
-        <p class="hero-lead">导入题库、上传方案并启动正式测评，实时查看进度与榜单。</p>
+        <h1 id="title">多模态兵棋态势感知测评</h1>
+        <p class="hero-lead">统一题库 · 隔离评测 · 四维加权榜单</p>
         <div class="hero-actions">
           <button id="import-local" type="button" class="btn-hero-solid">一键导入工作区题库</button>
-          <a class="btn-hero-ghost" href="/api/agent-packages/developer-kit.zip" download="wargame-developer-kit.zip">下载开发套件</a>
+          <a class="btn-hero-ghost" href="/api/agent-packages/developer-kit.zip" download="wargame-developer-kit.zip">获取开发套件</a>
         </div>
       </div>
       <div id="stats" class="hero-stats" aria-label="题库概览"></div>
@@ -51,41 +54,33 @@
     <div id="notice" role="status" aria-live="polite" hidden></div>
     <div id="flow-status" class="status-line" role="status" aria-live="polite" hidden></div>
 
-    <!-- ==================== 01: 配置与启动（数据 + 方案 + 参数紧邻一屏） ==================== -->
+    <!-- ==================== 01: 配置与启动 ==================== -->
     <section id="dataset" class="page flow-section" aria-labelledby="step-1-title">
-      <div class="step-head">
-        <span class="step-num">01</span>
-        <h2 id="step-1-title">配置与启动测评</h2>
-      </div>
+      <h2 id="step-1-title" class="section-title">配置与启动测评</h2>
 
       <div class="split-even">
-        <!-- Left: Dataset + Submissions combined tightly -->
+        <!-- Left: Upload Submission & Data Tools -->
         <div class="panel" id="submissions">
           <div class="panel-head">
-            <h3>题库与参赛方案</h3>
-            <span id="query-fold-tag" class="tag"></span>
+            <h3>参赛程序</h3>
+            <button id="packages-refresh" type="button" class="text-btn">刷新</button>
           </div>
-          <div id="workspace-check" class="checks"></div>
-          <p id="dataset-import-result" class="form-help" role="status" aria-live="polite"></p>
-
-          <div class="inner-fold" id="package-panel">
-            <div class="panel-head">
-              <h3>上传程序包（submission.zip）</h3>
-              <button id="packages-refresh" type="button" class="text-btn">刷新</button>
-            </div>
+          <div id="package-panel">
             <form id="package-upload" class="row">
               <input name="file" type="file" accept=".zip,application/zip" required aria-label="参赛程序 ZIP">
-              <button id="package-upload-button" type="submit">上传</button>
+              <button id="package-upload-button" type="submit">上传 ZIP</button>
             </form>
-            <p id="packages-runtime" class="form-help" role="status" aria-live="polite"></p>
-            <p id="packages-status" class="form-help" role="status" aria-live="polite"></p>
-            <p id="packages-rules" class="form-help"></p>
             <div id="package-list" class="package-table-wrap"></div>
+            <p id="packages-status" class="status-quiet" role="status" aria-live="polite"></p>
+            <p id="packages-runtime" hidden></p>
+            <p id="packages-rules" hidden></p>
           </div>
+          <p id="dataset-import-result" class="status-quiet" role="status" aria-live="polite"></p>
 
           <details class="subtle-fold" id="import-dataset">
-            <summary>其他导入、补图与题目抽查 <span class="tag" id="image-fold-tag"></span></summary>
+            <summary>题库导入与抽查 <span id="query-fold-tag" class="tag"></span><span class="tag" id="image-fold-tag"></span></summary>
             <div class="subtle-body">
+              <div id="workspace-check" class="checks"></div>
               <div class="seg" role="tablist" aria-label="导入方式">
                 <button type="button" role="tab" class="on" data-import-mode="local-path">本地路径</button>
                 <button type="button" role="tab" data-import-mode="manual">手动上传</button>
@@ -95,7 +90,7 @@
                 <form id="local-import-form" class="stack">
                   <label>QA JSON 路径<input name="qa_path" required spellcheck="false" placeholder="例如 D:\datasets\qa_all.json"></label>
                   <label>截图目录路径<input name="images_dir" required spellcheck="false" placeholder="例如 D:\datasets\images"></label>
-                  <p id="local-source-status" class="form-help" role="status" aria-live="polite"></p>
+                  <p id="local-source-status" class="status-quiet" role="status" aria-live="polite"></p>
                   <div class="row"><button id="local-import-submit" type="submit">校验并导入</button></div>
                 </form>
               </div>
@@ -114,13 +109,13 @@
               </div>
               <details class="inner-fold" id="image-fold">
                 <summary>补图与关联</summary>
-                <p class="form-help"><a href="/api/images/missing.csv">下载缺失截图清单</a></p>
+                <p class="status-quiet"><a href="/api/images/missing.csv">下载缺失截图清单</a></p>
                 <form id="image-form" class="row"><input type="file" name="file" accept="image/png,image/jpeg,image/webp" required><label class="inline"><input type="checkbox" name="real" checked>真实截图</label><button>上传</button></form>
                 <form id="map-form" class="grid3"><label>复盘 ID<input name="replay_id" required></label><label>step<input name="image_step" type="number" min="0" value="0" required></label><label>图片<select name="image_id" id="image-select" required></select></label><button>关联</button></form>
                 <details class="inner-fold"><summary>批量 JSON 映射</summary><textarea id="mapping-json" rows="2"></textarea><button id="batch-map" class="secondary">保存映射</button></details>
               </details>
               <details class="inner-fold" id="query-fold">
-                <summary>抽查题目与 GT</summary>
+                <summary>抽查题目</summary>
                 <form id="search-form" class="row"><input name="question_id" placeholder="题目 ID"><input name="replay_id" placeholder="复盘 ID"><select name="level"><option value="">全部层级</option><option>L1</option><option>L2</option><option>L3</option></select><select name="role"><option value="">主题/子题</option><option value="main">主问题</option><option value="sub">子问题</option></select><button>查询</button></form>
                 <div id="question-table"></div>
                 <div class="row"><button id="prev" class="secondary">上一页</button><span id="page-label"></span><button id="next" class="secondary">下一页</button></div>
@@ -130,11 +125,11 @@
           </details>
 
           <details class="subtle-fold" id="import-panel">
-            <summary>兼容导入（JSON / Excel / CSV）与模型配置</summary>
+            <summary>JSON / Excel 导入与模型配置</summary>
             <div class="subtle-body">
               <div class="row"><a id="json-example" href="/api/submissions/json/example" download="参赛配置示例.json">JSON 示例</a><a href="/api/agent-packages/template.zip" download="submission-template.zip">程序模板</a><a href="/api/agent-packages/rules.zip" download="rules.zip">规则包</a></div>
               <form id="json-upload" class="row"><input type="file" name="files" accept=".json,application/json" multiple required><button type="submit">导入 JSON</button></form>
-              <div id="json-import-status" class="form-help" role="status" aria-live="polite"></div>
+              <div id="json-import-status" class="status-quiet" role="status" aria-live="polite"></div>
               <details id="legacy-import" class="inner-fold">
                 <summary>Excel / CSV 导入</summary>
                 <div class="row"><a href="/api/submissions/template?format=xlsx">Excel 模板</a><a href="/api/submissions/template?format=csv">CSV 模板</a></div>
@@ -168,34 +163,34 @@
           </details>
         </div>
 
-        <!-- Right: Launch Controls & Summary directly beside it -->
+        <!-- Right: Clean Launch Form (zero small helper walls) -->
         <div class="panel" id="batches">
-          <h3>比赛参数与启动</h3>
+          <h3>启动正式测评</h3>
           <form id="batch-form" class="stack">
-            <label>批次名称<input name="name" value="兵棋多模态智能体竞赛 · 正式测评" required maxlength="100"></label>
+            <label>批次名称<input name="name" value="第五届庙算杯 · 态势感知正式测评" required maxlength="100"></label>
             <div class="grid3">
               <label>推理模式
                 <select name="mode">
-                  <option value="agent">程序自主流程</option>
+                  <option value="agent">程序自主</option>
                   <option value="single_pass">Single-pass</option>
                   <option value="self_refine" selected>Self-refine</option>
                   <option value="majority_vote">Majority-vote</option>
                 </select>
               </label>
-              <label>调用上限<select name="calls" required aria-describedby="batch-calls-help"></select></label>
+              <label>调用上限<select name="calls" required></select></label>
               <label>队内并发
                 <select name="concurrency">
-                  <option value="1">1 套</option>
-                  <option value="2">2 套</option>
-                  <option value="4" selected>4 套</option>
-                  <option value="8">8 套</option>
-                  <option value="16">16 套</option>
+                  <option value="1">1 路</option>
+                  <option value="2">2 路</option>
+                  <option value="4" selected>4 路</option>
+                  <option value="8">8 路</option>
+                  <option value="16">16 路</option>
                 </select>
               </label>
             </div>
-            <label class="inline"><input name="early_stop" type="checkbox">Self-refine 答案稳定时提前结束</label>
-            <p id="batch-calls-help" class="form-help"></p>
-            <p id="batch-rate-limit-help" class="form-help" hidden></p>
+            <label class="inline"><input name="early_stop" type="checkbox">答案稳定时提前结束</label>
+            <p id="batch-calls-help" hidden></p>
+            <p id="batch-rate-limit-help" hidden></p>
 
             <div class="summary-box">
               <div id="launch-summary"></div>
@@ -209,11 +204,11 @@
           </form>
 
           <details class="subtle-fold">
-            <summary>并发探测（可选）</summary>
+            <summary>并发探测</summary>
             <div class="subtle-body">
               <div class="row">
-                <button type="button" id="probe-concurrency" class="secondary">检测各队可用并发</button>
-                <span id="probe-status" class="form-help" role="status" aria-live="polite"></span>
+                <button type="button" id="probe-concurrency" class="secondary">检测可用并发</button>
+                <span id="probe-status" class="status-quiet" role="status" aria-live="polite"></span>
               </div>
               <div id="probe-result"></div>
             </div>
@@ -221,10 +216,10 @@
         </div>
       </div>
 
-      <!-- Compact Roster directly beneath -->
+      <!-- Roster Table -->
       <div class="panel" id="roster-panel">
         <div class="panel-head">
-          <h3>本轮参赛名单</h3>
+          <h3>参赛名单</h3>
           <div class="row" style="margin:0">
             <input id="team-filter" placeholder="搜索队伍或模型" aria-label="搜索队伍">
             <button id="reset-roster-latest" class="secondary">全选最新</button>
@@ -232,16 +227,13 @@
           </div>
         </div>
         <div id="batch-submissions"></div>
-        <p class="form-help" id="submission-selection-status"></p>
+        <p id="submission-selection-status" hidden></p>
       </div>
     </section>
 
-    <!-- ==================== 02: 监控与成绩（精简聚焦） ==================== -->
+    <!-- ==================== 02: 监控与成绩 ==================== -->
     <section id="analytics" class="page flow-section" aria-labelledby="step-2-title">
-      <div class="step-head">
-        <span class="step-num">02</span>
-        <h2 id="step-2-title">监控与成绩</h2>
-      </div>
+      <h2 id="step-2-title" class="section-title">监控与成绩</h2>
 
       <div id="batch-progress" class="panel" hidden></div>
       <div id="curve-panel" class="panel" hidden></div>
@@ -257,7 +249,7 @@
       </div>
 
       <details class="fold" id="run-comparison">
-        <summary><span class="chev" aria-hidden="true"></span><b>自选成绩对比与历史记录</b><span class="hint">跨批次对比（2–8 条）、历史批次与筛选</span></summary>
+        <summary><span class="chev" aria-hidden="true"></span><b>自选成绩对比与历史记录</b></summary>
         <div class="fold-body">
           <div class="row comparison-toolbar">
             <input id="comparison-search" type="search" placeholder="搜索队伍、模型、版本或 ID" aria-label="搜索评测记录">
@@ -266,11 +258,11 @@
             <button id="comparison-clear" type="button" class="secondary" disabled>清空</button>
             <button id="comparison-generate" type="button" disabled>生成对比</button>
           </div>
-          <p id="comparison-status" class="form-help" role="status" aria-live="polite"></p>
-          <p id="comparison-selection" class="form-help"></p>
+          <p id="comparison-status" class="status-quiet" role="status" aria-live="polite"></p>
+          <p id="comparison-selection" class="status-quiet"></p>
           <p id="comparison-storage-warning" class="warn" hidden></p>
           <div id="comparison-candidates" class="comparison-table-wrap"></div>
-          <p id="comparison-result-status" class="form-help" role="status" aria-live="polite"></p>
+          <p id="comparison-result-status" class="status-quiet" role="status" aria-live="polite"></p>
           <div id="comparison-results" hidden></div>
 
           <div id="analysis-filter" class="inner-fold">
@@ -306,8 +298,8 @@
   <dialog id="official-start-dialog" aria-labelledby="official-start-title">
     <h2 id="official-start-title">确认启动正式比赛</h2>
     <div id="official-start-summary"></div>
-    <p class="warn">确认后将自动创建并启动所有参赛队伍的正式测评任务，真实模型 API 调用可能产生费用。</p>
-    <form method="dialog" class="row"><button value="cancel" class="secondary">取消</button><button value="confirm">确认并开始测评</button></form>
+    <p class="warn">确认后将创建并启动所有参赛队伍的正式测评任务。</p>
+    <form method="dialog" class="row"><button value="cancel" class="secondary">取消</button><button value="confirm">确认并开始</button></form>
   </dialog>
 </body>
 </html>
