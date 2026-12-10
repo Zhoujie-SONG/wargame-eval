@@ -139,6 +139,118 @@ body { margin: 0; color: var(--ink); background: var(--bg); }
 .status-quiet:empty { display: none; }
 .status-line { display: none !important; }
 
+/* ---------- Band 1: Progress Stepper (mirrors Opponent track) ---------- */
+.progress-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(220px, 0.72fr);
+  gap: 16px 32px;
+  align-items: center;
+  padding: 22px 28px;
+  margin-bottom: 22px;
+}
+.steps {
+  display: flex; list-style: none; margin: 22px 0 0; padding: 0;
+}
+.steps li {
+  position: relative; flex: 1; text-align: center;
+  padding-top: 30px; color: var(--ink-3); font-size: 13px; font-weight: 500;
+}
+.steps li::before {
+  content: ""; position: absolute; top: 10px; left: -50%; right: 50%;
+  height: 2px; background: var(--line-2);
+}
+.steps li:first-child::before { display: none; }
+.steps li.done::before, .steps li.current::before { background: var(--accent); }
+.steps .mark {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--card); border: 2px solid var(--line-2); color: #fff; font-size: 12px; font-weight: 700;
+}
+.steps li.done .mark { background: var(--accent); border-color: var(--accent); }
+.steps li.done .mark::after { content: "✓"; }
+.steps li.done { color: var(--ink); }
+.steps li.current .mark { border-color: #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18); }
+.steps li.current .mark::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; }
+.steps li.current { color: var(--ink); font-weight: 650; }
+
+.progress-metrics {
+  list-style: none; margin: 0; padding: 0 0 0 24px;
+  border-left: 1px solid var(--line);
+  display: grid; gap: 10px;
+}
+.progress-metrics li {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums;
+}
+.progress-metrics svg { color: var(--accent); flex-shrink: 0; }
+.progress-metrics strong { font-size: 16px; color: var(--ink); }
+
+/* ---------- Band 2: Soft-Blue Tinted Channel Band (mirrors Opponent CTA band) ---------- */
+.channel-band {
+  padding: 28px 30px;
+  margin-bottom: 20px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.06) 0%, rgba(56, 189, 248, 0.09) 100%);
+  border: 1px solid rgba(37, 99, 235, 0.16);
+}
+html[data-theme="dark"] .channel-band {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.14) 0%, rgba(14, 165, 233, 0.10) 100%);
+  border-color: rgba(96, 165, 250, 0.24);
+}
+.channel-top {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 20px;
+}
+.channel-copy h2 { margin: 0 0 6px; font-size: 22px; font-weight: 700; color: var(--ink); }
+.channel-flow { margin: 0; font-size: 13px; color: var(--ink-2); }
+.channel-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.upload-inline { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.file-pill {
+  position: relative; display: inline-flex; align-items: center; gap: 8px;
+  height: 42px; padding: 0 16px; border-radius: 10px;
+  background: var(--card); border: 1px solid var(--line-2);
+  color: var(--ink); font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.file-pill input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.channel-sub-actions { display: flex; align-items: center; gap: 8px; }
+.pill-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 30px; padding: 0 12px; border-radius: 8px;
+  background: var(--card); border: 1px solid var(--line-2);
+  color: var(--ink-2); font-size: 12px; font-weight: 500; text-decoration: none; cursor: pointer;
+}
+.pill-btn:hover { background: var(--sunk); text-decoration: none; color: var(--ink); }
+.channel-folds {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+  margin-top: 16px;
+}
+.channel-folds .subtle-fold {
+  margin-top: 0; padding: 12px 16px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72); border: 1px solid var(--line);
+}
+html[data-theme="dark"] .channel-folds .subtle-fold { background: rgba(15, 23, 42, 0.55); }
+
+/* ---------- Band 3: Full-Width Horizontal Launch Console ---------- */
+.launch-fields {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.6fr) repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+.launch-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 16px;
+  margin-top: 18px; padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.launch-meta { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 260px; }
+.launch-meta .kv { display: flex; flex-wrap: wrap; gap: 14px 24px; margin: 0; }
+.launch-meta .kv > div { display: flex; align-items: baseline; gap: 6px; }
+.launch-meta .kv dt { font-size: 12px; color: var(--ink-3); }
+.launch-meta .kv dd { margin: 0; font-size: 13px; font-weight: 650; color: var(--ink); }
+.launch-cta { display: flex; align-items: center; gap: 10px; }
+
 /* ---------- Compact Tactical Hero (matches Track 2 & Track 3) ---------- */
 .hero {
   background:
@@ -407,7 +519,9 @@ dialog::backdrop { background: rgba(6, 12, 24, 0.55); backdrop-filter: blur(4px)
 footer { text-align: center; color: var(--ink-3); font-size: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
 
 @media (max-width: 960px) {
-  .hero-grid, .split-even, .split, .grid2, .grid3 { grid-template-columns: 1fr; }
+  .hero-grid, .progress-band, .channel-folds, .launch-fields, .split-even, .split, .grid2, .grid3 { grid-template-columns: 1fr; }
+  .progress-metrics { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 14px; }
+  .channel-actions { align-items: flex-start; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {

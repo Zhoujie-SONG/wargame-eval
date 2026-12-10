@@ -44,10 +44,25 @@ function renderGate(){
   if(why)why.textContent=gated?(s.state==='running'?'比赛进行中，设置已冻结':(s.missing[0]||'')):'';
 }
 
+function renderStepper(){
+  const list=document.querySelectorAll('#flow-steps [data-step]');
+  if(!list.length||!flow)return;
+  let foundCurrent=false;
+  list.forEach(li=>{
+    const s=step(li.dataset.step);
+    const done=s&&s.state==='done';
+    const running=s&&s.state==='running';
+    li.classList.remove('done','current');
+    if(done){li.classList.add('done')}
+    else if(running||!foundCurrent){li.classList.add('current');foundCurrent=true}
+  });
+}
+
 function render(){
   const formal=isFlow(tab);
   if($('#flow-status'))$('#flow-status').hidden=!formal;
   renderNav();
+  renderStepper();
   if(!formal||!flow)return;
   renderStatus();renderGate();
 }

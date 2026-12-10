@@ -164,6 +164,8 @@ if($('#model-form'))$('#model-form').onsubmit=action(async()=>{const d=form('#mo
 if($('#limits-form'))$('#limits-form').onsubmit=action(async()=>{const d=form('#limits-form');Object.keys(d).forEach(k=>d[k]=+d[k]);await api('/settings','PUT',d);notice('主办方规则已保存；新任务使用新上限');await config()});
 if($('#board-kind'))$('#board-kind').onchange=action(board);
 if($('#refresh-board'))$('#refresh-board').onclick=action(board);
+const pkgFile=$('#package-upload input[type="file"]');
+if(pkgFile)pkgFile.addEventListener('change',()=>{const lbl=pkgFile.closest('.file-pill');if(lbl&&pkgFile.files[0])lbl.childNodes[0].textContent=pkgFile.files[0].name});
 
 document.body.addEventListener('click',action(async ev=>{
   const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
