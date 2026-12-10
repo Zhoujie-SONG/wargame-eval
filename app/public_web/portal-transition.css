@@ -1,0 +1,130 @@
+/* ============================================================
+   Cross-Page Portal <-> Track Cinematic Transition
+   Zero-jank, CSP-compliant, respects prefers-reduced-motion
+   ============================================================ */
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: pt-vt-out 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+::view-transition-new(root) {
+  animation: pt-vt-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes pt-vt-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes pt-vt-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Fullscreen translucent dark-navy transition veil */
+.pt-veil {
+  --pt-accent: #38bdf8;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background:
+    radial-gradient(640px 280px at 50% 0%, color-mix(in srgb, var(--pt-accent) 22%, transparent), transparent 72%),
+    linear-gradient(180deg, #0b1320 0%, #0f1b2e 100%);
+  opacity: 0;
+  transition: opacity 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.pt-veil::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, var(--pt-accent) 50%, #ffffff 100%);
+  box-shadow: 0 0 14px var(--pt-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pt-veil.is-active {
+  opacity: 1;
+}
+.pt-veil.is-active::before {
+  transform: scaleX(1);
+}
+.pt-veil.is-entering {
+  opacity: 1;
+  transition: none;
+}
+.pt-veil.is-entering::before {
+  transform: scaleX(1);
+  transition: none;
+}
+.pt-veil.is-exiting {
+  opacity: 0;
+  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pt-veil.is-exiting::before {
+  opacity: 0;
+  transition: opacity 280ms ease-out;
+}
+
+/* Portal exit choreography */
+body.pt-portal-leaving .stage-bg {
+  transform: scale(1.045);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+body.pt-portal-leaving .hero,
+body.pt-portal-leaving .masthead {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1), transform 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+body.pt-portal-leaving .track-col:not(.is-chosen) {
+  opacity: 0.16 !important;
+  transform: scale(0.98);
+}
+body.pt-portal-leaving .track-col.is-chosen {
+  transform: scale(1.018);
+  background: rgba(255, 255, 255, 0.10);
+  box-shadow: 0 0 0 1px var(--track-accent, #38bdf8), 0 12px 36px rgba(0, 0, 0, 0.38);
+}
+
+/* Track entry staggered content reveal */
+@keyframes pt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+body.pt-track-enter .hero,
+body.pt-track-enter .hero-grid,
+body.pt-track-enter main > section:first-child,
+body.pt-track-enter .stage > .hero {
+  animation: pt-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+}
+body.pt-track-enter main > section:nth-child(2),
+body.pt-track-enter .progress-band,
+body.pt-track-enter .track-dock {
+  animation: pt-rise 440ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
+}
+body.pt-track-enter .dim-cards,
+body.pt-track-enter .workbench-band {
+  animation: pt-rise 460ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-veil { display: none !important; }
+  body.pt-track-enter *,
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
