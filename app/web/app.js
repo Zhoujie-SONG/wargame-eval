@@ -75,7 +75,7 @@ document.querySelectorAll('.flow-nav [data-tab]').forEach(b=>b.onclick=action(()
 
 // Scroll-spy: highlight current step in sticky topbar as user scrolls
 if('IntersectionObserver' in window){
-  const sections=['dataset','submissions','batches','analytics'].map(id=>document.getElementById(id)).filter(Boolean);
+  const sections=['dataset','analytics'].map(id=>document.getElementById(id)).filter(Boolean);
   const spy=new IntersectionObserver(entries=>{
     const visible=entries.filter(en=>en.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
     if(visible&&visible.target.id!==state.tab){
