@@ -178,8 +178,8 @@ section[id] { scroll-margin-top: 84px; }
 .btn-hero-ghost:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.45); text-decoration: none; }
 .btn-hero-solid::before, .btn-hero-ghost::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
-  background: radial-gradient(220px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 42%, transparent 76%);
-  opacity: 0; pointer-events: none; transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  background: radial-gradient(180px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.28), transparent 72%);
+  opacity: 0; pointer-events: none; transition: opacity 240ms var(--ease-out);
 }
 .btn-hero-solid:hover::before, .btn-hero-ghost:hover::before { opacity: 1; }
 .btn-hero-solid:active, .btn-hero-ghost:active { transform: scale(0.975); }
@@ -196,54 +196,56 @@ main { padding: 24px 0 36px; }
   -webkit-backdrop-filter: blur(22px) saturate(1.65);
 }
 
-/* Cursor-following luminous glass glow ("光感模式", soft optical specular + silky lerp) */
+/* Cursor-following luminous glass glow ("光感模式", exact Portal Dock recipe) */
 .dim-card, .progress-band, .wb-card, .ready-bar, .board-col, .portrait-col {
   --mx: 50%; --my: 50%;
+  --glow-r: 300px;
+  --border-r: 230px;
+  --glow-color: rgba(56, 130, 236, 0.095);
+  --border-glow: rgba(48, 118, 224, 0.44);
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  transition: box-shadow 360ms cubic-bezier(0.22, 1, 0.36, 1), border-color 360ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 220ms var(--ease-out), box-shadow 220ms var(--ease-out), opacity 220ms var(--ease-out), transform 150ms var(--ease-out);
+}
+.dim-card {
+  --glow-r: 240px;
+  --border-r: 190px;
+  --glow-color: rgba(56, 130, 236, 0.14);
+  --border-glow: rgba(48, 118, 224, 0.62);
 }
 .dim-card::before, .progress-band::before, .wb-card::before, .ready-bar::before, .board-col::before, .portrait-col::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
-  background: radial-gradient(
-    460px circle at var(--mx) var(--my),
-    rgba(255, 255, 255, 0.56) 0%,
-    rgba(56, 128, 232, 0.055) 30%,
-    rgba(56, 128, 232, 0.015) 56%,
-    transparent 78%
-  );
+  background: radial-gradient(var(--glow-r) circle at var(--mx) var(--my), var(--glow-color), transparent 72%);
   opacity: 0; pointer-events: none;
-  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 240ms var(--ease-out);
 }
 .dim-card::after, .progress-band::after, .wb-card::after, .ready-bar::after, .board-col::after, .portrait-col::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
-  background: radial-gradient(
-    340px circle at var(--mx) var(--my),
-    rgba(255, 255, 255, 0.88) 0%,
-    rgba(48, 118, 220, 0.28) 32%,
-    rgba(48, 118, 220, 0.07) 58%,
-    transparent 80%
-  );
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
+  background: radial-gradient(var(--border-r) circle at var(--mx) var(--my), var(--border-glow), transparent 72%);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask-composite: exclude;
   opacity: 0; pointer-events: none;
-  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 220ms var(--ease-out);
 }
-html[data-theme="dark"] .dim-card::before,
-html[data-theme="dark"] .progress-band::before,
-html[data-theme="dark"] .wb-card::before,
-html[data-theme="dark"] .ready-bar::before,
-html[data-theme="dark"] .board-col::before,
-html[data-theme="dark"] .portrait-col::before {
-  background: radial-gradient(
-    440px circle at var(--mx) var(--my),
-    rgba(147, 197, 253, 0.11) 0%,
-    rgba(56, 128, 232, 0.04) 40%,
-    transparent 76%
-  );
+html[data-theme="dark"] .dim-card,
+html[data-theme="dark"] .progress-band,
+html[data-theme="dark"] .wb-card,
+html[data-theme="dark"] .ready-bar,
+html[data-theme="dark"] .board-col,
+html[data-theme="dark"] .portrait-col {
+  --glow-color: rgba(96, 165, 250, 0.24);
+  --border-glow: rgba(96, 165, 250, 0.80);
+}
+.dim-card:hover, .board-col:hover, .portrait-col:hover {
+  background: rgba(255, 255, 255, 0.84);
+}
+html[data-theme="dark"] .dim-card:hover,
+html[data-theme="dark"] .board-col:hover,
+html[data-theme="dark"] .portrait-col:hover {
+  background: rgba(24, 38, 62, 0.80);
 }
 .dim-card:hover::before, .dim-card:hover::after,
 .progress-band:hover::before, .progress-band:hover::after,
@@ -253,10 +255,7 @@ html[data-theme="dark"] .portrait-col::before {
 .portrait-col:hover::before, .portrait-col:hover::after {
   opacity: 1;
 }
-.dim-card:hover, .board-col:hover, .portrait-col:hover {
-  box-shadow: var(--glass-rim), 0 14px 36px rgba(24, 56, 98, 0.08), 0 1px 3px rgba(24, 56, 98, 0.04);
-}
-.dim-cards:has(.dim-card:hover) .dim-card:not(:hover) { opacity: 0.92; }
+.dim-cards:has(.dim-card:hover) .dim-card:not(:hover) { opacity: 0.78; }
 .panel { padding: 22px 24px; margin-bottom: 20px; }
 .panel h3 { margin: 0 0 12px; font-size: 16px; font-weight: 700; }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }

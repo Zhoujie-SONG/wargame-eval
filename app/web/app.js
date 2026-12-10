@@ -263,38 +263,16 @@ action(async()=>{
   else highlightNav('overview');
 })();
 
-// Cursor-following luminous glass glow ("光感模式", smooth damped rAF lerp)
-(function initGlassGlow(){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const targets=document.querySelectorAll('.dim-card, .progress-band, .wb-card, .ready-bar, .board-col, .portrait-col, .btn-hero-solid, .btn-hero-ghost');
-  targets.forEach(el=>{
-    let tx=0,ty=0,cx=0,cy=0,raf=0,active=false;
-    const step=()=>{
-      cx+=(tx-cx)*0.16;
-      cy+=(ty-cy)*0.16;
-      el.style.setProperty('--mx',cx.toFixed(1)+'px');
-      el.style.setProperty('--my',cy.toFixed(1)+'px');
-      if(Math.abs(tx-cx)>0.35||Math.abs(ty-cy)>0.35){raf=requestAnimationFrame(step)}
-      else{el.style.setProperty('--mx',tx.toFixed(1)+'px');el.style.setProperty('--my',ty.toFixed(1)+'px');raf=0}
-    };
-    el.addEventListener('pointerenter',ev=>{
-      const r=el.getBoundingClientRect();
-      tx=cx=ev.clientX-r.left;
-      ty=cy=ev.clientY-r.top;
-      el.style.setProperty('--mx',cx.toFixed(1)+'px');
-      el.style.setProperty('--my',cy.toFixed(1)+'px');
-      active=true;
-    });
-    el.addEventListener('pointermove',ev=>{
-      const r=el.getBoundingClientRect();
-      tx=ev.clientX-r.left;
-      ty=ev.clientY-r.top;
-      if(!active){cx=tx;cy=ty;active=true}
-      if(!raf)raf=requestAnimationFrame(step);
-    });
-    el.addEventListener('pointerleave',()=>{active=false});
-  });
-})();
+// Cursor-following luminous glass glow (1:1 instant Portal Dock tracking, zero lag)
+document.querySelectorAll('.dim-card, .progress-band, .wb-card, .ready-bar, .board-col, .portrait-col, .btn-hero-solid, .btn-hero-ghost').forEach(el=>{
+  const track=ev=>{
+    const r=el.getBoundingClientRect();
+    el.style.setProperty('--mx',(ev.clientX-r.left)+'px');
+    el.style.setProperty('--my',(ev.clientY-r.top)+'px');
+  };
+  el.addEventListener('pointerenter',track);
+  el.addEventListener('pointermove',track);
+});
 
 // Dark mode toggle
 function currentTheme(){const t=document.documentElement.dataset.theme;return t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
