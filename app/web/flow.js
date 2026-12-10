@@ -1,7 +1,7 @@
 'use strict';
 // Topbar step readiness, status banner and launch gating for the one-page official workflow.
 (()=>{
-const FLOW=[['dataset','数据集'],['submissions','参赛方案'],['batches','设置与启动'],['analytics','监控与结果']];
+const FLOW=[['dataset','数据与方案'],['batches','启动测评'],['analytics','监控与结果']];
 const ICON={done:'✓',warning:'!',blocked:'✗',todo:'○',running:'●'};
 const STATE_TEXT={done:'已完成',warning:'需确认',blocked:'未就绪',todo:'未开始',running:'进行中'};
 const CHIP={ok:'✓',info:'i',warn:'!',bad:'✗'};

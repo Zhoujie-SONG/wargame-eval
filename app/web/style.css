@@ -127,6 +127,93 @@ body { margin: 0; color: var(--ink); background: var(--bg); }
 .theme-btn:hover { background: rgba(255, 255, 255, 0.10); text-decoration: none; }
 .theme-btn:active { transform: scale(0.96); }
 
+/* ---------- Compact Tactical Hero (matches Track 2 & Track 3) ---------- */
+.hero {
+  background:
+    radial-gradient(500px 240px at 84% 36%, rgba(56, 189, 248, 0.18), transparent 70%),
+    radial-gradient(400px 200px at 14% 50%, rgba(37, 99, 235, 0.16), transparent 70%),
+    #122f4a;
+  color: #f8fafc;
+  padding: 32px 0 38px;
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+  gap: 28px;
+  align-items: center;
+}
+.hero h1 { margin: 0 0 8px; font-size: clamp(24px, 3vw, 34px); font-weight: 700; line-height: 1.2; color: #fff; }
+.hero-lead { margin: 0; font-size: 14px; color: rgba(226, 232, 240, 0.82); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.btn-hero-solid, .btn-hero-ghost {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 38px; padding: 0 18px; border-radius: 9px; font-size: 13px; font-weight: 600;
+  text-decoration: none; cursor: pointer;
+  transition: background-color 150ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.btn-hero-solid { background: #2563eb; color: #fff; border: 1px solid rgba(147, 197, 253, 0.3); }
+.btn-hero-solid:hover { background: #1d4ed8; text-decoration: none; }
+.btn-hero-ghost { background: rgba(255, 255, 255, 0.08); color: #fff; border: 1px solid rgba(255, 255, 255, 0.32); }
+.btn-hero-ghost:hover { background: rgba(255, 255, 255, 0.15); text-decoration: none; }
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.hero-stats .card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+.hero-stats .card span { color: rgba(226, 232, 240, 0.72); font-size: 12px; }
+.hero-stats .card strong { color: #fff; font-size: 20px; margin: 2px 0 0; }
+.hero-stats .card em { display: none; }
+
+.split-even {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 16px;
+}
+.split-even > .panel { margin-bottom: 0; }
+.panel-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-bottom: 12px;
+}
+.panel-head h3 { margin: 0; }
+.text-btn {
+  height: auto; padding: 4px 8px; background: transparent; color: var(--accent);
+  border: 0; font-size: 13px; font-weight: 500;
+}
+.text-btn:hover:not(:disabled) { background: var(--accent-soft); }
+
+.subtle-fold {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.subtle-fold > summary {
+  cursor: pointer; font-size: 13px; font-weight: 500; color: var(--ink-2);
+  list-style: none; display: flex; align-items: center; justify-content: space-between;
+}
+.subtle-fold > summary::-webkit-details-marker { display: none; }
+.subtle-fold > summary::after { content: "展开"; font-size: 12px; color: var(--accent); }
+.subtle-fold[open] > summary::after { content: "收起"; }
+.subtle-body { padding-top: 12px; }
+
+.summary-box {
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: var(--sunk);
+  border: 1px solid var(--line);
+}
+.summary-box h3 { margin: 0 0 12px; font-size: 15px; }
+.btn-lg { height: 42px; padding: 0 24px; font-size: 14px; }
+
 /* ---------- Page Intro & Status ---------- */
 main { padding: 28px 0 64px; }
 .page-intro { margin-bottom: 20px; }
@@ -308,8 +395,8 @@ dialog::backdrop { background: rgba(6, 12, 24, 0.55); backdrop-filter: blur(4px)
 footer { text-align: center; color: var(--ink-3); font-size: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
 
 @media (max-width: 960px) {
+  .hero-grid, .split-even, .split, .grid2, .grid3 { grid-template-columns: 1fr; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .split, .grid2, .grid3 { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
   .wrap { width: calc(100% - 28px); }

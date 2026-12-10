@@ -14,7 +14,7 @@ def test_unified_portal_routes_and_tracks():
             page = client.get(f"/tracks/{slug}")
             assert page.status_code == 200
         situation = client.get("/tracks/situation")
-        assert "态势感知评测台" in situation.text
+        assert "态势感知 · 一站式测评" in situation.text
         assert "开发者选项" not in situation.text
         assert "← 返回门户" in situation.text
         assert client.get("/tracks/situation/results").status_code == 200
