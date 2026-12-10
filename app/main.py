@@ -3,17 +3,19 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+from app.api.strategy_participant import router as strategy_participant_router
 from app.services.public_results import read_results
 from app.services.run_comparison import COLORS, chart_svg
 
 
 APP_DIR = Path(__file__).resolve().parent
 PUBLIC_WEB = APP_DIR / "public_web"
-TRACKS = {"situation", "opponent", "strategy"}
-app = FastAPI(title="庙算杯评测结果", openapi_url=None)
+TRACKS = {"situation", "opponent"}
+app = FastAPI(title="庙算杯竞赛评测平台", openapi_url=None)
+app.include_router(strategy_participant_router)
 
 
 @app.middleware("http")
@@ -23,8 +25,8 @@ async def public_headers(request: Request, call_next):
     response.headers["Referrer-Policy"] = "same-origin"
     response.headers["Cache-Control"] = "no-cache"
     response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; script-src 'self'; style-src 'self'; "
-        "img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+        "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; "
+        "img-src 'self' data: blob:; font-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
     )
     return response
 
@@ -32,6 +34,11 @@ async def public_headers(request: Request, call_next):
 @app.get("/")
 def index():
     return FileResponse(PUBLIC_WEB / "index.html")
+
+
+@app.get("/tracks/strategy")
+def strategy_redirect():
+    return RedirectResponse(url="/tracks/strategy/", status_code=307)
 
 
 @app.get("/tracks/{track}")
@@ -91,4 +98,5 @@ def logo():
     return FileResponse(APP_DIR / "web" / "favicon.png")
 
 
+app.mount("/tracks/strategy", StaticFiles(directory=PUBLIC_WEB / "strategy", html=True), name="strategy-track")
 app.mount("/assets", StaticFiles(directory=PUBLIC_WEB), name="public-assets")

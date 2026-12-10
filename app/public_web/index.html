@@ -3,25 +3,61 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>赛道选择 · 庙算杯竞赛评测平台</title>
+  <title>第五届庙算杯 · 人机混合大模型对抗赛</title>
   <link rel="icon" href="/assets/favicon-transparent.png">
-  <link rel="stylesheet" href="/assets/style.css">
-  <link rel="stylesheet" href="/assets/portal.css">
+  <link rel="stylesheet" href="/assets/home.css">
+  <script src="/assets/home.js" defer></script>
 </head>
-<body class="public-portal track-home">
+<body>
   <a class="skip-link" href="#tracks">跳至赛道选择</a>
-  <aside>
-    <div class="brand"><a class="brand-heading" href="/" aria-label="庙算杯竞赛评测平台首页"><img class="brand-logo" src="/assets/favicon.png" width="40" height="40" alt=""><span class="brand-title"><span>庙算杯</span><span>竞赛评测平台</span></span></a></div>
-    <nav id="tracks" class="track-nav" aria-labelledby="tracks-title" tabindex="-1">
-      <h1 id="tracks-title">选择赛道</h1>
-      <a class="nav-link" href="/tracks/situation"><span>态势感知<span class="nav-suffix">赛道</span></span><span class="nav-arrow" aria-hidden="true">→</span></a>
-      <a class="nav-link" href="/tracks/opponent"><span>对手<span class="nav-suffix">赛道</span></span><span class="nav-arrow" aria-hidden="true">→</span></a>
-      <a class="nav-link" href="/tracks/strategy"><span>策略<span class="nav-suffix">赛道</span></span><span class="nav-arrow" aria-hidden="true">→</span></a>
+  <div class="stage">
+    <div class="stage-bg" aria-hidden="true"></div>
+    <div class="stage-scrim" aria-hidden="true"></div>
+
+    <header class="masthead">
+      <a class="brand" href="/">
+        <img src="/assets/favicon.png" alt="" width="28" height="28">
+        <span>庙算杯</span>
+      </a>
+      <span class="edition">2026 · 5TH</span>
+    </header>
+
+    <main class="hero" id="top">
+      <h1 class="hero-title">第五届庙算杯</h1>
+      <p class="hero-sub">人机混合大模型对抗赛</p>
+      <div class="hero-ornament" aria-hidden="true">
+        <span class="arm arm-red"></span>
+        <span class="diamond"></span>
+        <span class="arm arm-blue"></span>
+      </div>
+      <p class="hero-motto"><span>知彼知己</span><span class="sep" aria-hidden="true"></span><span>模型赋谋</span></p>
+    </main>
+
+    <nav id="tracks" class="track-dock" aria-label="选择参赛赛道">
+      <a class="track-col" data-track="situation" href="/tracks/situation">
+        <span class="track-main">
+          <span class="track-num">01</span>
+          <span class="track-name">态势感知</span>
+        </span>
+        <svg class="track-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+
+      <a class="track-col" data-track="opponent" href="/tracks/opponent">
+        <span class="track-main">
+          <span class="track-num">02</span>
+          <span class="track-name">对手赛道</span>
+        </span>
+        <svg class="track-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+
+      <a class="track-col" data-track="strategy" href="/tracks/strategy/">
+        <span class="track-main">
+          <span class="track-num">03</span>
+          <span class="track-name">策略赛道</span>
+        </span>
+        <svg class="track-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
     </nav>
-  </aside>
-  <main class="event-poster" aria-label="赛事海报">
-    <img src="/assets/miaosuan-cup-poster.png" width="900" height="495"
-         alt="第五届庙算杯人机混合大模型对抗赛，知彼知己，模型赋谋">
-  </main>
+  </div>
 </body>
 </html>

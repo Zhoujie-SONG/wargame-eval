@@ -13,7 +13,11 @@ def test_public_routes_and_private_boundaries():
             assert f"/tracks/{slug}" in home.text
             page = client.get(f"/tracks/{slug}")
             assert page.status_code == 200
-            assert 'type="file"' not in page.text
+            if slug != "strategy":
+                assert 'type="file"' not in page.text
+        status = client.get("/api/participant/check/status")
+        assert status.status_code == 200
+        assert status.json()["available"] is True
         assert client.get("/tracks/unknown").status_code == 404
         for path in ("/api/dataset/import-upload", "/api/agent-packages", "/api/runs",
                      "/api/questions", "/api/settings", "/static/index.html", "/openapi.json"):
