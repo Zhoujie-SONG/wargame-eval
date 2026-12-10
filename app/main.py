@@ -9,6 +9,10 @@ from fastapi.staticfiles import StaticFiles
 from starlette.routing import Route
 
 from app import organizer
+from app.api.agent_packages import router as agent_packages_router
+from app.api.competition import router as competition_router
+from app.api.entry_json import router as json_entry_router
+from app.api.run_comparison import router as run_comparison_router
 from app.api.strategy_participant import router as strategy_participant_router
 from app.services.public_results import read_results
 from app.services.run_comparison import COLORS, chart_svg
@@ -19,10 +23,13 @@ PUBLIC_WEB = APP_DIR / "public_web"
 WEB_DIR = APP_DIR / "web"
 
 app = FastAPI(title="庙算杯竞赛评测平台", version="1.4.0", lifespan=organizer.lifespan, openapi_url=None)
+app.include_router(competition_router)
+app.include_router(json_entry_router)
+app.include_router(run_comparison_router)
+app.include_router(agent_packages_router)
 app.include_router(strategy_participant_router)
 
-# Reuse all organizer evaluation APIs (/api/dataset/*, /api/models/*, /api/competition/*,
-# /api/agent-packages/*, /api/run-comparisons/*, /api/runs/*, etc.) on the unified server.
+# Reuse organizer's direct /api/* routes (/api/dataset/*, /api/models/*, /api/images/*, /api/runs/*, /api/settings, etc.)
 for route in organizer.app.router.routes:
     if isinstance(route, Route) and route.path.startswith("/api/") and route.path != "/api/health":
         app.router.routes.append(route)
