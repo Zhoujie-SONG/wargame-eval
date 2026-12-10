@@ -1,6 +1,7 @@
 /* ============================================================
-   Cinematic Zero-Flash Cross-Page Transition
-   Portal zoom-dive -> Native GPU View Transition -> Track glide-up
+   Radial Button-Origin Cross-Page Reveal (View Transitions API)
+   Zero progress bar, zero black flash: new page blooms directly
+   out of the clicked button's exact coordinates.
    ============================================================ */
 
 @view-transition {
@@ -8,100 +9,51 @@
 }
 
 ::view-transition-group(root) {
-  animation-duration: 620ms;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-duration: 700ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 ::view-transition-old(root) {
-  animation: pt-dive-out 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pt-hold-old 700ms linear both;
+  z-index: 1;
 }
 
 ::view-transition-new(root) {
-  animation: pt-glide-in 640ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: pt-radial-reveal 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  z-index: 2;
 }
 
-@keyframes pt-dive-out {
-  0% {
+@keyframes pt-hold-old {
+  from {
     opacity: 1;
-    transform: scale(1);
-    filter: blur(0px);
+    filter: brightness(1);
+  }
+  to {
+    opacity: 1;
+    filter: brightness(0.92);
+  }
+}
+
+@keyframes pt-radial-reveal {
+  0% {
+    clip-path: circle(0px at var(--pt-x, 50%) var(--pt-y, 85%));
   }
   100% {
-    opacity: 0;
-    transform: scale(1.07);
-    filter: blur(10px);
+    clip-path: circle(155vmax at var(--pt-x, 50%) var(--pt-y, 85%));
   }
 }
 
-@keyframes pt-glide-in {
-  0% {
-    opacity: 0;
-    transform: translateY(38px) scale(0.985);
-    filter: blur(6px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0px);
-  }
-}
-
-/* Luminous track-colored top progress beam */
-.pt-beam {
-  --pt-accent: #38bdf8;
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  z-index: 9999;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent 0%, var(--pt-accent) 40%, #ffffff 100%);
-  box-shadow: 0 0 18px var(--pt-accent), 0 0 6px #ffffff;
-  transform-origin: left center;
-  transform: scaleX(0);
-  opacity: 0;
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease-out;
-}
-.pt-beam.is-running {
-  opacity: 1;
-  transform: scaleX(0.76);
-}
-.pt-beam.is-done {
-  opacity: 0;
-  transform: scaleX(1);
-  transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1), opacity 380ms ease-out 260ms;
-}
-
-/* Portal launch choreography (260ms before View Transition handoff) */
-body.pt-portal-leaving .stage-bg {
-  transform: scale(1.055);
-  filter: brightness(1.08);
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), filter 320ms ease-out;
-}
-body.pt-portal-leaving .hero,
-body.pt-portal-leaving .masthead {
-  opacity: 0.15;
-  transform: translateY(-18px) scale(0.985);
-  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-body.pt-portal-leaving .track-col:not(.is-chosen) {
-  opacity: 0.14 !important;
-  transform: translateY(10px) scale(0.96);
-  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
-}
+/* Tactile glow pulse on the clicked portal button right before expansion */
 body.pt-portal-leaving .track-col.is-chosen {
-  transform: translateY(-4px) scale(1.03);
+  transform: scale(1.025);
   background: rgba(255, 255, 255, 0.14);
   box-shadow:
     0 0 0 1.5px var(--track-accent, #38bdf8),
-    0 0 32px color-mix(in srgb, var(--track-accent, #38bdf8) 42%, transparent),
-    0 18px 42px rgba(0, 0, 0, 0.42);
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, box-shadow 220ms ease;
+    0 0 36px color-mix(in srgb, var(--track-accent, #38bdf8) 46%, transparent);
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease, box-shadow 140ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pt-beam { display: none !important; }
   ::view-transition-group(root),
   ::view-transition-old(root),
   ::view-transition-new(root) {
