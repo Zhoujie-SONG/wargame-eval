@@ -199,35 +199,41 @@ def chart_svg(data, chart):
         raise ValueError('仅支持雷达图 radar 和综合分图 ranking')
     svg = SVG('自选测评 · 四维准确率雷达图', max(610, 140 + 102 * len(rows)), subtitle)
     cx, cy, radius = 320, 335, 190
-    for tick in (25, 50, 75, 100):
+    for tick, fill, stroke in (
+        (100, '#f8fafc', '#cbd5e1'),
+        (75, '#ffffff', '#dbe4ee'),
+        (50, '#f8fafc', '#e2e8f0'),
+        (25, '#ffffff', '#e2e8f0'),
+    ):
         length = radius * tick / 100
         points = [(cx, cy - length), (cx + length, cy), (cx, cy + length), (cx - length, cy)]
         svg.parts.append('<polygon points="' + ' '.join(f'{x},{y}' for x, y in points)
-                         + '" fill="none" stroke="#dbe3ec"/>')
-        svg.text(cx + 6, cy - length - 4, f'{tick}%', 10, '#61748b')
-    svg.text(cx + 6, cy + 15, '0%', 10, '#61748b')
+                         + f'" fill="{fill}" stroke="{stroke}" stroke-width="1.2"/>')
+        svg.text(cx + 8, cy - length - 5, f'{tick}%', 11, '#64748b')
+    svg.text(cx + 8, cy + 16, '0%', 11, '#64748b')
     directions = ((0, -1), (1, 0), (0, 1), (-1, 0))
     for (dx, dy), (_, label), anchor in zip(directions, DIMENSIONS, ('middle', 'start', 'middle', 'end')):
-        svg.line(cx, cy, cx + dx * radius, cy + dy * radius)
-        svg.text(cx + dx * (radius + 16), cy + dy * (radius + 24) + 4, label, 13, anchor=anchor)
+        svg.parts.append(f'<line x1="{cx}" y1="{cy}" x2="{cx + dx * radius}" y2="{cy + dy * radius}" '
+                         'stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 4"/>')
+        svg.text(cx + dx * (radius + 20), cy + dy * (radius + 26) + 5, label, 14, '#132238', anchor=anchor)
     for index, row in enumerate(rows):
         y = 120 + index * 102
         values = [row['dimensions'][key]['accuracy'] for key, _ in DIMENSIONS]
         color = row['color']
         svg.parts.append(f'<g data-run-id="{esc(row["run_id"])}"><title>{esc(row["label"])}</title>')
-        svg.parts.append(f'<rect x="625" y="{y - 11}" width="12" height="12" rx="3" fill="{color}"/>')
-        svg.label(647, y, row['label'], width=61, color=color)
+        svg.parts.append(f'<rect x="625" y="{y - 12}" width="14" height="14" rx="4" fill="{color}"/>')
+        svg.label(649, y, row['label'], width=61, color='#132238')
         detail = ' / '.join('缺失' if value is None else number(value * 100, 1) + '%' for value in values)
-        svg.text(647, y + 57, detail + '（L2主 / L3主 / L1子 / L2子）', 11, '#61748b')
+        svg.text(649, y + 57, detail + '（L2主 / L3主 / L1子 / L2子）', 11.5, '#475569')
         if any(value is None for value in values):
-            svg.text(647, y + 77, '缺失维度：仅画已知点，不补零', 11, '#9a6400')
+            svg.text(649, y + 77, '缺失维度：仅画已知点，不补零', 11, '#9a6400')
         points = [(cx + dx * radius * value, cy + dy * radius * value)
                   for (dx, dy), value in zip(directions, values) if value is not None]
         if len(points) == len(DIMENSIONS):
             svg.parts.append('<polygon points="' + ' '.join(f'{x:.4f},{y:.4f}' for x, y in points)
-                             + f'" fill="{color}" fill-opacity="0.07" stroke="{color}" stroke-width="2"/>')
+                             + f'" fill="{color}" fill-opacity="0.16" stroke="{color}" stroke-width="2.6" stroke-linejoin="round"/>')
         for x, y in points:
-            svg.parts.append(f'<circle cx="{x:.4f}" cy="{y:.4f}" r="3.5" fill="{color}" '
-                             'stroke="white" stroke-width="1"/>')
+            svg.parts.append(f'<circle cx="{x:.4f}" cy="{y:.4f}" r="5" fill="{color}" '
+                             'stroke="white" stroke-width="2"/>')
         svg.parts.append('</g>')
     return svg.finish()
