@@ -3,20 +3,26 @@
   const KEY = 'wargame.portalRadial.v1';
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  function setOrigin(x, y) {
+    const r = Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)));
+    const root = document.documentElement.style;
+    root.setProperty('--pt-x', `${x}px`);
+    root.setProperty('--pt-y', `${y}px`);
+    root.setProperty('--pt-r', `${r}px`);
+  }
+
   function applyOrigin() {
     try {
       const raw = sessionStorage.getItem(KEY);
       if (!raw) return;
       const data = JSON.parse(raw);
       if (data && Date.now() - Number(data.ts || 0) < 5000 && Number.isFinite(data.x) && Number.isFinite(data.y)) {
-        document.documentElement.style.setProperty('--pt-x', `${data.x}px`);
-        document.documentElement.style.setProperty('--pt-y', `${data.y}px`);
+        setOrigin(data.x, data.y);
       }
       sessionStorage.removeItem(KEY);
     } catch (_) {}
   }
 
-  // Apply synchronously in <head> before first paint and on pagereveal
   applyOrigin();
   window.addEventListener('pagereveal', applyOrigin);
 
@@ -47,15 +53,13 @@
     const x = Math.round(rect.left + rect.width / 2);
     const y = Math.round(rect.top + rect.height / 2);
 
-    document.documentElement.style.setProperty('--pt-x', `${x}px`);
-    document.documentElement.style.setProperty('--pt-y', `${y}px`);
+    setOrigin(x, y);
     try {
       sessionStorage.setItem(KEY, JSON.stringify({ x, y, ts: Date.now() }));
     } catch (_) {}
 
     if (!trackLink) return;
 
-    // Brief 130ms luminous pulse on the clicked button, then radial expansion reveals the new track
     ev.preventDefault();
     navigating = true;
     link.classList.add('is-chosen');
@@ -63,7 +67,7 @@
 
     setTimeout(() => {
       window.location.href = href;
-    }, 130);
+    }, 110);
   });
 
   window.addEventListener('pageshow', () => {

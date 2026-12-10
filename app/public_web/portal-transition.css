@@ -1,7 +1,8 @@
 /* ============================================================
-   Radial Button-Origin Cross-Page Reveal (View Transitions API)
-   Zero progress bar, zero black flash: new page blooms directly
-   out of the clicked button's exact coordinates.
+   60fps+ GPU-Accelerated Button-Origin Radial Reveal
+   - Old root frozen in VRAM (animation: none -> zero per-frame work)
+   - Exact viewport-corner pixel radius (--pt-r) instead of oversized 155vmax
+   - Zero filter() during transition
    ============================================================ */
 
 @view-transition {
@@ -9,48 +10,38 @@
 }
 
 ::view-transition-group(root) {
-  animation-duration: 700ms;
+  animation-duration: 900ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 ::view-transition-old(root) {
-  animation: pt-hold-old 700ms linear both;
+  animation: none;
   z-index: 1;
 }
 
 ::view-transition-new(root) {
-  animation: pt-radial-reveal 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
   z-index: 2;
-}
-
-@keyframes pt-hold-old {
-  from {
-    opacity: 1;
-    filter: brightness(1);
-  }
-  to {
-    opacity: 1;
-    filter: brightness(0.92);
-  }
+  will-change: clip-path;
+  animation: pt-radial-reveal 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes pt-radial-reveal {
-  0% {
+  from {
     clip-path: circle(0px at var(--pt-x, 50%) var(--pt-y, 85%));
   }
-  100% {
-    clip-path: circle(155vmax at var(--pt-x, 50%) var(--pt-y, 85%));
+  to {
+    clip-path: circle(var(--pt-r, 120vmax) at var(--pt-x, 50%) var(--pt-y, 85%));
   }
 }
 
 /* Tactile glow pulse on the clicked portal button right before expansion */
 body.pt-portal-leaving .track-col.is-chosen {
-  transform: scale(1.025);
+  transform: scale(1.022);
   background: rgba(255, 255, 255, 0.14);
   box-shadow:
     0 0 0 1.5px var(--track-accent, #38bdf8),
-    0 0 36px color-mix(in srgb, var(--track-accent, #38bdf8) 46%, transparent);
-  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease, box-shadow 140ms ease;
+    0 0 28px color-mix(in srgb, var(--track-accent, #38bdf8) 42%, transparent);
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms ease, box-shadow 120ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -59,6 +59,15 @@ html[data-theme="dark"] {
 html { scroll-behavior: smooth; background: var(--bg); }
 body {
   margin: 0; color: var(--ink);
+  position: relative;
+  background: var(--bg);
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background:
     radial-gradient(720px 480px at 8% 18%, rgba(56, 189, 248, 0.14), transparent 64%),
     radial-gradient(740px 520px at 90% 24%, rgba(99, 102, 241, 0.09), transparent 64%),
@@ -66,7 +75,7 @@ body {
     radial-gradient(700px 500px at 82% 84%, rgba(56, 189, 248, 0.11), transparent 64%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='96' viewBox='0 0 56 96'%3E%3Cpath d='M28 0V16L56 32M28 16L0 32V64L28 80V96M56 64L28 80' fill='none' stroke='%230f2942' stroke-opacity='0.045' stroke-width='1'/%3E%3C/svg%3E"),
     linear-gradient(180deg, #f2f6fb 0%, #f6f9fc 50%, #eef3f9 100%);
-  background-attachment: fixed;
+  transform: translateZ(0);
 }
 html[data-theme="dark"] body {
   background:
