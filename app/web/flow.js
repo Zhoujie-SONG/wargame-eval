@@ -4,7 +4,7 @@
 const FLOW=[['dataset','测评工作台'],['analytics','榜单与画像']];
 const ICON={done:'✓',warning:'!',blocked:'✗',todo:'○',running:'●'};
 const STATE_TEXT={done:'已完成',warning:'需确认',blocked:'未就绪',todo:'未开始',running:'进行中'};
-let flow=null,tab='dataset',timer=null,jumped=false;
+let flow=null,tab='dataset',timer=null,timerMs=0,jumped=false;
 const step=key=>flow&&flow.steps.find(s=>s.key===key);
 
 function tip(s){return STATE_TEXT[s.state]+'：'+s.message+(s.missing.length?'\n'+s.missing.join('\n'):'')}
@@ -25,22 +25,64 @@ function renderStepper(){
   const list=document.querySelectorAll('#flow-steps [data-step]');
   if(!list.length||!flow)return;
   let foundCurrent=false;
+  let anyRunning=false;
+  const allDone=flow.steps.every(s=>s.state==='done');
   list.forEach(li=>{
     const s=step(li.dataset.step);
-    const done=s&&s.state==='done';
-    const running=s&&s.state==='running';
-    li.classList.remove('done','current');
-    if(done){li.classList.add('done')}
-    else if(running||!foundCurrent){li.classList.add('current');foundCurrent=true}
+    const st=s?s.state:'todo';
+    li.classList.remove('done','current','warning','running');
+    li.removeAttribute('data-stage-tag');
+    if(s)li.title=tip(s);
+    if(st==='done'){
+      li.classList.add('done');
+    }else if(st==='running'){
+      li.classList.add('running');
+      li.setAttribute('data-stage-tag','进行中');
+      anyRunning=true;
+      foundCurrent=true;
+    }else if(st==='warning'){
+      li.classList.add('warning');
+      if(!foundCurrent){li.setAttribute('data-stage-tag','需完善');foundCurrent=true}
+    }else if(!foundCurrent){
+      li.classList.add('current');
+      li.setAttribute('data-stage-tag',li.dataset.step==='batches'?'可启动':'当前阶段');
+      foundCurrent=true;
+    }
   });
-  // Sync live counters in Progress Band right side
+  if(allDone){
+    const last=list[list.length-1];
+    if(last)last.setAttribute('data-stage-tag','已发榜');
+  }
+  // Sync live counters in Progress Band right side from real API & DOM state
+  const dsStep=step('dataset');
+  if($('#live-qa-count')&&dsStep&&dsStep.message){
+    const qm=dsStep.message.match(/[\d,]+\s*题/);
+    if(qm)$('#live-qa-count').textContent=qm[0].replace('题',' 道');
+  }
   const teamText=$('#submission-selection-status')?.textContent||'';
   const match=teamText.match(/已选择\s*(\d+)/);
-  if($('#live-team-count')&&match)$('#live-team-count').textContent=match[1]+' 支已选';
+  const subStep=step('submissions');
+  if($('#live-team-count')){
+    if(match)$('#live-team-count').textContent=match[1]+' 支已选';
+    else if(subStep&&subStep.message){
+      const sm=subStep.message.match(/(\d+)\s*支/);
+      if(sm)$('#live-team-count').textContent=sm[1]+' 支已选';
+    }
+  }
   if($('#wb-team-badge')&&match)$('#wb-team-badge').textContent=match[1]!=='0'?match[1]+' 队':'';
-  const aStep=step('analytics');
-  if($('#live-batch-count')&&aStep){
-    $('#live-batch-count').textContent=aStep.state==='running'?'测评进行中':aStep.state==='done'?'已有正式成绩':'待启动';
+  const aStep=step('analytics'),bStep=step('batches');
+  if($('#live-batch-count')){
+    if(anyRunning||aStep?.state==='running'||bStep?.state==='running')$('#live-batch-count').textContent='测评进行中';
+    else if(aStep?.state==='done')$('#live-batch-count').textContent='已出榜';
+    else if(bStep?.state==='todo')$('#live-batch-count').textContent='就绪待启动';
+    else $('#live-batch-count').textContent='待配置';
+  }
+  // Adjust live polling cadence: 3s while running, 10s when idle
+  const wantMs=anyRunning?3000:10000;
+  if(timerMs!==wantMs){
+    clearInterval(timer);
+    timerMs=wantMs;
+    timer=setInterval(refresh,timerMs);
   }
 }
 
@@ -87,15 +129,21 @@ document.querySelectorAll('#flow-steps .step-trigger').forEach(btn=>{
 });
 
 let pending=null;
-function refreshSoon(){clearTimeout(pending);pending=setTimeout(refresh,800)}
+function refreshSoon(ms=350){clearTimeout(pending);pending=setTimeout(refresh,ms)}
 
 document.addEventListener('wargame:tab',ev=>{
   tab=ev.detail;
   render();
   refresh();
-  if(!timer)timer=setInterval(refresh,10000);
 });
-document.addEventListener('click',ev=>{if(ev.target.closest('button'))refreshSoon()});
-document.addEventListener('change',refreshSoon);
+document.addEventListener('click',ev=>{if(ev.target.closest('button'))refreshSoon(450)});
+document.addEventListener('change',()=>refreshSoon(250));
+document.addEventListener('submit',()=>refreshSoon(700));
 document.addEventListener('wargame:dataset-imported',refresh);
+if('MutationObserver' in window){
+  ['#submission-selection-status','#batch-progress','#competition-summary','#package-list'].forEach(sel=>{
+    const el=document.querySelector(sel);
+    if(el)new MutationObserver(()=>refreshSoon(250)).observe(el,{childList:true,subtree:true,characterData:true});
+  });
+}
 })();
