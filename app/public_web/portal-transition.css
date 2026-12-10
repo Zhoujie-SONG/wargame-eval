@@ -1,82 +1,108 @@
 /* ============================================================
-   Zero-Flash Cross-Page Transition (Native View Transitions + Top Beam)
-   No dark curtain overlay -> zero black/white flash between pages
+   Cinematic Zero-Flash Cross-Page Transition
+   Portal zoom-dive -> Native GPU View Transition -> Track glide-up
    ============================================================ */
 
 @view-transition {
   navigation: auto;
 }
 
-::view-transition-old(root) {
-  animation: pt-vt-out 240ms cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-::view-transition-new(root) {
-  animation: pt-vt-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+::view-transition-group(root) {
+  animation-duration: 620ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes pt-vt-out {
-  from {
+::view-transition-old(root) {
+  animation: pt-dive-out 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-new(root) {
+  animation: pt-glide-in 640ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes pt-dive-out {
+  0% {
     opacity: 1;
     transform: scale(1);
+    filter: blur(0px);
   }
-  to {
+  100% {
     opacity: 0;
-    transform: scale(1.018);
+    transform: scale(1.07);
+    filter: blur(10px);
   }
 }
 
-@keyframes pt-vt-in {
-  from {
+@keyframes pt-glide-in {
+  0% {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(38px) scale(0.985);
+    filter: blur(6px);
   }
-  to {
+  100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
   }
 }
 
-/* Razor-thin luminous top progress beam (never blacks out the screen) */
+/* Luminous track-colored top progress beam */
 .pt-beam {
   --pt-accent: #38bdf8;
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: 2.5px;
+  height: 3px;
   z-index: 9999;
   pointer-events: none;
-  background: linear-gradient(90deg, transparent 0%, var(--pt-accent) 45%, #ffffff 100%);
-  box-shadow: 0 0 12px var(--pt-accent);
+  background: linear-gradient(90deg, transparent 0%, var(--pt-accent) 40%, #ffffff 100%);
+  box-shadow: 0 0 18px var(--pt-accent), 0 0 6px #ffffff;
   transform-origin: left center;
   transform: scaleX(0);
   opacity: 0;
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease-out;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease-out;
 }
 .pt-beam.is-running {
   opacity: 1;
-  transform: scaleX(0.82);
+  transform: scaleX(0.76);
 }
 .pt-beam.is-done {
   opacity: 0;
   transform: scaleX(1);
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease-out 120ms;
+  transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1), opacity 380ms ease-out 260ms;
 }
 
-/* Tactile Portal Dock click confirmation (no blackout) */
+/* Portal launch choreography (260ms before View Transition handoff) */
+body.pt-portal-leaving .stage-bg {
+  transform: scale(1.055);
+  filter: brightness(1.08);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), filter 320ms ease-out;
+}
+body.pt-portal-leaving .hero,
+body.pt-portal-leaving .masthead {
+  opacity: 0.15;
+  transform: translateY(-18px) scale(0.985);
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
 body.pt-portal-leaving .track-col:not(.is-chosen) {
-  opacity: 0.42 !important;
-  transition: opacity 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  opacity: 0.14 !important;
+  transform: translateY(10px) scale(0.96);
+  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 body.pt-portal-leaving .track-col.is-chosen {
-  transform: scale(1.015);
-  background: rgba(255, 255, 255, 0.11);
-  box-shadow: 0 0 0 1.5px var(--track-accent, #38bdf8), 0 12px 32px rgba(0, 0, 0, 0.34);
-  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease, box-shadow 150ms ease;
+  transform: translateY(-4px) scale(1.03);
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 0 0 1.5px var(--track-accent, #38bdf8),
+    0 0 32px color-mix(in srgb, var(--track-accent, #38bdf8) 42%, transparent),
+    0 18px 42px rgba(0, 0, 0, 0.42);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, box-shadow 220ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .pt-beam { display: none !important; }
+  ::view-transition-group(root),
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none !important;

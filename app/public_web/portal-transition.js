@@ -28,7 +28,7 @@
     if (beam && !beam.classList.contains('is-done')) beam.remove();
   }
 
-  // Finish the top luminous beam smoothly on arrival (no full-screen curtain -> zero flash)
+  // Finish the top luminous beam smoothly on arrival
   try {
     const raw = sessionStorage.getItem(KEY);
     if (raw) {
@@ -43,7 +43,7 @@
             beam.classList.add('is-done');
           });
         });
-        setTimeout(() => beam.remove(), 460);
+        setTimeout(() => beam.remove(), 700);
       }
     }
   } catch (_) {}
@@ -77,14 +77,13 @@
       sessionStorage.setItem(KEY, JSON.stringify({ track, color, ts: Date.now() }));
     } catch (_) {}
 
-    // For return-to-portal, let native @view-transition handle navigation immediately
     if (!trackLink) {
       const beam = ensureBeam(color);
       requestAnimationFrame(() => beam.classList.add('is-running'));
       return;
     }
 
-    // For portal -> track: crisp 130ms dock confirmation + top beam, then native View Transition
+    // Portal -> Track: unmistakable 260ms launch choreography, then 640ms GPU View Transition
     ev.preventDefault();
     navigating = true;
     trackLink.classList.add('is-chosen');
@@ -94,7 +93,7 @@
 
     setTimeout(() => {
       window.location.href = href;
-    }, 130);
+    }, 260);
   });
 
   window.addEventListener('pageshow', () => {
