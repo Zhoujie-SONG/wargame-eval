@@ -92,13 +92,13 @@
         <section class="dev-step">
           <div class="step-mark">4</div>
           <div class="step-body">
-            <h3>生成 submission.zip</h3>
+            <h3>检测与邮件提交</h3>
             ${code("python -I pack_agent.py")}
-            <p>生成的 <code>submission.zip</code> 只包含允许提交的 Python 源码，交付这个源码包即可。</p>
-            <a href="#check" data-to="check" class="check-cta">下一步，检测提交包 →</a>
+            <p>运行打包命令生成 <code>submission.zip</code>，其中只包含允许提交的 Python 源码。完成结构检查后，按正式提交说明发送这个源码包。</p>
+            <a href="#check" data-to="check" class="check-cta">下一步，检测与邮件提交 →</a>
           </div>
         </section>
-        <p class="note">正式提交渠道、日期与统一运行条件以赛事公告为准。</p>
+        <p class="note">提交邮箱与截止日期见<a href="#check" data-to="check">正式提交说明</a>。</p>
       </div>`;
   }
 

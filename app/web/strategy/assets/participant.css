@@ -49,6 +49,7 @@ h3 { font-size: 18px; line-height: 1.6; }
 .button-outline:hover { background: #adcfff16; }
 .check-cta:disabled { background: #dce5f4; border-color: #dce5f4; color: #637894; cursor: not-allowed; box-shadow: none; }
 .hero-note { margin-top: 10px; color: #d9e4f8; font-size: 14px; letter-spacing: .3px; }
+.hero-submission a { text-decoration: underline; text-underline-offset: 3px; }
 .task-section { padding-top: 27px; padding-bottom: 32px; }
 .section-title { display: flex; align-items: center; gap: 29px; }
 .section-title h2, .difficulty-inner > h2, .start-row > h2 { position: relative; padding-left: 25px; white-space: nowrap; }
@@ -106,6 +107,13 @@ code { font-family: Consolas, "Microsoft YaHei", monospace; font-size: .97em; ov
 .score-table tbody th { width: 26%; font-weight: 600; }
 .note, .small-print { color: #70839b; font-size: 12px; line-height: 1.8; }
 .check-layout { display: grid; grid-template-columns: minmax(0,1fr) 290px; gap: 32px; }
+.submission-panel { margin-bottom: 20px; border-top: 3px solid #1267ff; }
+.submission-header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.submission-header h3 { margin: 0; font-size: 19px; }
+.submission-deadline { margin: 0; color: #17487f; font-size: 14px; font-weight: 600; }
+.submission-panel > p { margin: 10px 0; }
+.submission-email { display: inline-block; max-width: 100%; color: #085be8; font-size: 22px; font-weight: 700; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 4px; }
+.submission-reminder { color: #17487f; font-size: 14px; font-weight: 600; }
 .drop-zone { display: flex; align-items: center; flex-direction: column; justify-content: center; gap: 8px; padding: 30px 20px; min-height: 265px; border: 1px dashed #91add8; border-radius: 7px; background: #f6f9ff; text-align: center; }
 .drop-zone strong { font-size: 21px; color: #36597e; }
 .drop-zone > span { color: #7186a0; font-size: 14px; }

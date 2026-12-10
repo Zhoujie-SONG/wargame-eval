@@ -9,7 +9,7 @@ window.StrategyRelease = {
   },
   "filename": "miaosuan_100_practice.zip",
   "url": "downloads/miaosuan_100_practice.zip",
-  "bytes": 1648791,
-  "sha256": "47d3b036dd1708165f197fae7a10c7795ec7198ad7a4c04a956ddbcb2c9744fe",
-  "updated": "2026-12-02"
+  "bytes": 1663826,
+  "sha256": "a1a7fc998266f9def3b6bc7f1c2e3aec746a5af2231a0db593930227c61b0833",
+  "updated": "2026-12-10"
 };

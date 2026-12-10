@@ -95,7 +95,27 @@
     if (report.archive_sha256) {
       result.append(textElement('p', `本次文件 SHA-256  ${report.archive_sha256}`, 'hash'));
     }
-    result.append(textElement('p', '保存报告和对应的源码包，按组委会公布的渠道完成正式提交。', 'small-print'));
+    if (report.accepted) {
+      const email = document.getElementById('submission-email');
+      const deadline = document.getElementById('submission-deadline');
+      const emailHref = email ? email.getAttribute('href') : '';
+      const emailText = email ? email.textContent.trim() : '';
+      const deadlineText = deadline ? deadline.textContent.trim() : '';
+      const followup = textElement('p', '', 'small-print');
+      if (emailHref && /^mailto:/i.test(emailHref) && emailText) {
+        followup.append('请将本次检查对应的 submission.zip 通过邮件发送至 ');
+        const link = textElement('a', emailText, 'text-link');
+        link.href = emailHref;
+        followup.append(link, '。');
+      } else {
+        followup.textContent = '请按本页正式提交说明，通过邮件发送本次检查对应的 submission.zip。';
+      }
+      if (deadlineText) followup.append(`提交截止日期：${deadlineText}。`);
+      result.append(followup);
+      result.append(textElement('p', '网页检测不会自动发送邮件，请在邮箱中确认完成发送。', 'small-print'));
+    } else {
+      result.append(textElement('p', '请根据报告修正源码并重新打包，再次检查。', 'small-print'));
+    }
     const download = document.createElement('button');
     download.type = 'button';
     download.className = 'text-link';

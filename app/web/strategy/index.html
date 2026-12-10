@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#141829">
-  <meta name="description" content="第五届庙算杯人机混合大模型对抗赛策略赛道：了解五类兵棋任务，下载练习包，开发智能体并检测源码提交包。">
+  <meta name="description" content="第五届庙算杯人机混合大模型对抗赛策略赛道：了解五类兵棋任务，下载练习包，开发智能体，检测源码包并通过邮件正式提交。">
   <title>运筹帷幄 · 策略赛道 | 第五届庙算杯人机混合大模型对抗赛</title>
   <link rel="stylesheet" href="assets/participant.css">
   <link rel="stylesheet" href="assets/example.css">
@@ -17,7 +17,7 @@
     <nav class="tabs" role="tablist" aria-label="参赛专区">
       <button id="tab-overview" role="tab" aria-controls="pane-overview" aria-selected="true" data-to="overview">赛道介绍</button>
       <button id="tab-guide" role="tab" aria-controls="pane-guide" aria-selected="false" data-to="guide">开发与练习</button>
-      <button id="tab-check" role="tab" aria-controls="pane-check" aria-selected="false" data-to="check">提交包检测</button>
+      <button id="tab-check" role="tab" aria-controls="pane-check" aria-selected="false" data-to="check">检测与提交</button>
     </nav>
     <a class="event-home" href="https://wargame.ia.ac.cn/event">返回赛事中心 ↗</a>
   </div>
@@ -34,6 +34,7 @@
         <a class="button-outline" href="#guide" data-to="guide"><span data-icon="book-open"></span>查看参赛指南</a>
       </div>
       <p class="hero-note">含 <span data-release-count>100</span> 道练习题，五类任务各 20 题</p>
+      <p class="hero-note hero-submission">提交截止：<span data-submission-deadline></span> · <a href="#check" data-to="check">查看邮箱与提交说明 →</a></p>
     </div>
   </section>
   <section id="pane-overview" role="tabpanel" aria-labelledby="tab-overview">
@@ -79,10 +80,10 @@
         <ol class="start-flow" aria-label="参赛流程">
           <li><a data-download download="miaosuan_100_practice.zip" href="downloads/miaosuan_100_practice.zip"><span data-icon="download"></span>下载参赛包</a></li>
           <li><a href="#guide" data-to="guide"><span data-icon="code-xml"></span>本地开发与练习</a></li>
-          <li><a href="#check" data-to="check"><span data-icon="shield-check"></span>检测源码包</a></li>
+          <li><a href="#check" data-to="check"><span data-icon="shield-check"></span>检测并邮件提交</a></li>
         </ol>
-        <div class="start-note"><p>生成 submission.zip 后，<br>检查源码包结构并查看报告</p><p>每题满分 1 分，按累计得分评价</p></div>
-        <a class="button-primary" href="#check" data-to="check">检测提交包 <span aria-hidden="true">→</span></a>
+        <div class="start-note"><p>生成 submission.zip 后，<br>检测源码包，再通过邮件提交</p><p>每题满分 1 分，按累计得分评价</p></div>
+        <a class="button-primary" href="#check" data-to="check">检测与提交 <span aria-hidden="true">→</span></a>
       </div>
       <details class="technical-details scoring-details"><summary>查看完整计分规则</summary><div id="scoring-content"></div></details>
     </section>
@@ -96,11 +97,18 @@
         <p class="release-note"><strong>统一评测基准模型：</strong>百炼北京 Qwen3.7 Plus 固定快照（关闭思考），调用ID为 <code>qwen3.7-plus-2026-05-26</code>；所有队伍使用相同模型及每题预算，其余正式参数与次数以赛前公告为准。</p>
         <div id="guide-content"></div>
       </div>
-      <aside class="workflow-note"><h3><span data-icon="package"></span>准备好的交付物</h3><div class="deliverable-name">submission.zip</div><p>由打包脚本收集你编写的 Python 源码，供提交前检测及赛事运行使用。</p><h3>本地练习完成后</h3><p>确认程序能按题目要求返回答案，再运行打包命令，进入下一步检测源码包。</p><a href="#check" data-to="check" class="text-link">进入提交包检测 →</a></aside>
+      <aside class="workflow-note"><h3><span data-icon="package"></span>准备好的交付物</h3><div class="deliverable-name">submission.zip</div><p>由打包脚本收集你编写的 Python 源码，供提交前检测及赛事运行使用。</p><h3>本地练习完成后</h3><p>确认程序能返回答案，再运行打包命令。检测源码包后，将 submission.zip 作为邮件附件正式提交。</p><a href="#check" data-to="check" class="text-link">查看检测与提交说明 →</a></aside>
     </div>
   </section>
   <section id="pane-check" class="wrap secondary-page" role="tabpanel" aria-labelledby="tab-check" hidden>
-    <div class="page-head"><h2><span class="heading-icon" data-icon="shield-check"></span>检测生成的源码提交包</h2><p>上传打包脚本生成的 submission.zip，检查文件结构，并获得修正提示和检查报告。</p></div>
+    <div class="page-head"><h2><span class="heading-icon" data-icon="shield-check"></span>源码包检测与正式提交</h2><p>先检测打包脚本生成的 submission.zip，再将该源码包通过邮件正式提交。</p></div>
+    <section class="submission-panel work-panel" aria-labelledby="submission-title">
+      <div class="submission-header"><h3 id="submission-title">正式提交说明</h3><p class="submission-deadline">截止日期：<time id="submission-deadline" datetime="2026-12-20">2026年12月20日</time></p></div>
+      <p>完成本地试跑和源码结构检测后，将 <code>submission.zip</code> 作为邮件附件发送至：</p>
+      <a id="submission-email" class="submission-email" href="mailto:cuilei@ia.ac.cn">cuilei@ia.ac.cn</a>
+      <p class="small-print">邮件主题命名要求：<code>庙算策略赛道提交—队伍名称</code>。点击邮箱可打开邮件客户端，发送前请手动添加附件。</p>
+      <p class="submission-reminder">本页上传仅用于源码包检测，请另行发送邮件完成正式提交。</p>
+    </section>
     <div class="check-layout work-panel">
       <div><form id="package-check-form">
         <div class="drop-zone" id="package-drop"><span class="upload-illustration" data-icon="upload"></span><strong>上传 submission.zip</strong><span>将文件拖到这里，或从本机选择</span><label class="choose-file">选择 ZIP 文件<input id="package-file" type="file" accept=".zip,application/zip"></label></div>
@@ -108,7 +116,7 @@
         <div class="check-actions"><button id="check-package" class="check-cta" type="submit" disabled>开始检查</button><span id="check-service" class="check-service" role="status">正在连接检测服务</span></div>
         <p id="check-service-detail" class="small-print"></p>
       </form><div id="check-result" class="check-result" aria-live="polite" hidden></div></div>
-      <aside class="check-requirements"><h3><span data-icon="list-checks"></span>检查项目</h3><ul><li>根目录含非空 <code>agent.py</code></li><li>允许的 Python 源码文件与目录</li><li>UTF-8 编码</li><li>ZIP 有效性和大小限制</li></ul><p class="small-print">ZIP 上限 <span id="check-size-limit">20 MiB</span>。可选模块包括 <code>llm.py</code>、<code>tools/*.py</code> 与自编 <code>src/</code> 模块。</p><div class="check-followup"><h3><span data-icon="file-check-2"></span>检查完成后</h3><p>根据报告修正源码并重新打包。通过检查后，保存该版本，按组委会公布的渠道完成正式提交。</p><p class="small-print">本页提供源码结构检查。程序输入输出与运行表现由隔离环境自检核验。</p><a href="#guide" data-to="guide" class="text-link">返回开发与练习，重新打包 →</a></div></aside>
+      <aside class="check-requirements"><h3><span data-icon="list-checks"></span>检查项目</h3><ul><li>根目录含非空 <code>agent.py</code></li><li>允许的 Python 源码文件与目录</li><li>UTF-8 编码</li><li>ZIP 有效性和大小限制</li></ul><p class="small-print">ZIP 上限 <span id="check-size-limit">20 MiB</span>。可选模块包括 <code>llm.py</code>、<code>tools/*.py</code> 与自编 <code>src/</code> 模块。</p><div class="check-followup"><h3><span data-icon="file-check-2"></span>检测之后</h3><p>未通过时，按报告修正源码并重新打包；通过后，按上方“正式提交说明”发送邮件。</p><p class="small-print">源码结构检查通过只表示包结构符合要求。请先在本地试跑，确认程序能返回答案。</p><a href="#guide" data-to="guide" class="text-link">返回开发与练习，重新打包 →</a></div></aside>
     </div>
   </section>
 </main>
