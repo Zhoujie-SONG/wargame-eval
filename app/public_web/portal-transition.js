@@ -8,6 +8,7 @@
     portal: '#60a5fa',
   };
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
 
   function ensureGlow(accent) {
     let glow = document.querySelector('.pt-top-glow');
@@ -28,24 +29,51 @@
     if (glow && !glow.classList.contains('is-fading')) glow.remove();
   }
 
-  function playArrivalGlow() {
+  function readArrival() {
     try {
       const raw = sessionStorage.getItem(KEY);
-      if (!raw) return;
+      if (!raw) return null;
       sessionStorage.removeItem(KEY);
       const data = JSON.parse(raw);
-      if (reduced() || !data || Date.now() - Number(data.ts || 0) > 4000) return;
+      return !reduced() && data && Date.now() - Number(data.ts || 0) <= 4000 ? data : null;
+    } catch (_) {
+      return null;
+    }
+  }
 
-      const glow = ensureGlow(data.color || TRACK_COLORS[data.track] || TRACK_COLORS.portal);
-      glow.classList.add('is-arrived');
+  const arrival = readArrival();
+
+  function fadeInContent() {
+    if (reduced()) return;
+    root.classList.add('pt-fade-arriving');
+    setTimeout(() => root.classList.remove('pt-fade-arriving'), 360);
+  }
+
+  if (arrival) {
+    if ('onpagereveal' in window) {
+      window.addEventListener('pagereveal', (event) => {
+        if (event.viewTransition) {
+          event.viewTransition.ready.catch(fadeInContent);
+        } else {
+          fadeInContent();
+        }
+      }, { once: true });
+    } else {
+      fadeInContent();
+    }
+  }
+
+  function playArrivalGlow() {
+    if (!arrival) return;
+    const glow = ensureGlow(arrival.color || TRACK_COLORS[arrival.track] || TRACK_COLORS.portal);
+    glow.classList.add('is-arrived');
+    requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          glow.classList.remove('is-arrived');
-          glow.classList.add('is-fading');
-        });
+        glow.classList.remove('is-arrived');
+        glow.classList.add('is-fading');
       });
-      setTimeout(() => glow.remove(), 660);
-    } catch (_) {}
+    });
+    setTimeout(() => glow.remove(), 660);
   }
 
   if (document.readyState === 'loading') {
@@ -68,7 +96,7 @@
 
   let navigating = false;
   document.addEventListener('click', (ev) => {
-    if (navigating || reduced()) return;
+    if (ev.defaultPrevented || reduced()) return;
     const trackLink = ev.target.closest('a.track-col[href]');
     const homeLink = !trackLink && ev.target.closest('a[href="/"]');
     const link = trackLink || homeLink;
@@ -76,15 +104,16 @@
 
     const href = link.getAttribute('href');
     if (!href || href === location.pathname) return;
+    ev.preventDefault();
+    if (navigating) return;
+    navigating = true;
 
-    const track = trackLink ? (trackLink.dataset.track || 'situation') : 'portal';
+    const currentTrack = location.pathname.match(/^\/tracks\/([^/]+)/)?.[1];
+    const track = trackLink ? (trackLink.dataset.track || 'situation') : (currentTrack || 'portal');
     const color = TRACK_COLORS[track] || TRACK_COLORS.portal;
     try {
       sessionStorage.setItem(KEY, JSON.stringify({ track, color, ts: Date.now() }));
     } catch (_) {}
-
-    ev.preventDefault();
-    navigating = true;
 
     const glow = ensureGlow(color);
     if (trackLink) {
@@ -98,8 +127,10 @@
     }, trackLink ? 240 : 180);
   });
 
-  window.addEventListener('pageshow', () => {
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
     navigating = false;
+    root.classList.remove('pt-fade-arriving');
     cleanup();
   });
 })();

@@ -1,27 +1,49 @@
-/* ============================================================
-   Top Luminous Track-Colored Halo Glow + Pure 60fps+ Cross-Fade
-   100% GPU compositor-only (opacity + transform) -> silky smooth
-   ============================================================ */
+/* Page transition and track-colored arrival glow */
 
 @view-transition {
   navigation: auto;
 }
 
+::view-transition-group(root) {
+  animation: none;
+}
+
 ::view-transition-old(root) {
-  animation: pt-fade-out 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  /* Keep the old frame behind the incoming one so the midpoint stays opaque. */
+  animation: none;
+  mix-blend-mode: normal;
+  opacity: 1;
 }
 
 ::view-transition-new(root) {
-  animation: pt-fade-in 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  mix-blend-mode: normal;
+  animation: pt-crossfade 260ms ease-in-out both;
 }
 
-@keyframes pt-fade-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-
-@keyframes pt-fade-in {
+@keyframes pt-crossfade {
   from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Fade content around navigation without dimming the backdrop or the glow. */
+body.pt-portal-leaving .stage > :is(.masthead, .hero),
+body.pt-portal-leaving .track-col:not(.is-chosen) {
+  animation: pt-content-out 160ms ease-in 60ms both;
+}
+
+/* When the browser skips the native crossfade, ease in the new content. */
+html.pt-fade-arriving body > :is(header, main, .hero, footer),
+html.pt-fade-arriving .stage > :is(.masthead, .hero, .track-dock) {
+  animation: pt-content-in 260ms ease-out both;
+}
+
+@keyframes pt-content-out {
+  from { opacity: 1; }
+  to { opacity: 0.58; }
+}
+
+@keyframes pt-content-in {
+  from { opacity: 0.58; }
   to { opacity: 1; }
 }
 
@@ -114,7 +136,12 @@ body.pt-portal-leaving .track-col.is-chosen {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
   .pt-top-glow { display: none !important; }
+  body.pt-portal-leaving .stage > :is(.masthead, .hero),
+  body.pt-portal-leaving .track-col:not(.is-chosen),
+  html.pt-fade-arriving body > :is(header, main, .hero, footer),
+  html.pt-fade-arriving .stage > :is(.masthead, .hero, .track-dock),
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none !important;
