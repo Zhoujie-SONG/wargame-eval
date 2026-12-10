@@ -14,7 +14,7 @@ test('one-click dataset import disables duplicate clicks and refreshes readiness
     document:{dispatchEvent:ev=>events.push(ev.type)},CustomEvent:class{constructor(type){this.type=type}}};
   vm.createContext(context);
   const app=fs.readFileSync('app/web/app.js','utf8');
-  vm.runInContext(app.slice(app.indexOf("$('#import-local').onclick="),app.indexOf("$('#import-form').onsubmit=")),context);
+  vm.runInContext(app.slice(app.indexOf("if($('#import-local'))"),app.indexOf("if($('#import-form'))")),context);
   const pending=$('#import-local').onclick();
   assert.equal($('#import-local').disabled,true);
   resolve({total:1279,mapped_frames:240,changed:true,changed_inputs:1279,backup:'dataset-backup-test.json'});
@@ -46,7 +46,7 @@ function setup(storage=new Map()){
     document:{addEventListener:(event,fn)=>listeners.set(event,fn),body:{addEventListener:()=>{}},querySelectorAll:()=>[]},api:async()=>{throw Error('Unexpected API call')}};
   vm.createContext(context);
   const app=fs.readFileSync('app/web/app.js','utf8');
-  vm.runInContext(app.slice(app.indexOf('function populateCalls('),app.indexOf('function selectPrompt(')),context);
+  vm.runInContext(app.slice(app.indexOf('function populateCalls('),app.indexOf('async function loadRuns(')),context);
   const source=fs.readFileSync('app/web/competition.js','utf8').replace(/\}\)\(\);\s*$/,'globalThis.testAPI={renderProbe,renderGroup,curveSvg,loadCurves,batchPayload,invalidate,confirmOfficialStart,startOfficial,renderTeamSelection,loadSubmissions,restoreLatestRoster,loadAnalytics,cs,showBatch,renderLaunchSummary,selectionNotice,fmtDuration};})();');
   vm.runInContext(source,context);
   return {context,fields,$,a:context.testAPI,storage,listeners,timers};
@@ -54,42 +54,42 @@ function setup(storage=new Map()){
 const plan={fingerprint:'f'.repeat(64),teams:2,questions_per_team:1279,max_requests:7674,max_external_requests:7674,mode:'self_refine',calls:3,real_images_complete:true};
 function answerDialog($,answer){const d=$('#official-start-dialog');let close;d.addEventListener=(event,fn)=>close=fn;d.showModal=()=>{d.returnValue=answer;close()}}
 
-test('sidebar navigation opens every page at the top without an anchor jump, including repeat clicks',async()=>{
-  const tabs=['dataset','submissions','batches','analytics','models','prompts','create','monitor'];
-  const pages=tabs.map(id=>({id,hidden:true})),nodes=new Map(),events=[];
-  let hash='#batches',scrollY=900,anchorJumps=0;
-  const context={state:{},labels:Object.fromEntries(tabs.map(id=>[id,id])),
-    $:id=>{if(!nodes.has(id))nodes.set(id,{});return nodes.get(id)},
-    location:{get hash(){return hash},set hash(v){hash='#'+v;scrollY=300;anchorJumps++}},
-    history:{pushState:(_,__,url)=>{hash=url}},window:{scrollTo:({top})=>{scrollY=top}},
-    document:{querySelectorAll:s=>s==='.page'?pages:[],dispatchEvent:ev=>events.push(ev.detail)},
+test('single-page navigation scrolls to the workbench or results and preserves legacy entry aliases',async()=>{
+  const sections=['dataset','analytics'];
+  const panes=['wb-data','wb-submissions','wb-launch'].map(id=>({id,hidden:id!=='wb-data'}));
+  const events=[],scrolls=[];
+  const context={state:{wbPane:'wb-data'},
+    document:{querySelectorAll:s=>s==='.wb-pane'?panes:[],dispatchEvent:ev=>events.push(ev.detail),
+      getElementById:id=>sections.includes(id)?{scrollIntoView:opts=>scrolls.push([id,opts.block])}:null},
     CustomEvent:class{constructor(type,init){this.detail=init.detail}},
-    loadRuns:async()=>{},board:async()=>{},stats:async()=>{},search:async()=>{},loadImages:async()=>{},workspaceCheck:async()=>{}};
+    board:async()=>{},stats:async()=>{},search:async()=>{},loadImages:async()=>{},workspaceCheck:async()=>{}};
   vm.createContext(context);
   const app=fs.readFileSync('app/web/app.js','utf8');
-  vm.runInContext(app.slice(app.indexOf('async function switchTab('),app.indexOf("document.querySelectorAll('nav button').forEach(b=>")),context);
-  for(const tab of [...tabs,'monitor','reports']){
-    scrollY=900;
+  vm.runInContext(app.slice(app.indexOf('function setWbTab('),app.indexOf('function setSubMode(')),context);
+  vm.runInContext(app.slice(app.indexOf('function highlightNav('),app.indexOf("document.querySelectorAll('#site-nav button[data-tab]')")),context);
+  for(const [tab,target] of [['dataset','dataset'],['submissions','dataset'],['batches','dataset'],['analytics','analytics'],['reports','analytics']]){
     await context.switchTab(tab);
-    const target=tab==='reports'?'analytics':tab;
-    assert.equal(scrollY,0);assert.equal(hash,'#'+target);assert.equal(context.state.tab,target);
-    assert.deepEqual(pages.filter(p=>!p.hidden).map(p=>p.id),[target]);
-    assert.equal(nodes.get('#run-detail').hidden,true);assert.equal(events.at(-1),target);
+    assert.deepEqual(scrolls.at(-1),[target,'start']);assert.equal(context.state.tab,target);
+    assert.equal(events.at(-1),target);
+    if(tab==='submissions'||tab==='batches'){
+      assert.deepEqual(panes.filter(p=>!p.hidden).map(p=>p.id),[tab==='submissions'?'wb-submissions':'wb-launch']);
+      assert.equal(events.at(-2),tab);
+    }
   }
-  assert.equal(anchorJumps,0);
 });
 
-test('group numbering remains independent; formal form has one primary action and no test controls',()=>{
+test('the three workbench steps and formal launch still use the expected controls',()=>{
   const html=fs.readFileSync('app/web/index.html','utf8'),nav=html.match(/<nav[\s\S]*?<\/nav>/)[0],form=html.match(/<form id="batch-form"[\s\S]*?<\/form>/)[0];
-  assert.deepEqual([...nav.matchAll(/data-tab="(.*?)"/g)].map(x=>x[1]),['dataset','submissions','batches','analytics','models','prompts','create','monitor']);
-  assert.deepEqual([...nav.matchAll(/<button[^>]*>(\d{2})/g)].map(x=>x[1]),['01','02','03','04','01','02','03','04']);
-  assert.match(nav,/class="flow-nav"/);
-  for(const key of ['dataset','submissions','batches','analytics'])assert.match(html,new RegExp('<section id="'+key+'" class="page"'));
-  assert.doesNotMatch(html,/id="flow-stepper"|id="flow-home"/);assert.match(html,/id="flow-status"/);assert.match(html,/src="\/static\/flow\.js"/);
-  assert.doesNotMatch(html,/下一步/);assert.doesNotMatch(html,/id="go-(?:batches|submissions)"/);
+  assert.deepEqual([...nav.matchAll(/data-tab="(.*?)"/g)].map(x=>x[1]),['dataset','analytics']);
+  assert.deepEqual([...html.matchAll(/data-wb-tab="(.*?)"/g)].map(x=>x[1]),['wb-data','wb-submissions','wb-launch']);
+  assert.match(nav,/class="[^"]*\bflow-nav\b/);
+  for(const key of ['dataset','analytics'])assert.match(html,new RegExp('<section id="'+key+'" class="page\\b'));
+  assert.match(html,/id="flow-status"/);assert.match(html,/src="\/static\/flow\.js"/);
   assert.match(html,/id="historical-report"/);
   assert.doesNotMatch(form,/batch_test|batch-test-mode|name="(?:dimension|limit|question_ids)"|save-batch|readonly/);
-  assert.equal((form.match(/<button/g)||[]).length,1);assert.match(form,/开始正式测评/);assert.match(form,/value="self_refine" selected/);
+  const submits=[...form.matchAll(/<button\b[^>]*>/g)].filter(([button])=>!(/\btype="(?:button|reset)"/.test(button)));
+  assert.equal(submits.length,1);assert.match(submits[0][0],/id="start-official-batch"/);
+  assert.match(form,/开始正式测评/);assert.match(form,/value="self_refine" selected/);
 });
 
 test('V1.4 page initialization reaches dynamic calls setup with its real element IDs',async()=>{

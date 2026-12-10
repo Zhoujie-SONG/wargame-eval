@@ -33,7 +33,7 @@ test('comparison section is independent of existing batch results and has two ch
   const html=fs.readFileSync('app/web/index.html','utf8');
   assert.match(html,/<script src="\/static\/comparison.js" defer>/);
   assert.ok(html.indexOf('id="run-comparison"')>html.indexOf('id="analytics"'));
-  assert.ok(html.indexOf('id="run-comparison"')<html.indexOf('id="results-view"'));
+  assert.ok(html.indexOf('id="results-view"')>html.indexOf('id="analytics"'));
   for(const id of ['batch-progress','curve-panel','analytics-batch','competition-groups','history-panel'])assert.ok(html.includes(`id="${id}"`));
   assert.doesNotMatch(fs.readFileSync('app/web/comparison.js','utf8'),/思维准确率/);
 });
@@ -124,7 +124,7 @@ test('all eight backend colors map to external CSS classes without inline styles
   const t=setup(),backend=fs.readFileSync('app/services/run_comparison.py','utf8'),css=fs.readFileSync('app/web/style.css','utf8');
   const backendPalette=backend.match(/COLORS = \([\s\S]*?\)/)[0].match(/#[0-9a-f]{6}/g);
   assert.deepEqual([...t.a.palette],backendPalette);
-  backendPalette.forEach((color,i)=>{assert.equal(t.a.colorClass({color}),`comparison-color-${i}`);assert.ok(css.includes(`.comparison-color-${i}{--bar:${color}}`))});
+  backendPalette.forEach((color,i)=>{assert.equal(t.a.colorClass({color}),`comparison-color-${i}`);assert.match(css,new RegExp(`\\.comparison-color-${i}\\s*\\{[^}]*background:\\s*${color}\\b`))});
   assert.equal(t.a.colorClass({color:'url(unsafe)'}),'comparison-color-fallback');
   assert.doesNotMatch(fs.readFileSync('app/web/comparison.js','utf8'),/\sstyle=/i);
 });

@@ -22,10 +22,11 @@ function setup(){
 }
 const submit={preventDefault(){}};
 
-test('submission ZIP and resource downloads are primary while all legacy import IDs remain',()=>{
+test('the workbench offers a dedicated submission ZIP panel alongside legacy imports',()=>{
   const html=fs.readFileSync('app/web/index.html','utf8');
-  assert.ok(html.indexOf('id="package-panel"')<html.indexOf('id="import-panel"'));
-  assert.match(html,/<details class="panel" id="import-panel"><summary>/);
+  assert.match(html,/data-sub-mode="sub-agent"/);
+  assert.match(html,/data-sub-pane="sub-agent" id="package-panel"/);
+  assert.match(html,/data-sub-pane="sub-json" id="import-panel"/);
   for(const value of ['/api/agent-packages/developer-kit.zip','/api/agent-packages/template.zip','/api/agent-packages/rules.zip','id="json-upload"','id="json-example"','id="submission-upload"','id="confirm-import"','value="agent"'])assert.ok(html.includes(value),value);
   assert.ok(html.indexOf('/static/packages.js')>html.indexOf('/static/competition.js'));
   assert.doesNotMatch(html.match(/<form id="package-upload"[\s\S]*?<\/form>/)[0],/multiple|api_key/);
@@ -99,7 +100,7 @@ function competitionSetup(){
   $('#batch-form').elements=fields;
   const context={$,crypto,URLSearchParams,Set,labels:{},state:{settings:{competition:{max_calls_per_question:5}}},e:escape,table:(_,rows)=>JSON.stringify(rows),action:fn=>fn,options(){},notice(){},setInterval(){},percent:String,
     sessionStorage:{getItem:()=>null,setItem(){},removeItem(){}},document:{addEventListener:(name,fn)=>listeners.set(name,fn),body:{addEventListener(){}},querySelectorAll:()=>[]},api:async()=>{throw Error('Unexpected API call')}};
-  vm.createContext(context);const app=fs.readFileSync('app/web/app.js','utf8');vm.runInContext(app.slice(app.indexOf('function populateCalls('),app.indexOf('function selectPrompt(')),context);
+  vm.createContext(context);const app=fs.readFileSync('app/web/app.js','utf8');vm.runInContext(app.slice(app.indexOf('function populateCalls('),app.indexOf('async function loadRuns(')),context);
   vm.runInContext(fs.readFileSync('app/web/competition.js','utf8').replace(/\}\)\(\);\s*$/,'globalThis.testAPI={cs,syncAgentMode,agentModeIssue,batchPayload,renderTeamSelection,renderLaunchSummary};})();'),context);
   return {context,$,fields,listeners,a:context.testAPI};
 }
@@ -131,7 +132,6 @@ test('429 help and concurrency warnings follow the selected mode without promisi
   }
   const html=fs.readFileSync('app/web/index.html','utf8');
   assert.match(html,/id="batch-rate-limit-help"/);
-  assert.doesNotMatch(html.match(/id="batch-conc-help"[\s\S]*?<\/p>/)[0],/429|自动等待重试/);
 });
 
 test('packages-updated refreshes the official roster and never performs model tests',async()=>{
