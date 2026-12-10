@@ -263,8 +263,17 @@ action(async()=>{
   else highlightNav('overview');
 })();
 
-// Dark mode toggle
-function currentTheme(){const t=document.documentElement.dataset.theme;return t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+// Cursor-following luminous glass glow on 4-dimension cards (portal-origin craft)
+document.querySelectorAll('.dim-card').forEach(card=>{
+  card.addEventListener('pointermove',ev=>{
+    const rect=card.getBoundingClientRect();
+    card.style.setProperty('--mx',(ev.clientX-rect.left)+'px');
+    card.style.setProperty('--my',(ev.clientY-rect.top)+'px');
+  });
+});
+
+// Theme toggle (defaults to portal-origin dark frosted glass)
+function currentTheme(){const t=document.documentElement.dataset.theme;return t==='light'?'light':'dark'}
 function syncChartTheme(){const th=currentTheme();document.querySelectorAll('img.competition-chart[src*="/charts/"],[data-png]').forEach(n=>{const k=n.tagName==='IMG'?'src':'data-png';const u=new URL(n.getAttribute(k),location.href);u.searchParams.set('theme',th);n.setAttribute(k,u.pathname+u.search)})}
 (function(){try{const saved=localStorage.getItem('theme');if(saved==='dark'||saved==='light')document.documentElement.dataset.theme=saved}catch(_){}
   const btn=document.getElementById('theme-toggle');if(btn)btn.onclick=()=>{const next=currentTheme()==='dark'?'light':'dark';document.documentElement.dataset.theme=next;try{localStorage.setItem('theme',next)}catch(_){}syncChartTheme()}})();
