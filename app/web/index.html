@@ -13,8 +13,9 @@
   <script src="/static/comparison.js" defer></script>
 </head>
 <body class="workbench-page">
-  <a class="skip" href="#dataset">跳至主要内容</a>
+  <a class="skip" href="#dataset">跳至测评工作台</a>
 
+  <!-- Sticky Dark-Navy Topbar (unified with Opponent & Strategy tracks) -->
   <header class="topbar">
     <div class="wrap bar">
       <a class="brand" href="#overview">
@@ -24,29 +25,81 @@
         </svg>
         <span>态势感知赛道</span>
       </a>
-      <nav class="flow-nav" aria-label="页面导航">
-        <button type="button" data-tab="dataset" class="active" aria-current="page">配置与启动<span class="dot" aria-hidden="true">○</span></button>
-        <button type="button" data-tab="analytics">监控与成绩<span class="dot" aria-hidden="true">○</span></button>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">菜单</button>
+      <nav id="site-nav" class="site-nav flow-nav" aria-label="页面导航">
+        <a href="#overview" data-nav class="is-current" aria-current="true">赛道概览</a>
+        <a href="#dimensions" data-nav>四维任务</a>
+        <button type="button" data-tab="dataset" data-nav-section="dataset">测评工作台<span class="dot" aria-hidden="true">○</span></button>
+        <button type="button" data-tab="analytics" data-nav-section="analytics">榜单与画像<span class="dot" aria-hidden="true">○</span></button>
       </nav>
       <div class="bar-right">
         <a class="btn-nav-ghost" href="/">← 返回门户</a>
-        <span id="health" class="badge">连接中</span>
-        <button id="theme-toggle" type="button" class="btn-nav-ghost" aria-label="切换主题">深/浅</button>
+        <span id="health" class="badge">在线</span>
+        <button id="theme-toggle" type="button" class="btn-nav-ghost" aria-label="切换浅色或深色主题">深/浅</button>
       </div>
     </div>
   </header>
 
+  <!-- ==================== LAYER 1: HERO ==================== -->
   <section class="hero" id="overview">
     <div class="wrap hero-grid">
-      <div>
+      <div class="hero-copy">
         <h1 id="title">多模态兵棋态势感知测评</h1>
-        <p class="hero-lead">统一题库 · 隔离评测 · 四维加权榜单</p>
+        <p class="hero-lead">多维局面理解 · 规则推理 · 四维加权榜单</p>
+        <p>面向真实兵棋态势截图与战场文本，考察大模型与智能体对算子状态、地形态势及高层意图的精准感知与推理。</p>
         <div class="hero-actions">
-          <button id="import-local" type="button" class="btn-hero-solid">一键导入工作区题库</button>
-          <a class="btn-hero-ghost" href="/api/agent-packages/developer-kit.zip" download="wargame-developer-kit.zip">获取开发套件</a>
+          <a class="btn-hero-solid" href="#dataset" data-jump-wb="wb-submissions">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            进入测评工作台
+          </a>
+          <a class="btn-hero-ghost" href="/api/agent-packages/developer-kit.zip" download="wargame-developer-kit.zip">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+            获取开发套件
+          </a>
         </div>
       </div>
-      <div id="stats" class="hero-stats" aria-label="题库概览"></div>
+
+      <!-- Clean Tactical 4-Dimension Pipeline SVG (no duplicate numbers!) -->
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 560 210" width="560" height="210" fill="none">
+          <rect x="6" y="8" width="548" height="194" rx="16" fill="rgba(255,255,255,0.04)" stroke="rgba(148,163,184,0.22)"/>
+          <!-- Hex terrain grid silhouette -->
+          <g stroke="rgba(96,165,250,0.22)" stroke-width="1">
+            <polygon points="48,54 66,44 84,54 84,74 66,84 48,74"/>
+            <polygon points="84,54 102,44 120,54 120,74 102,84 84,74"/>
+            <polygon points="66,84 84,74 102,84 102,104 84,114 66,104" fill="rgba(37,99,235,0.18)" stroke="rgba(96,165,250,0.55)"/>
+            <polygon points="48,114 66,104 84,114 84,134 66,144 48,134"/>
+            <polygon points="84,114 102,104 120,114 120,134 102,144 84,134" fill="rgba(248,113,113,0.16)" stroke="rgba(248,113,113,0.55)"/>
+          </g>
+          <!-- Signal paths -->
+          <path d="M126 94 H174" stroke="rgba(148,163,184,0.45)" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <path d="M174 94 L208 58 M174 94 L208 94 M174 94 L208 130 M174 94 L208 164" stroke="rgba(96,165,250,0.55)" stroke-width="1.4"/>
+          <!-- 4 Level Nodes -->
+          <g font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12" font-weight="600">
+            <rect x="208" y="42" width="142" height="30" rx="8" fill="rgba(37,99,235,0.22)" stroke="rgba(96,165,250,0.65)"/>
+            <text x="222" y="61" fill="#e2e8f0">L2 主态势综合</text>
+            <text x="316" y="61" fill="#93c5fd">35%</text>
+
+            <rect x="208" y="79" width="142" height="30" rx="8" fill="rgba(37,99,235,0.22)" stroke="rgba(96,165,250,0.65)"/>
+            <text x="222" y="98" fill="#e2e8f0">L3 高阶意图研判</text>
+            <text x="316" y="98" fill="#93c5fd">35%</text>
+
+            <rect x="208" y="116" width="142" height="30" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(148,163,184,0.35)"/>
+            <text x="222" y="135" fill="#cbd5e1">L1 基础要素识别</text>
+            <text x="316" y="135" fill="#94a3b8">15%</text>
+
+            <rect x="208" y="153" width="142" height="30" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(148,163,184,0.35)"/>
+            <text x="222" y="172" fill="#cbd5e1">L2 局部关系推理</text>
+            <text x="316" y="172" fill="#94a3b8">15%</text>
+          </g>
+          <!-- Convergence into Weighted Score -->
+          <path d="M350 57 L398 105 M350 94 L398 105 M350 131 L398 105 M350 168 L398 105" stroke="rgba(96,165,250,0.5)" stroke-width="1.4"/>
+          <circle cx="468" cy="105" r="52" fill="rgba(37,99,235,0.16)" stroke="rgba(96,165,250,0.65)" stroke-width="1.6"/>
+          <circle cx="468" cy="105" r="38" fill="rgba(15,23,42,0.55)" stroke="rgba(148,163,184,0.28)" stroke-dasharray="3 3"/>
+          <text x="468" y="102" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700">100</text>
+          <text x="468" y="121" text-anchor="middle" fill="#93c5fd" font-size="11">加权综合分</text>
+        </svg>
+      </div>
     </div>
   </section>
 
@@ -54,56 +107,156 @@
     <div id="notice" role="status" aria-live="polite" hidden></div>
     <div id="flow-status" class="status-line" role="status" aria-live="polite" hidden></div>
 
-    <!-- ==================== BAND 1: 测评进程横幅（对齐对手赛道顶部进度条） ==================== -->
+    <!-- ==================== LAYER 2: 测评进程横幅（可点击切换） ==================== -->
     <section class="panel progress-band" aria-labelledby="progress-title">
       <div class="progress-main">
         <h2 id="progress-title" class="section-title">测评进程</h2>
         <ol class="steps" id="flow-steps">
-          <li data-step="dataset"><span class="mark" aria-hidden="true"></span><span>题库就绪</span></li>
-          <li data-step="submissions"><span class="mark" aria-hidden="true"></span><span>方案与名单</span></li>
-          <li data-step="batches"><span class="mark" aria-hidden="true"></span><span>参数确认</span></li>
-          <li data-step="analytics"><span class="mark" aria-hidden="true"></span><span>统一测评</span></li>
+          <li data-step="dataset" data-wb-jump="wb-data"><button type="button" class="step-trigger"><span class="mark" aria-hidden="true"></span><span>题库就绪</span></button></li>
+          <li data-step="submissions" data-wb-jump="wb-submissions"><button type="button" class="step-trigger"><span class="mark" aria-hidden="true"></span><span>导入方案</span></button></li>
+          <li data-step="batches" data-wb-jump="wb-launch"><button type="button" class="step-trigger"><span class="mark" aria-hidden="true"></span><span>参数启动</span></button></li>
+          <li data-step="analytics"><button type="button" class="step-trigger"><span class="mark" aria-hidden="true"></span><span>榜单发榜</span></button></li>
         </ol>
       </div>
-      <ul class="progress-metrics" aria-label="赛道基准">
-        <li><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" d="M12 3.5 4 8l8 4.5L20 8l-8-4.5Z"/><path fill="none" stroke="currentColor" stroke-width="1.7" d="M4 12.2 12 16.7l8-4.5M4 16.2 12 20.7l8-4.5"/></svg><span><strong>1,279</strong> 道正式 QA</span></li>
-        <li><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span><strong>240</strong> 帧战场截图</span></li>
-        <li><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M5 19V10M12 19V5M19 19v-7"/></svg><span><strong>4</strong> 维加权评分</span></li>
+      <ul class="progress-metrics" aria-label="当前就绪状态">
+        <li>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" d="M12 3.5 4 8l8 4.5L20 8l-8-4.5Z"/><path fill="none" stroke="currentColor" stroke-width="1.7" d="M4 12.2 12 16.7l8-4.5M4 16.2 12 20.7l8-4.5"/></svg>
+          <span>题库 <strong id="live-qa-count">—</strong></span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="none" stroke="currentColor" stroke-width="1.7" d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>参赛队伍 <strong id="live-team-count">0 支</strong></span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M5 19V10M12 19V5M19 19v-7"/></svg>
+          <span>评测状态 <strong id="live-batch-count">待启动</strong></span>
+        </li>
       </ul>
     </section>
 
-    <!-- ==================== BAND 2: 参赛程序与题库通道（浅蓝渐变整宽横幅） ==================== -->
-    <section id="dataset" class="page flow-section" aria-labelledby="step-1-title">
-      <div class="channel-band" id="submissions">
-        <div class="channel-top">
-          <div class="channel-copy">
-            <h2 id="step-1-title">提交参赛程序通道</h2>
-            <p class="channel-flow">导入题库 → 上传 submission.zip → 核对参赛名单 → 启动统一测评</p>
-            <p id="dataset-import-result" class="status-quiet" role="status" aria-live="polite"></p>
-            <p id="packages-status" class="status-quiet" role="status" aria-live="polite"></p>
-            <p id="packages-runtime" hidden></p>
-            <p id="packages-rules" hidden></p>
+    <!-- ==================== LAYER 3: 四维评测结构卡片（对齐对手赛道三大任务场景） ==================== -->
+    <section id="dimensions" aria-labelledby="dimensions-title">
+      <h2 id="dimensions-title" class="section-title">评测维度--四维主子题结构</h2>
+      <div class="dim-cards">
+        <article class="dim-card">
+          <div class="dim-copy">
+            <h3><span>01</span>L2 主问题</h3>
+            <p>综合多算子位置与地形，研判当前局部交战态势</p>
+            <ul class="pills">
+              <li>179 题</li>
+              <li>权重 35%</li>
+            </ul>
           </div>
-          <div class="channel-actions" id="package-panel">
-            <form id="package-upload" class="upload-inline">
-              <label class="file-pill">选择 submission.zip<input name="file" type="file" accept=".zip,application/zip" required aria-label="参赛程序 ZIP"></label>
-              <button id="package-upload-button" type="submit" class="btn-lg">上传参赛程序</button>
-            </form>
-            <div class="channel-sub-actions">
-              <button id="packages-refresh" type="button" class="pill-btn">刷新列表</button>
-              <a class="pill-btn" href="/api/agent-packages/template.zip" download="submission-template.zip">程序模板</a>
-              <a class="pill-btn" href="/api/agent-packages/rules.zip" download="rules.zip">规则包</a>
+          <svg class="dim-art" viewBox="0 0 110 84" width="110" height="84" aria-hidden="true">
+            <rect x="4" y="4" width="102" height="76" rx="10" fill="#f0f6ff" stroke="#dbeafe"/>
+            <polygon points="32,32 45,24 58,32 58,48 45,56 32,48" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+            <polygon points="58,32 71,24 84,32 84,48 71,56 58,48" fill="#fee2e2" stroke="#dc2626" stroke-width="1.4"/>
+            <path d="M45 40 Q58 24 71 40" fill="none" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="3 2"/>
+          </svg>
+        </article>
+
+        <article class="dim-card">
+          <div class="dim-copy">
+            <h3><span>02</span>L3 主问题</h3>
+            <p>从全局兵力部署与机动趋势推断双方战略意图</p>
+            <ul class="pills">
+              <li>61 题</li>
+              <li>权重 35%</li>
+            </ul>
+          </div>
+          <svg class="dim-art" viewBox="0 0 110 84" width="110" height="84" aria-hidden="true">
+            <rect x="4" y="4" width="102" height="76" rx="10" fill="#f0f6ff" stroke="#dbeafe"/>
+            <circle cx="55" cy="42" r="24" fill="none" stroke="#93c5fd" stroke-width="1.3" stroke-dasharray="3 3"/>
+            <circle cx="55" cy="42" r="12" fill="rgba(37,99,235,0.14)" stroke="#2563eb" stroke-width="1.5"/>
+            <path d="M32 54 L55 42 L78 28" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="78" cy="28" r="3.5" fill="#dc2626"/>
+          </svg>
+        </article>
+
+        <article class="dim-card">
+          <div class="dim-copy">
+            <h3><span>03</span>L1 子问题</h3>
+            <p>精准识别截图中的算子属性、标记归属与坐标状态</p>
+            <ul class="pills">
+              <li>757 题</li>
+              <li>权重 15%</li>
+            </ul>
+          </div>
+          <svg class="dim-art" viewBox="0 0 110 84" width="110" height="84" aria-hidden="true">
+            <rect x="4" y="4" width="102" height="76" rx="10" fill="#f3f8fc" stroke="#e2eaf3"/>
+            <rect x="26" y="24" width="22" height="16" rx="3" fill="#2563eb" fill-opacity="0.16" stroke="#2563eb" stroke-width="1.4"/>
+            <rect x="60" y="42" width="22" height="16" rx="3" fill="#dc2626" fill-opacity="0.14" stroke="#dc2626" stroke-width="1.4"/>
+            <circle cx="37" cy="32" r="2.5" fill="#2563eb"/>
+            <circle cx="71" cy="50" r="2.5" fill="#dc2626"/>
+          </svg>
+        </article>
+
+        <article class="dim-card">
+          <div class="dim-copy">
+            <h3><span>04</span>L2 子问题</h3>
+            <p>基于推演规则判断局部掩蔽、通视与距离约束关系</p>
+            <ul class="pills">
+              <li>282 题</li>
+              <li>权重 15%</li>
+            </ul>
+          </div>
+          <svg class="dim-art" viewBox="0 0 110 84" width="110" height="84" aria-hidden="true">
+            <rect x="4" y="4" width="102" height="76" rx="10" fill="#f3f8fc" stroke="#e2eaf3"/>
+            <line x1="26" y1="54" x2="84" y2="28" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4 3"/>
+            <polygon points="55,34 64,50 46,50" fill="#cbd5e1" stroke="#475569" stroke-width="1.3"/>
+            <circle cx="26" cy="54" r="4" fill="#2563eb"/>
+            <circle cx="84" cy="28" r="4" fill="#dc2626"/>
+          </svg>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== LAYER 4: 浅蓝渐变「一站式测评工作台」（替代繁琐多卡） ==================== -->
+    <section id="dataset" class="page workbench-band" aria-labelledby="workbench-title">
+      <div class="workbench-head">
+        <div>
+          <h2 id="workbench-title">一站式测评工作台</h2>
+          <p class="wb-flow">题库导入 → 导入方案与核对名单 → 设置并发与策略 → 一键启动测评</p>
+        </div>
+        <div class="wb-tabs" role="tablist" aria-label="工作台步骤">
+          <button type="button" role="tab" data-wb-tab="wb-data" aria-selected="true"><span class="wb-num">01</span> 题库与截图 <span id="wb-data-badge" class="wb-badge"></span></button>
+          <button type="button" role="tab" data-wb-tab="wb-submissions" aria-selected="false"><span class="wb-num">02</span> 方案与名单 <span id="wb-team-badge" class="wb-badge"></span></button>
+          <button type="button" role="tab" data-wb-tab="wb-launch" aria-selected="false"><span class="wb-num">03</span> 参数与启动</button>
+        </div>
+      </div>
+
+      <!-- PANE 1: 题库与截图 -->
+      <div class="wb-pane" id="wb-data" role="tabpanel">
+        <!-- Compact ready state (auto shown when 1279 QA + real images ready) -->
+        <div id="dataset-ready-bar" class="ready-bar" hidden>
+          <div class="ready-info">
+            <span class="ready-check" aria-hidden="true">✓</span>
+            <div>
+              <strong id="dataset-ready-title">正式题库已就绪</strong>
+              <span id="dataset-ready-meta"></span>
             </div>
+          </div>
+          <div class="ready-actions">
+            <button type="button" class="pill-btn" id="toggle-dataset-manage">管理 / 抽查题目</button>
+            <button type="button" class="btn-next" data-wb-next="wb-submissions">下一步：导入参赛方案 →</button>
           </div>
         </div>
 
-        <div id="package-list" class="package-table-wrap"></div>
+        <div id="dataset-manage-body" class="wb-card">
+          <div class="panel-head">
+            <h3>导入题库与真实截图</h3>
+            <span id="query-fold-tag" class="tag"></span>
+          </div>
+          <div id="workspace-check" class="checks"></div>
+          <div class="row">
+            <button id="import-local" type="button" class="btn-lg">一键导入工作区题库与截图</button>
+            <button type="button" class="secondary" data-wb-next="wb-submissions">进入下一步：导入方案 →</button>
+          </div>
+          <p id="dataset-import-result" class="status-quiet" role="status" aria-live="polite"></p>
 
-        <div class="channel-folds">
           <details class="subtle-fold" id="import-dataset">
-            <summary>更多题库导入与抽查 <span id="query-fold-tag" class="tag"></span><span class="tag" id="image-fold-tag"></span></summary>
+            <summary>自定义路径 / 上传 / 补图与题目抽查 <span class="tag" id="image-fold-tag"></span></summary>
             <div class="subtle-body">
-              <div id="workspace-check" class="checks"></div>
               <div class="seg" role="tablist" aria-label="导入方式">
                 <button type="button" role="tab" class="on" data-import-mode="local-path">本地路径</button>
                 <button type="button" role="tab" data-import-mode="manual">手动上传</button>
@@ -148,111 +301,148 @@
               </details>
             </div>
           </details>
+        </div>
+      </div>
 
-          <details class="subtle-fold" id="import-panel">
-            <summary>兼容导入（JSON / Excel）与平台模型配置</summary>
-            <div class="subtle-body">
-              <div class="row"><a id="json-example" href="/api/submissions/json/example" download="参赛配置示例.json">下载 JSON 示例</a></div>
-              <form id="json-upload" class="row"><input type="file" name="files" accept=".json,application/json" multiple required><button type="submit">导入 JSON</button></form>
-              <div id="json-import-status" class="status-quiet" role="status" aria-live="polite"></div>
-              <details id="legacy-import" class="inner-fold">
-                <summary>Excel / CSV 导入</summary>
+      <!-- PANE 2: 参赛方案、模型配置与参赛名单（平级分段切换，彻底消灭折叠套娃） -->
+      <div class="wb-pane" id="wb-submissions" role="tabpanel" hidden>
+        <div id="submissions" class="wb-card">
+          <div class="sub-switcher">
+            <div class="seg" role="tablist" aria-label="参赛方式">
+              <button type="button" role="tab" class="on" data-sub-mode="sub-json">导入 JSON 方案</button>
+              <button type="button" role="tab" data-sub-mode="sub-agent">上传 Agent 程序包</button>
+              <button type="button" role="tab" data-sub-mode="sub-models">平台模型与上限</button>
+            </div>
+            <div class="sub-links">
+              <a class="pill-btn" id="json-example" href="/api/submissions/json/example" download="参赛配置示例.json">JSON 示例</a>
+              <a class="pill-btn" href="/api/agent-packages/template.zip" download="submission-template.zip">Agent 模板</a>
+              <a class="pill-btn" href="/api/agent-packages/rules.zip" download="rules.zip">官方规则包</a>
+            </div>
+          </div>
+
+          <!-- Sub-pane A: JSON / Excel -->
+          <div data-sub-pane="sub-json" id="import-panel">
+            <form id="json-upload" class="row">
+              <label class="file-pill">选择参赛 JSON（可多选）<input type="file" name="files" accept=".json,application/json" multiple required aria-label="参赛者 JSON 配置文件"></label>
+              <button type="submit">校验并导入</button>
+            </form>
+            <div id="json-import-status" class="status-quiet" role="status" aria-live="polite"></div>
+            <details id="legacy-import" class="subtle-fold">
+              <summary>兼容导入：Excel / CSV 表格</summary>
+              <div class="subtle-body">
                 <div class="row"><a href="/api/submissions/template?format=xlsx">Excel 模板</a><a href="/api/submissions/template?format=csv">CSV 模板</a></div>
                 <form id="submission-upload" class="row"><input type="file" name="file" accept=".xlsx,.csv" required><button>解析预览</button></form>
                 <div id="import-preview"></div>
                 <button id="confirm-import" disabled>确认导入</button>
-              </details>
-              <details id="platform-config-fold" class="inner-fold">
-                <summary>平台模型与调用上限</summary>
-                <form id="model-form" class="grid2">
-                  <input type="hidden" name="id">
-                  <label>名称<input name="name" required></label>
-                  <label>类型<select name="provider"><option value="openai">OpenAI-compatible</option><option value="mock">Mock</option></select></label>
-                  <label>Base URL<input name="base_url" placeholder="https://api.example.com/v1"></label>
-                  <label>Model ID<input name="model_id" value="mock-demo" required></label>
-                  <label>API Key<input name="api_key" type="password" autocomplete="new-password" placeholder="不会回显"></label>
-                  <label>环境变量<input name="api_key_env" placeholder="MODEL_API_KEY"></label>
-                  <label>温度<input name="temperature" type="number" min="0" max="2" step="0.1" value="0"></label>
-                  <label>Max Tokens<input name="max_tokens" type="number" min="1" max="16384" value="1024"></label>
-                  <label>聚合代理<select name="is_aggregator" required><option value="false">否</option><option value="true">是</option></select></label>
-                  <div class="row"><button>保存模型</button><button type="button" id="model-reset" class="secondary">清空</button></div>
-                </form>
-                <div id="model-list"></div>
-                <form id="limits-form" class="row">
-                  <label>最大调用<input type="number" name="max_calls_per_question" min="1" max="100" required></label>
-                  <label>超时(秒)<input type="number" name="timeout_per_question_seconds" min="1" max="3600" required></label>
-                  <button>保存上限</button>
-                </form>
-              </details>
+              </div>
+            </details>
+          </div>
+
+          <!-- Sub-pane B: Agent ZIP -->
+          <div data-sub-pane="sub-agent" id="package-panel" hidden>
+            <form id="package-upload" class="row">
+              <label class="file-pill">选择 submission.zip<input name="file" type="file" accept=".zip,application/zip" required aria-label="参赛程序 ZIP"></label>
+              <button id="package-upload-button" type="submit">上传程序包</button>
+              <button id="packages-refresh" type="button" class="secondary">刷新列表</button>
+            </form>
+            <p id="packages-runtime" class="status-quiet" role="status" aria-live="polite"></p>
+            <p id="packages-status" class="status-quiet" role="status" aria-live="polite"></p>
+            <p id="packages-rules" hidden></p>
+            <div id="package-list" class="package-table-wrap"></div>
+          </div>
+
+          <!-- Sub-pane C: Platform Models & Limits -->
+          <div data-sub-pane="sub-models" id="platform-config-fold" hidden>
+            <form id="model-form" class="grid3">
+              <input type="hidden" name="id">
+              <label>配置名称<input name="name" required></label>
+              <label>服务类型<select name="provider"><option value="openai">OpenAI-compatible</option><option value="mock">Mock</option></select></label>
+              <label>Base URL<input name="base_url" placeholder="https://api.example.com/v1"></label>
+              <label>Model ID<input name="model_id" value="mock-demo" required></label>
+              <label>API Key<input name="api_key" type="password" autocomplete="new-password" placeholder="不会回显"></label>
+              <label>环境变量<input name="api_key_env" placeholder="MODEL_API_KEY"></label>
+              <label>温度<input name="temperature" type="number" min="0" max="2" step="0.1" value="0"></label>
+              <label>Max Tokens<input name="max_tokens" type="number" min="1" max="16384" value="1024"></label>
+              <label>聚合代理<select name="is_aggregator" required><option value="false">否</option><option value="true">是</option></select></label>
+              <div class="row"><button>保存模型</button><button type="button" id="model-reset" class="secondary">清空</button></div>
+            </form>
+            <div id="model-list"></div>
+            <form id="limits-form" class="row" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+              <label>每题最大调用<input type="number" name="max_calls_per_question" min="1" max="100" required></label>
+              <label>每题超时(秒)<input type="number" name="timeout_per_question_seconds" min="1" max="3600" required></label>
+              <button>保存上限</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Roster Card -->
+        <div id="roster-panel" class="wb-card">
+          <div class="panel-head">
+            <h3>本轮参赛名单</h3>
+            <div class="row" style="margin:0">
+              <input id="team-filter" placeholder="搜索队伍或模型" aria-label="搜索队伍">
+              <button id="reset-roster-latest" class="secondary">全选最新</button>
+              <button id="clear-teams" class="secondary">清空</button>
+              <button type="button" class="btn-next" data-wb-next="wb-launch">下一步：启动测评 →</button>
             </div>
-          </details>
+          </div>
+          <div id="batch-submissions"></div>
+          <p id="submission-selection-status" hidden></p>
         </div>
       </div>
 
-      <!-- ==================== BAND 3: 参赛名单 + 整宽横向启动控制台 ==================== -->
-      <div class="panel" id="roster-panel">
-        <div class="panel-head">
-          <h3 class="section-title" style="margin:0">参赛名单</h3>
-          <div class="row" style="margin:0">
-            <input id="team-filter" placeholder="搜索队伍或模型" aria-label="搜索队伍">
-            <button id="reset-roster-latest" class="secondary">全选最新</button>
-            <button id="clear-teams" class="secondary">清空</button>
-          </div>
+      <!-- PANE 3: 参数设置与启动 -->
+      <div class="wb-pane" id="wb-launch" role="tabpanel" hidden>
+        <div id="batches" class="wb-card">
+          <form id="batch-form" class="launch-form">
+            <div class="launch-fields">
+              <label>批次名称<input name="name" value="第五届庙算杯 · 态势感知正式测评" required maxlength="100"></label>
+              <label>推理模式
+                <select name="mode">
+                  <option value="agent">程序自主</option>
+                  <option value="single_pass">Single-pass</option>
+                  <option value="self_refine" selected>Self-refine</option>
+                  <option value="majority_vote">Majority-vote</option>
+                </select>
+              </label>
+              <label>调用上限<select name="calls" required></select></label>
+              <label>队内并发
+                <select name="concurrency">
+                  <option value="1">1 路</option>
+                  <option value="2">2 路</option>
+                  <option value="4" selected>4 路</option>
+                  <option value="8">8 路</option>
+                  <option value="16">16 路</option>
+                </select>
+              </label>
+            </div>
+            <p id="batch-calls-help" hidden></p>
+            <p id="batch-rate-limit-help" hidden></p>
+
+            <div class="launch-footer">
+              <div class="launch-meta">
+                <div id="launch-summary"></div>
+                <label class="inline"><input name="early_stop" type="checkbox">答案稳定时提前结束</label>
+              </div>
+              <div class="launch-cta">
+                <button type="button" id="probe-concurrency" class="secondary">并发探测</button>
+                <button id="start-official-batch" class="btn-lg">开始正式测评</button>
+              </div>
+            </div>
+            <div class="row" style="margin:6px 0 0">
+              <span id="start-gate-reason" class="gate-reason"></span>
+              <span id="batch-launch-status" class="status-quiet" role="status" aria-live="polite"></span>
+              <span id="probe-status" class="status-quiet" role="status" aria-live="polite"></span>
+            </div>
+            <div id="probe-result"></div>
+          </form>
         </div>
-        <div id="batch-submissions"></div>
-        <p id="submission-selection-status" hidden></p>
-      </div>
-
-      <div class="panel launch-band" id="batches">
-        <h3 class="section-title">启动正式测评</h3>
-        <form id="batch-form" class="launch-form">
-          <div class="launch-fields">
-            <label>批次名称<input name="name" value="第五届庙算杯 · 态势感知正式测评" required maxlength="100"></label>
-            <label>推理模式
-              <select name="mode">
-                <option value="agent">程序自主</option>
-                <option value="single_pass">Single-pass</option>
-                <option value="self_refine" selected>Self-refine</option>
-                <option value="majority_vote">Majority-vote</option>
-              </select>
-            </label>
-            <label>调用上限<select name="calls" required></select></label>
-            <label>队内并发
-              <select name="concurrency">
-                <option value="1">1 路</option>
-                <option value="2">2 路</option>
-                <option value="4" selected>4 路</option>
-                <option value="8">8 路</option>
-                <option value="16">16 路</option>
-              </select>
-            </label>
-          </div>
-          <p id="batch-calls-help" hidden></p>
-          <p id="batch-rate-limit-help" hidden></p>
-
-          <div class="launch-footer">
-            <div class="launch-meta">
-              <div id="launch-summary"></div>
-              <label class="inline"><input name="early_stop" type="checkbox">答案稳定时提前结束</label>
-            </div>
-            <div class="launch-cta">
-              <button type="button" id="probe-concurrency" class="secondary">并发探测</button>
-              <button id="start-official-batch" class="btn-lg">开始正式测评</button>
-            </div>
-          </div>
-          <div class="row" style="margin:4px 0 0">
-            <span id="start-gate-reason" class="gate-reason"></span>
-            <span id="batch-launch-status" class="status-quiet" role="status" aria-live="polite"></span>
-            <span id="probe-status" class="status-quiet" role="status" aria-live="polite"></span>
-          </div>
-          <div id="probe-result"></div>
-        </form>
       </div>
     </section>
 
-    <!-- ==================== BAND 4: 监控与成绩 ==================== -->
-    <section id="analytics" class="page flow-section" aria-labelledby="step-2-title">
-      <h2 id="step-2-title" class="section-title">监控与成绩</h2>
+    <!-- ==================== LAYER 5: 监控、榜单与四维画像（对齐对手赛道左右双栏） ==================== -->
+    <section id="analytics" class="page flow-section" aria-labelledby="analytics-title">
+      <h2 id="analytics-title" class="section-title">实时监控、榜单与四维画像</h2>
 
       <div id="batch-progress" class="panel" hidden></div>
       <div id="curve-panel" class="panel" hidden></div>
@@ -261,21 +451,43 @@
         <div class="fold-body" id="exception-actions"></div>
       </details>
 
-      <div id="results-view">
-        <div id="competition-exports" class="row exports"></div>
-        <div id="competition-summary"></div>
-        <div id="competition-groups"></div>
-      </div>
+      <div class="analytics-columns">
+        <!-- Left Column: Official Rankings & Exports -->
+        <div class="panel board-col">
+          <div class="panel-head">
+            <h3>综合成绩排行榜</h3>
+            <span class="badge-soft">四维加权</span>
+          </div>
+          <div id="results-view">
+            <div id="competition-exports" class="row exports"></div>
+            <div id="competition-summary"></div>
+            <div id="competition-groups"></div>
+          </div>
+          <details class="subtle-fold" id="historical-report">
+            <summary>单次测评排行榜（开发 / 独立任务）</summary>
+            <div class="subtle-body">
+              <div class="row">
+                <select id="board-kind" aria-label="成绩类型"><option value="official">正式全量比赛</option><option value="mock">Mock 联调</option><option value="partial_test">真实模型测试</option></select>
+                <button id="refresh-board" class="secondary">刷新榜单</button>
+              </div>
+              <div id="leaderboard"></div>
+            </div>
+          </details>
+        </div>
 
-      <details class="fold" id="run-comparison">
-        <summary><span class="chev" aria-hidden="true"></span><b>自选成绩对比与历史记录</b></summary>
-        <div class="fold-body">
+        <!-- Right Column: 4-Dimension Radar Portrait & Multi-Run Comparison -->
+        <div class="panel portrait-col" id="run-comparison">
+          <div class="panel-head">
+            <h3>四维能力画像与对比</h3>
+            <div class="row" style="margin:0">
+              <button id="comparison-refresh" type="button" class="pill-btn">刷新</button>
+              <button id="comparison-generate" type="button" class="btn-sm" disabled>生成对比图</button>
+            </div>
+          </div>
           <div class="row comparison-toolbar">
-            <input id="comparison-search" type="search" placeholder="搜索队伍、模型、版本或 ID" aria-label="搜索评测记录">
-            <button id="comparison-refresh" type="button" class="secondary">刷新</button>
-            <button id="comparison-select-visible" type="button" class="secondary" disabled>全选</button>
-            <button id="comparison-clear" type="button" class="secondary" disabled>清空</button>
-            <button id="comparison-generate" type="button" disabled>生成对比</button>
+            <input id="comparison-search" type="search" placeholder="搜索队伍、模型或版本" aria-label="搜索评测记录">
+            <button id="comparison-select-visible" type="button" class="pill-btn" disabled>全选</button>
+            <button id="comparison-clear" type="button" class="pill-btn" disabled>清空</button>
           </div>
           <p id="comparison-status" class="status-quiet" role="status" aria-live="polite"></p>
           <p id="comparison-selection" class="status-quiet"></p>
@@ -284,28 +496,45 @@
           <p id="comparison-result-status" class="status-quiet" role="status" aria-live="polite"></p>
           <div id="comparison-results" hidden></div>
 
-          <div id="analysis-filter" class="inner-fold">
-            <div class="row">
-              <select id="analytics-batch" aria-label="分析批次"></select>
-              <select id="analytics-top" aria-label="图表 Top N"><option value="5">Top 5</option><option value="10" selected>Top 10</option><option value="0">全部队伍</option></select>
-              <select id="analytics-audience" aria-label="报告版本"><option value="public">公开版</option><option value="admin">管理员版</option></select>
-              <button id="refresh-analytics" class="secondary">刷新分析</button>
-            </div>
-            <div id="analytics-teams"></div>
+          <!-- Architectural Empty Radar Placeholder when < 2 runs exist -->
+          <div id="radar-empty-guide" class="radar-placeholder">
+            <svg viewBox="0 0 260 210" width="260" height="210" aria-hidden="true">
+              <g transform="translate(130,104)">
+                <polygon points="0,-72 72,0 0,72 -72,0" fill="none" stroke="#dbe5ef" stroke-width="1.2"/>
+                <polygon points="0,-54 54,0 0,54 -54,0" fill="none" stroke="#e4ecf3" stroke-width="1"/>
+                <polygon points="0,-36 36,0 0,36 -36,0" fill="none" stroke="#e4ecf3" stroke-width="1"/>
+                <polygon points="0,-18 18,0 0,18 -18,0" fill="none" stroke="#e4ecf3" stroke-width="1"/>
+                <line x1="0" y1="-72" x2="0" y2="72" stroke="#dbe5ef" stroke-width="1"/>
+                <line x1="-72" y1="0" x2="72" y2="0" stroke="#dbe5ef" stroke-width="1"/>
+                <polygon points="0,-46 42,0 0,38 -52,0" fill="rgba(37,99,235,0.08)" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <text x="0" y="-82" text-anchor="middle" fill="#64748b" font-size="11">L2 主问题</text>
+                <text x="80" y="4" text-anchor="start" fill="#64748b" font-size="11">L3 主问题</text>
+                <text x="0" y="90" text-anchor="middle" fill="#64748b" font-size="11">L1 子问题</text>
+                <text x="-80" y="4" text-anchor="end" fill="#64748b" font-size="11">L2 子问题</text>
+              </g>
+            </svg>
+            <p>完成至少 2 次测评后，可在此勾选对比并生成四维能力雷达图</p>
           </div>
-          <div id="history-panel" class="inner-fold"><h3>历史批次</h3><div id="batch-list"></div></div>
-          <div id="historical-report" class="inner-fold">
-            <div class="row">
-              <select id="board-kind" aria-label="成绩类型"><option value="official">正式全量比赛</option><option value="mock">Mock 联调</option><option value="partial_test">真实模型测试</option></select>
-              <button id="refresh-board" class="secondary">刷新榜单</button>
+
+          <details class="subtle-fold" id="analysis-filter">
+            <summary>批次筛选与历史记录</summary>
+            <div class="subtle-body">
+              <div class="row">
+                <select id="analytics-batch" aria-label="分析批次"></select>
+                <select id="analytics-top" aria-label="图表 Top N"><option value="5">Top 5</option><option value="10" selected>Top 10</option><option value="0">全部队伍</option></select>
+                <select id="analytics-audience" aria-label="报告版本"><option value="public">公开版</option><option value="admin">管理员版</option></select>
+                <button id="refresh-analytics" class="secondary">刷新</button>
+              </div>
+              <div id="analytics-teams"></div>
+              <div id="history-panel" class="inner-fold"><h3>历史批次</h3><div id="batch-list"></div></div>
             </div>
-            <div id="leaderboard"></div>
-          </div>
+          </details>
         </div>
-      </details>
+      </div>
     </section>
 
     <section id="run-detail" class="panel" hidden></section>
+    <p class="foot">第五届庙算杯 · 态势感知赛道本地测评平台 · 四维加权评分与隔离执行</p>
   </main>
 
   <dialog id="confirm-dialog" aria-labelledby="confirm-title">
