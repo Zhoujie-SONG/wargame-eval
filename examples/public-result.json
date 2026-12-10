@@ -1,0 +1,15 @@
+{
+  "id": "example-trial-v1",
+  "team": "发布格式示例",
+  "version": "v1",
+  "model": "示例模型",
+  "group": "示例测试组",
+  "kind": "test",
+  "completed_at": "2026-11-27T16:00:00+08:00",
+  "dimensions": {
+    "L2_main": {"correct": 3, "total": 4},
+    "L3_main": {"correct": 2, "total": 4},
+    "L1_sub":  {"correct": 4, "total": 4},
+    "L2_sub":  {"correct": 3, "total": 4}
+  }
+}

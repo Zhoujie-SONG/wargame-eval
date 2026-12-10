@@ -1,0 +1,17 @@
+{
+  "version": "public-test-v1",
+  "questions": 102,
+  "images": 51,
+  "replays": 26,
+  "dimensions": {
+    "L2_sub": 8,
+    "L1_sub": 94
+  },
+  "topics": {
+    "控制变化解释": 8,
+    "据点归属": 38,
+    "兵种与阵营": 56
+  },
+  "questions_sha256": "48c0f03716bfe623c2fef63a6f9553b25f796e7a71582315710b8a27780789ab",
+  "answers_sha256": "ec67e52112e8c949921717489ebe5c7d5739929cc69f2c5cddba74107f05f247"
+}

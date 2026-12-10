@@ -14,13 +14,23 @@ FIELDS=('completed','error_count','incorrect_count','infrastructure_errors',
         f'{k}_{suffix}' for k in DIMS for suffix in ('completed','correct'))
 
 
+def public_agent_package(package):
+    """Public provenance never contains runtime paths or submitted source code."""
+    if not package:
+        return None
+    return {key: package.get(key) for key in (
+        'id', 'name', 'display_name', 'version', 'sha256', 'rules_version',
+        'rules_sha256', 'rules_resources_sha256', 'image_id', 'protocol_version')}
+
+
 def metadata(body):
     totals={k:0 for k in DIMS}
     for q in body['questions']:
         totals[q['level']+'_'+q['role']]+=1
     return dict(name=body['name'],kind=body['kind'],
                 model={k:body['model'].get(k) for k in ('name','model_id','provider','is_aggregator')},
-                mode=body['mode'],prompt_version=body['prompt']['version'],
+                mode=body['mode'],prompt_version=None if body['mode']=='agent' else body['prompt']['version'],
+                agent_package=public_agent_package(body.get('agent_package')),
                 calls_per_question=body['calls'],early_stop=body['early_stop'],
                 budget=body['config']['competition'],cohort=body['cohort'],
                 dataset_sha256=body['dataset_sha256'],started_at=body.get('started_at'),
@@ -143,6 +153,7 @@ def lightweight_report(run_id):
     calls=row['actual_calls'];mock=m['model']['provider']=='mock'
     value=dict(run_id=run_id,name=m['name'],status=row['status'],kind=m['kind'],
                model=m['model'],mode=m['mode'],prompt_version=m['prompt_version'],
+               agent_package=m.get('agent_package'),
                calls_per_question=m['calls_per_question'],early_stop=m['early_stop'],
                budget=m['budget'],cohort=m['cohort'],dataset_sha256=m['dataset_sha256'],
                created_at=row['created_at'],started_at=started,finished_at=finished,

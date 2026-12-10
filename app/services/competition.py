@@ -5,7 +5,7 @@ from app.db import db,dumps,question_rows
 from app.settings import settings
 from app.schemas import RunConfig
 from app.services.runs import prepare_run,report,load_run,now,dataset_digest,get_images,runner
-from app.services.monitor import ensure as ensure_monitor, ensure_batch
+from app.services.monitor import ensure as ensure_monitor, ensure_batch, public_agent_package
 
 
 def validate_scope(data):
@@ -25,9 +25,16 @@ def preview_batch(data):
     if data.mode=='single_pass' and data.calls!=1:raise ValueError('Single-pass 固定一次，请将调用次数设为 1')
     if data.mode!='self_refine' and data.early_stop:raise ValueError('仅 Self-refine 支持提前结束')
     with db() as c:
-        submissions={r['id']:dict(r) for r in c.execute('SELECT * FROM submissions')}
+        submissions={r['id']:dict(r) for r in c.execute(
+            'SELECT s.*,a.package_id AS agent_package_id FROM submissions s '
+            'LEFT JOIN agent_submission_links a ON a.submission_id=s.id')}
     if any(s not in submissions for s in data.submission_ids):raise ValueError('部分参赛方案不存在')
     selected=[submissions[s] for s in data.submission_ids]
+    types={bool(s['agent_package_id']) for s in selected}
+    if len(types)>1:
+        raise ValueError('同一批次不能混合 Prompt 方案和智能体提交包，请分开测评')
+    if (data.mode=='agent') != next(iter(types)):
+        raise ValueError('智能体提交包须使用智能体模式，Prompt 方案须使用 Prompt 测评模式')
     if len({s['team_id'] for s in selected})!=len(selected):raise ValueError('同一批次每支队伍只能选择一个方案版本')
     questions=question_rows();cfg=settings()
     context={'config':cfg,'questions':questions,'digest':dataset_digest(questions),'images':get_images()}
@@ -35,6 +42,7 @@ def preview_batch(data):
     for index,s in enumerate(selected,1):
         try:
             run=RunConfig(name=s['name'],model_id=s['model_id'],prompt_id=s['prompt_id'],
+                          agent_package_id=s['agent_package_id'],
                           **data.model_dump(exclude={'request_key','name','submission_ids','concurrency'}))
             body,secret=prepare_run(run,context)
         except ValueError as exc:raise ValueError(f'第 {index} 个方案：{exc}；本批没有启动任务') from None
@@ -48,7 +56,11 @@ def preview_batch(data):
              'real_images_complete':all(q['image'] and q['image']['real'] for _,b,_ in plans for q in b['questions']),
              'dataset_complete':count==sum(cfg['dataset']['expected_counts'].values()),
              'items':[{'team_id':s['team_id'],'team_name':s['name'],'submission_version':s['version'],
-                       'model_id':b['model']['model_id'],'prompt_version':b['prompt']['version'],
+                       'model_id':b['model']['model_id'],'prompt_version':None if b['mode']=='agent' else b['prompt']['version'],
+                       'submission_type':'agent' if b['mode']=='agent' else 'prompt',
+                       'package_name':(b['agent_package'].get('display_name') or b['agent_package']['name']) if b.get('agent_package') else None,
+                       'package_sha256':b['agent_package']['sha256'] if b.get('agent_package') else None,
+                       'agent_package':public_agent_package(b.get('agent_package')),
                        'is_aggregator':bool(b['model'].get('is_aggregator')),
                        'credential_source':'环境变量' if b['model'].get('api_key_env') else 'API Key'} for s,b,_ in plans]}
     summary['fingerprint']=dataset_digest({'request':data.model_dump(exclude={'request_key'}),'runs':[b for _,b,_ in plans]})
@@ -98,6 +110,13 @@ def start_batch(identity,confirm_official=False):
             validate_scope(BatchConfig(request_key='frozen-batch',**meta['request']))
             if not confirm_official:raise ValueError('正式比赛启动前必须主动确认批次、队伍、题数、请求上限和 API 费用')
         ids=[r[0] for r in c.execute('SELECT run_id FROM batch_entries WHERE batch_id=?',(identity,))]
+        # Recheck the frozen bytes/environment before changing any task state.
+        # Failure leaves the complete batch in draft and dispatches no requests.
+        for rid in ids:
+            frozen=json.loads(c.execute('SELECT body FROM runs WHERE id=?',(rid,)).fetchone()[0])
+            if frozen['mode']=='agent':
+                from app.services.agent_packages import validate_frozen
+                validate_frozen(frozen['agent_package'])
         c.execute('UPDATE evaluation_batches SET started=1 WHERE id=?',(identity,))
         for rid in ids:c.execute("UPDATE runs SET status='queued' WHERE id=? AND status='draft'",(rid,))
         # Called on the event loop: one queue packet, no worker can run before commit.
@@ -231,7 +250,7 @@ def analytics(identity,team_ids=None,top=10,audience='public'):
         item={k:r[k] for k in ('team_id','name','submission_version','run_id','model','kind','mode','total','completed','weighted_score',
                                 'overall_accuracy','dimensions','actual_calls','external_api_calls','mock_requests','elapsed_seconds')}
         item.update(mean_question_seconds=sum(times)/len(times) if times else None,mean_calls=r['actual_calls']/r['completed'],
-                    prompt_version=r['prompt_version'],group_id=dataset_digest(key)[:16])
+                    prompt_version=r['prompt_version'],agent_package=r.get('agent_package'),group_id=dataset_digest(key)[:16])
         if audience=='admin':item.update(token_usage=r['token_usage'],error_count=r['error_count'],dataset_sha256=r['dataset_sha256'],budget=r['budget'])
         grouped.setdefault(key,[]).append(item)
     groups=[]

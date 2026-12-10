@@ -1,3 +1,4 @@
+import shutil
 import copy
 import hashlib
 import io
@@ -19,7 +20,7 @@ def write_json(folder, rows):
 
 @pytest.fixture
 def local_dataset(client, tmp_path, monkeypatch):
-    import app.main as main
+    import app.organizer as main
     root = tmp_path / 'workspace'
     folder = root / 'images'
     folder.mkdir(parents=True)
@@ -139,7 +140,7 @@ def test_update_backup_frozen_run_and_mock_execution(local_dataset):
     with db() as con:
         frozen = con.execute('SELECT body FROM runs WHERE id=?', (run_id,)).fetchone()[0]
     original = copy.deepcopy(rows)
-    rows[0]['model_input'] += '\n新的完整输入'
+    rows[0]['model_input'] = '新的完整输入\n' + rows[0]['model_input']
     rows[0]['source']['model_input_sha256'] = hashlib.sha256(rows[0]['model_input'].encode()).hexdigest()
     write_json(folder, rows)
     update = c.post('/api/dataset/import-local').json()
@@ -170,8 +171,17 @@ def test_missing_json(local_dataset):
     assert response.status_code == 400 and 'qa_all.json' in response.json()['detail']
 
 
-@pytest.mark.skipif(not (S.ROOT / 'images' / 'qa_all.json').is_file(), reason='主办方私有 images 题库未提供')
-def test_organizer_full_dataset_in_isolated_database(client):
+def test_organizer_full_dataset_in_isolated_database(client, monkeypatch, tmp_path):
+    # Isolate source discovery from any organizer-specific images/ override.
+    import app.organizer as main
+    shipped = S.ROOT / 'datasets' / 'competition' / 'v1'
+    root = tmp_path / 'clean-checkout'
+    folder = root / 'datasets' / 'competition' / 'v1'
+    shutil.copytree(shipped, folder)
+    monkeypatch.setattr(main, 'ROOT', root)
+    info = client.get('/api/dataset/workspace').json()
+    assert info['qa_found'] and info['qa_path'] == 'datasets/competition/v1/qa_all.json'
+    assert info['image_files'] == 240
     response = client.post('/api/dataset/import-local')
     assert response.status_code == 200, response.text
     result = response.json()
@@ -179,7 +189,7 @@ def test_organizer_full_dataset_in_isolated_database(client):
     assert result['counts'] == dict(L2_main=179, L3_main=61, L1_sub=757, L2_sub=282)
     stats = client.get('/api/dataset/stats').json()
     assert stats['real_image_questions'] == 1279 and stats['missing_image_questions'] == 0
-    source = json.loads((S.ROOT / 'images' / 'qa_all.json').read_text(encoding='utf-8-sig'))
+    source = json.loads((folder / 'qa_all.json').read_text(encoding='utf-8-sig'))
     stored = {q['question_id']: q for q in question_rows()}
     for raw in source:
         q = stored[raw['id']]

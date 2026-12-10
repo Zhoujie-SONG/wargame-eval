@@ -264,7 +264,7 @@ def test_credentials_crud_and_redaction(client,monkeypatch):
     assert client.put('/api/models/'+mid,json=payload).status_code==200
     payload['api_key']=secret;payload['temperature']=99
     assert secret not in client.post('/api/models',json=payload).text
-    import app.main as main
+    import app.organizer as main
     monkeypatch.setattr(main,'make_client',lambda *a:FakeClient([httpx.ConnectError('secret')]))
     assert client.post('/api/models/'+mid+'/test').status_code==400
     assert client.delete('/api/models/'+mid).status_code==200

@@ -3,7 +3,7 @@ WORKDIR /opt/wargame
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
-COPY config ./config
+
 RUN useradd --create-home evaluator && mkdir -p data results && chown -R evaluator:evaluator /opt/wargame
 USER evaluator
 EXPOSE 8000
