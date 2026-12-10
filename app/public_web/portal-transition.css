@@ -1,51 +1,120 @@
 /* ============================================================
-   60fps+ GPU-Accelerated Button-Origin Radial Reveal
-   - Old root frozen in VRAM (animation: none -> zero per-frame work)
-   - Exact viewport-corner pixel radius (--pt-r) instead of oversized 155vmax
-   - Zero filter() during transition
+   Top Luminous Track-Colored Halo Glow + Pure 60fps+ Cross-Fade
+   100% GPU compositor-only (opacity + transform) -> silky smooth
    ============================================================ */
 
 @view-transition {
   navigation: auto;
 }
 
-::view-transition-group(root) {
-  animation-duration: 900ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 ::view-transition-old(root) {
-  animation: none;
-  z-index: 1;
+  animation: pt-fade-out 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 ::view-transition-new(root) {
-  z-index: 2;
-  will-change: clip-path;
-  animation: pt-radial-reveal 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pt-fade-in 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes pt-radial-reveal {
-  from {
-    clip-path: circle(0px at var(--pt-x, 50%) var(--pt-y, 85%));
-  }
-  to {
-    clip-path: circle(var(--pt-r, 120vmax) at var(--pt-x, 50%) var(--pt-y, 85%));
-  }
+@keyframes pt-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
-/* Tactile glow pulse on the clicked portal button right before expansion */
+@keyframes pt-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Top ambient halo glow in the target track's signature color */
+.pt-top-glow {
+  --pt-accent: #38bdf8;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 92px;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition:
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Soft downward atmospheric light bloom */
+.pt-top-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    68% 100% at 50% 0%,
+    color-mix(in srgb, var(--pt-accent) 44%, transparent) 0%,
+    color-mix(in srgb, var(--pt-accent) 16%, transparent) 46%,
+    transparent 100%
+  );
+}
+
+/* Crisp top hairline shimmer */
+.pt-top-glow::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--pt-accent) 70%, transparent) 22%,
+    #ffffff 50%,
+    color-mix(in srgb, var(--pt-accent) 70%, transparent) 78%,
+    transparent 100%
+  );
+  box-shadow: 0 0 18px var(--pt-accent), 0 0 6px rgba(255, 255, 255, 0.7);
+  transform-origin: center top;
+  transform: scaleX(0.35);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pt-top-glow.is-active {
+  opacity: 1;
+  transform: translateY(0);
+}
+.pt-top-glow.is-active::after {
+  transform: scaleX(1);
+}
+
+.pt-top-glow.is-arrived {
+  opacity: 1;
+  transform: translateY(0);
+  transition: none;
+}
+.pt-top-glow.is-arrived::after {
+  transform: scaleX(1);
+  transition: none;
+}
+
+.pt-top-glow.is-fading {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 460ms cubic-bezier(0.22, 1, 0.36, 1) 140ms,
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1) 140ms;
+}
+
+/* Subtle tactile highlight on the clicked portal card */
 body.pt-portal-leaving .track-col.is-chosen {
-  transform: scale(1.022);
-  background: rgba(255, 255, 255, 0.14);
+  transform: scale(1.018);
+  background: rgba(255, 255, 255, 0.12);
   box-shadow:
     0 0 0 1.5px var(--track-accent, #38bdf8),
-    0 0 28px color-mix(in srgb, var(--track-accent, #38bdf8) 42%, transparent);
-  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms ease, box-shadow 120ms ease;
+    0 0 28px color-mix(in srgb, var(--track-accent, #38bdf8) 38%, transparent);
+  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms ease, box-shadow 180ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(root),
+  .pt-top-glow { display: none !important; }
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none !important;
