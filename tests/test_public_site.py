@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from app import main
 
 
-def test_public_routes_and_private_boundaries():
+def test_unified_portal_routes_and_tracks():
     with TestClient(main.app) as client:
         home = client.get("/")
         assert home.status_code == 200
@@ -13,16 +13,16 @@ def test_public_routes_and_private_boundaries():
             assert f"/tracks/{slug}" in home.text
             page = client.get(f"/tracks/{slug}")
             assert page.status_code == 200
-            if slug != "strategy":
-                assert 'type="file"' not in page.text
+        situation = client.get("/tracks/situation")
+        assert "态势感知评测台" in situation.text
+        assert "开发者选项" not in situation.text
+        assert "← 返回门户" in situation.text
+        assert client.get("/tracks/situation/results").status_code == 200
+        assert client.get("/tracks/unknown").status_code == 404
+        assert client.get("/api/competition/status").status_code == 200
         status = client.get("/api/participant/check/status")
         assert status.status_code == 200
         assert status.json()["available"] is True
-        assert client.get("/tracks/unknown").status_code == 404
-        for path in ("/api/dataset/import-upload", "/api/agent-packages", "/api/runs",
-                     "/api/questions", "/api/settings", "/static/index.html", "/openapi.json"):
-            assert client.get(path).status_code == 404
-            assert client.post(path).status_code == 404
         assert client.post("/api/public/results").status_code == 405
 
 

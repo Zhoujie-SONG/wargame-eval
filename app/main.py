@@ -1,11 +1,14 @@
-"""Read-only competition website served by start.py and the container."""
+"""Unified competition portal & three-track evaluation website served by start.py."""
 from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import FileResponse, RedirectResponse, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.routing import Route
 
+from app import organizer
 from app.api.strategy_participant import router as strategy_participant_router
 from app.services.public_results import read_results
 from app.services.run_comparison import COLORS, chart_svg
@@ -13,20 +16,46 @@ from app.services.run_comparison import COLORS, chart_svg
 
 APP_DIR = Path(__file__).resolve().parent
 PUBLIC_WEB = APP_DIR / "public_web"
-TRACKS = {"situation", "opponent"}
-app = FastAPI(title="庙算杯竞赛评测平台", openapi_url=None)
+WEB_DIR = APP_DIR / "web"
+
+app = FastAPI(title="庙算杯竞赛评测平台", version="1.4.0", lifespan=organizer.lifespan, openapi_url=None)
 app.include_router(strategy_participant_router)
+
+# Reuse all organizer evaluation APIs (/api/dataset/*, /api/models/*, /api/competition/*,
+# /api/agent-packages/*, /api/run-comparisons/*, /api/runs/*, etc.) on the unified server.
+for route in organizer.app.router.routes:
+    if isinstance(route, Route) and route.path.startswith("/api/") and route.path != "/api/health":
+        app.router.routes.append(route)
+
+
+@app.exception_handler(ValueError)
+async def value_error(request, exc):
+    return JSONResponse({"detail": str(exc)}, status_code=400)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request, exc):
+    return JSONResponse(
+        {"detail": [{"loc": list(e["loc"]), "msg": e["msg"], "type": e["type"]} for e in exc.errors()]},
+        status_code=422,
+    )
 
 
 @app.middleware("http")
-async def public_headers(request: Request, call_next):
+async def site_headers(request: Request, call_next):
+    origin = request.headers.get("origin")
+    if request.method not in ("GET", "HEAD", "OPTIONS") and (
+        request.headers.get("sec-fetch-site") == "cross-site"
+        or (origin and origin.rstrip("/") != str(request.base_url).rstrip("/"))
+    ):
+        return JSONResponse({"detail": "禁止跨站请求"}, status_code=403)
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "same-origin"
     response.headers["Cache-Control"] = "no-cache"
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; "
-        "img-src 'self' data: blob:; font-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+        "img-src 'self' data: blob:; font-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
     )
     return response
 
@@ -36,21 +65,29 @@ def index():
     return FileResponse(PUBLIC_WEB / "index.html")
 
 
+@app.get("/tracks/situation")
+def situation_track():
+    return FileResponse(WEB_DIR / "index.html")
+
+
+@app.get("/tracks/situation/results")
+def situation_public_results():
+    return FileResponse(PUBLIC_WEB / "situation.html")
+
+
+@app.get("/tracks/opponent")
+def opponent_track():
+    return FileResponse(PUBLIC_WEB / "opponent.html")
+
+
 @app.get("/tracks/strategy")
 def strategy_redirect():
     return RedirectResponse(url="/tracks/strategy/", status_code=307)
 
 
-@app.get("/tracks/{track}")
-def track_home(track: str):
-    if track not in TRACKS:
-        raise HTTPException(404, "未找到赛道")
-    return FileResponse(PUBLIC_WEB / f"{track}.html")
-
-
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "site": "public-results"}
+    return {"status": "ok", "version": "1.4.0", "site": "unified-portal"}
 
 
 @app.get("/api/public/results")
@@ -82,21 +119,21 @@ def comparison_chart(chart: Literal["radar", "ranking"], id: list[str] = Query(.
     return Response(chart_svg({"entries": entries}, chart), media_type="image/svg+xml")
 
 
-# Share the existing theme and competition logo, without mounting the organizer UI.
 @app.get("/assets/style.css")
 def shared_theme():
-    return FileResponse(APP_DIR / "web" / "style.css")
+    return FileResponse(WEB_DIR / "style.css")
 
 
 @app.get("/assets/favicon-transparent.png")
 def transparent_logo():
-    return FileResponse(APP_DIR / "web" / "favicon-transparent.png")
+    return FileResponse(WEB_DIR / "favicon-transparent.png")
 
 
 @app.get("/assets/favicon.png")
 def logo():
-    return FileResponse(APP_DIR / "web" / "favicon.png")
+    return FileResponse(WEB_DIR / "favicon.png")
 
 
+app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
 app.mount("/tracks/strategy", StaticFiles(directory=PUBLIC_WEB / "strategy", html=True), name="strategy-track")
 app.mount("/assets", StaticFiles(directory=PUBLIC_WEB), name="public-assets")
