@@ -12,54 +12,129 @@
 </head>
 <body>
   <a class="skip-link" href="#tracks">跳至赛道选择</a>
-  <div class="stage">
-    <div class="stage-bg" aria-hidden="true"></div>
-    <div class="stage-scrim" aria-hidden="true"></div>
 
-    <header class="masthead">
-      <a class="brand" href="/">
-        <img src="/assets/favicon.png" alt="" width="28" height="28">
-        <span>庙算杯</span>
-      </a>
-      <span class="edition">2026 · 5TH</span>
-    </header>
-
-    <main class="hero" id="top">
-      <h1 class="hero-title"><span class="hero-edition">第五届</span> <span class="hero-name">庙算杯</span></h1>
-      <p class="hero-sub">人机混合大模型对抗赛</p>
-      <div class="hero-ornament" aria-hidden="true">
-        <span class="arm arm-red"></span>
-        <span class="diamond"></span>
-        <span class="arm arm-blue"></span>
+  <!-- Scroll World Runway (4 continuous camera-flight chapters) -->
+  <div class="sw-runway" id="sw-runway">
+    <div class="stage" id="sw-stage">
+      <!-- Continuous 3D Camera-Flight Battlefield Canvas -->
+      <div class="sw-camera" id="sw-camera" aria-hidden="true">
+        <div class="stage-bg"></div>
       </div>
-      <p class="hero-motto"><span>知彼知己</span><span class="sep" aria-hidden="true"></span><span>模型赋谋</span></p>
-    </main>
+      <div class="sw-atmosphere" id="sw-atmosphere" aria-hidden="true"></div>
+      <div class="stage-scrim" aria-hidden="true"></div>
 
-    <nav id="tracks" class="track-dock" aria-label="选择参赛赛道">
-      <a class="track-col" data-track="situation" href="/tracks/situation">
-        <span class="track-main">
-          <span class="track-num">01</span>
-          <span class="track-name">态势感知</span>
-        </span>
-        <svg class="track-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </a>
+      <!-- Subtle Tactical Reticle Ring (rotates gently with scroll) -->
+      <svg class="sw-reticle" id="sw-reticle" viewBox="0 0 600 600" aria-hidden="true">
+        <circle cx="300" cy="300" r="268" fill="none" stroke="currentColor" stroke-width="0.7" stroke-dasharray="4 10" opacity="0.24"/>
+        <circle cx="300" cy="300" r="210" fill="none" stroke="currentColor" stroke-width="0.6" stroke-dasharray="2 16" opacity="0.18"/>
+        <line x1="300" y1="16" x2="300" y2="44" stroke="currentColor" stroke-width="1" opacity="0.32"/>
+        <line x1="300" y1="556" x2="300" y2="584" stroke="currentColor" stroke-width="1" opacity="0.32"/>
+        <line x1="16" y1="300" x2="44" y2="300" stroke="currentColor" stroke-width="1" opacity="0.32"/>
+        <line x1="556" y1="300" x2="584" y2="300" stroke="currentColor" stroke-width="1" opacity="0.32"/>
+      </svg>
 
-      <a class="track-col" data-track="opponent" href="/tracks/opponent">
-        <span class="track-main">
-          <span class="track-num">02</span>
-          <span class="track-name">对手赛道</span>
-        </span>
-        <svg class="track-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </a>
+      <!-- Minimal Top Masthead -->
+      <header class="masthead">
+        <a class="brand" href="/">
+          <img src="/assets/favicon.png" alt="" width="28" height="28">
+          <span>庙算杯</span>
+        </a>
+        <span class="edition">2026 · 5TH</span>
+      </header>
 
-      <a class="track-col" data-track="strategy" href="/tracks/strategy/">
-        <span class="track-main">
-          <span class="track-num">03</span>
-          <span class="track-name">策略赛道</span>
-        </span>
-        <svg class="track-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </a>
-    </nav>
+      <!-- Right-side Scroll World Chapter Rail -->
+      <aside class="sw-rail" aria-label="视角章节导航">
+        <div class="sw-rail-track" aria-hidden="true">
+          <div class="sw-rail-fill" id="sw-rail-fill"></div>
+        </div>
+        <button type="button" class="sw-dot is-active" data-chapter="0" aria-label="总览"><span>00</span></button>
+        <button type="button" class="sw-dot" data-chapter="1" aria-label="态势感知赛道"><span>01</span></button>
+        <button type="button" class="sw-dot" data-chapter="2" aria-label="对手赛道"><span>02</span></button>
+        <button type="button" class="sw-dot" data-chapter="3" aria-label="策略赛道"><span>03</span></button>
+      </aside>
+
+      <!-- Chapter 0: Establishing Hero Monument -->
+      <main class="sw-scene sw-scene-hero is-active" data-scene="0" id="top">
+        <h1 class="hero-title"><span class="hero-edition">第五届</span> <span class="hero-name">庙算杯</span></h1>
+        <p class="hero-sub">人机混合大模型对抗赛</p>
+        <div class="hero-ornament" aria-hidden="true">
+          <span class="arm arm-red"></span>
+          <span class="diamond"></span>
+          <span class="arm arm-blue"></span>
+        </div>
+        <p class="hero-motto"><span>知彼知己</span><span class="sep" aria-hidden="true"></span><span>模型赋谋</span></p>
+        <button type="button" class="sw-scroll-cue" id="sw-scroll-cue" aria-label="向下滚动探索赛道">
+          <span class="cue-line" aria-hidden="true"></span>
+          <span>向下滚动探索战区</span>
+        </button>
+      </main>
+
+      <!-- Chapter 1: 01 态势感知 (Camera focuses on upper-right recon beams) -->
+      <section class="sw-scene sw-scene-card sw-align-left" data-scene="1" data-track="situation" aria-label="态势感知赛道">
+        <div class="sw-glass-panel">
+          <div class="sw-kicker"><span class="sw-idx">01</span><span class="sw-code">SITUATION AWARENESS</span></div>
+          <h2 class="sw-heading">态势感知</h2>
+          <p class="sw-lead">多模态战局理解 · 规则推理 · 四维加权评测</p>
+          <a class="sw-enter-btn track-col" data-track="situation" href="/tracks/situation">
+            <span>进入态势感知赛道</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+      </section>
+
+      <!-- Chapter 2: 02 对手赛道 (Camera glides across mid-field hex frontline) -->
+      <section class="sw-scene sw-scene-card sw-align-right" data-scene="2" data-track="opponent" aria-label="对手赛道">
+        <div class="sw-glass-panel">
+          <div class="sw-kicker"><span class="sw-idx">02</span><span class="sw-code">AUTONOMOUS AGENT</span></div>
+          <h2 class="sw-heading">对手赛道</h2>
+          <p class="sw-lead">进攻夺控 · 空地协同侦察 · 要点攻防对抗</p>
+          <a class="sw-enter-btn track-col" data-track="opponent" href="/tracks/opponent">
+            <span>进入对手赛道</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+      </section>
+
+      <!-- Chapter 3: 03 策略赛道 (Camera sweeps to foreground armored command) -->
+      <section class="sw-scene sw-scene-card sw-align-left" data-scene="3" data-track="strategy" aria-label="策略赛道">
+        <div class="sw-glass-panel">
+          <div class="sw-kicker"><span class="sw-idx">03</span><span class="sw-code">STRATEGIC PLANNING</span></div>
+          <h2 class="sw-heading">策略赛道</h2>
+          <p class="sw-lead">运筹帷幄 · 五类兵棋博弈 · 源码对抗检验</p>
+          <a class="sw-enter-btn track-col" data-track="strategy" href="/tracks/strategy/">
+            <span>进入策略赛道</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+      </section>
+
+      <!-- Persistent Frosted Glass Dock (syncs active highlight with scroll chapter) -->
+      <nav id="tracks" class="track-dock" aria-label="选择参赛赛道">
+        <a class="track-col" data-track="situation" href="/tracks/situation">
+          <span class="track-main">
+            <span class="track-num">01</span>
+            <span class="track-name">态势感知</span>
+          </span>
+          <svg class="track-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+
+        <a class="track-col" data-track="opponent" href="/tracks/opponent">
+          <span class="track-main">
+            <span class="track-num">02</span>
+            <span class="track-name">对手赛道</span>
+          </span>
+          <svg class="track-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+
+        <a class="track-col" data-track="strategy" href="/tracks/strategy/">
+          <span class="track-main">
+            <span class="track-num">03</span>
+            <span class="track-name">策略赛道</span>
+          </span>
+          <svg class="track-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </nav>
+    </div>
   </div>
 </body>
 </html>
