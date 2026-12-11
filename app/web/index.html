@@ -47,11 +47,9 @@
 
   <!-- ==================== LAYER 1: HERO ==================== -->
   <section class="hero" id="overview" aria-labelledby="title">
-    <div class="wrap hero-grid">
+    <div class="wrap hero-inner">
       <div class="hero-copy">
-        <p class="hero-eyebrow">FIFTH MIAOSUAN CUP · SITUATION TRACK</p>
         <h1 id="title">多模态兵棋态势感知测评</h1>
-        <p class="hero-lead">基于 1,279 道真实战局图文问答，以四维加权体系量化大模型与智能体的态势理解与规则推理能力。</p>
         <div class="hero-actions">
           <a class="btn-hero-solid" href="#dataset" data-jump-wb="wb-submissions">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
@@ -63,25 +61,6 @@
           </a>
         </div>
       </div>
-
-      <dl class="hero-specs" aria-label="赛道评测规格">
-        <div class="hero-spec">
-          <dt>评测题库规模</dt>
-          <dd>1,279 <span>QA</span></dd>
-        </div>
-        <div class="hero-spec">
-          <dt>能力评分结构</dt>
-          <dd>4 <span>维加权</span></dd>
-        </div>
-        <div class="hero-spec">
-          <dt>主问题核心权重</dt>
-          <dd>70<span>%</span></dd>
-        </div>
-        <div class="hero-spec">
-          <dt>参赛执行环境</dt>
-          <dd>沙盒<span>隔离</span></dd>
-        </div>
-      </dl>
     </div>
   </section>
 
@@ -118,10 +97,7 @@
 
     <!-- ==================== LAYER 3: 四维评测结构卡片 ==================== -->
     <section id="dimensions" class="band-section" aria-labelledby="dimensions-title">
-      <div class="section-head">
-        <h2 id="dimensions-title" class="section-title">四维能力评测维度</h2>
-        <span class="section-meta">WEIGHTED FORMULA · 100%</span>
-      </div>
+      <h2 id="dimensions-title" class="section-title">四维能力评测维度</h2>
       <div class="dim-cards">
         <article class="dim-card">
           <div class="dim-copy">
@@ -199,10 +175,7 @@
     <!-- ==================== LAYER 4: 测评工作台 ==================== -->
     <section id="dataset" class="page workbench-band" aria-labelledby="workbench-title">
       <div class="workbench-head">
-        <div>
-          <h2 id="workbench-title">测评工作台</h2>
-          <p class="wb-flow">按 01 → 02 → 03 顺序完成题库核验、参赛方案导入与正式批次启动</p>
-        </div>
+        <h2 id="workbench-title">测评工作台</h2>
         <div class="wb-tabs" role="tablist" aria-label="工作台步骤">
           <button type="button" role="tab" data-wb-tab="wb-data" aria-selected="true"><span class="wb-num">01</span> 题库与截图 <span id="wb-data-badge" class="wb-badge"></span></button>
           <button type="button" role="tab" data-wb-tab="wb-submissions" aria-selected="false"><span class="wb-num">02</span> 方案与名单 <span id="wb-team-badge" class="wb-badge"></span></button>
@@ -427,10 +400,7 @@
 
     <!-- ==================== LAYER 5: 综合榜单与四维画像 ==================== -->
     <section id="analytics" class="page flow-section band-section" aria-labelledby="analytics-title">
-      <div class="section-head">
-        <h2 id="analytics-title" class="section-title">综合榜单与四维画像</h2>
-        <span class="section-meta">LEADERBOARD &amp; RADAR</span>
-      </div>
+      <h2 id="analytics-title" class="section-title">综合榜单与四维画像</h2>
 
       <div id="batch-progress" class="panel" hidden></div>
       <div id="curve-panel" class="panel" hidden></div>
