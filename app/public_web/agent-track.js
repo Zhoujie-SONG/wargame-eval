@@ -3,60 +3,67 @@ const AGENTS = [
   {
     name: "Agent-01", delta: 1,
     overall: 90.8, attack: 91.5, recon: 90.1, defense: 90.7,
-    follow: 88.4, planning: 90.2, coop: 84.2, situation: 89.5, point: 86.4, combat: 91.0,
-    trait: "示例刻画：指令执行连贯，接近路线多贴着掩蔽，火力调用次数不多。"
+    taskScore: 15, successRate: 33.3, weapon: 28.5,
+    obedience: 100, flexibility: 58.8, conservative: 38.5,
+    trait: "示例刻画：任务得分偏低，服从性拉满，灵活度中等，打法偏保守。"
   },
   {
     name: "Agent-02", delta: -1,
     overall: 87.6, attack: 88.2, recon: 86.9, defense: 87.8,
-    follow: 91.2, planning: 85.0, coop: 90.6, situation: 84.2, point: 83.5, combat: 86.1,
-    trait: "示例刻画：协同动作更密，侦察路线更绕，态势更新节奏中等。"
+    taskScore: 42.5, successRate: 58, weapon: 41,
+    obedience: 72, flexibility: 81, conservative: 22,
+    trait: "示例刻画：任务成功率更高，动作更灵活，保守性较低。"
   },
   {
     name: "Agent-03", delta: 2,
     overall: 83.9, attack: 84.0, recon: 83.5, defense: 84.3,
-    follow: 84.6, planning: 81.2, coop: 86.8, situation: 91.0, point: 85.1, combat: 80.4,
-    trait: "示例刻画：搜索覆盖较开，在要点停留更久，武器调用偏少。"
+    taskScore: 28, successRate: 46.7, weapon: 19,
+    obedience: 64, flexibility: 45, conservative: 71,
+    trait: "示例刻画：武器运用较少，风格更保守，任务完成居中。"
   },
   {
     name: "Agent-04", delta: 0,
     overall: 78.6, attack: 79.1, recon: 77.9, defense: 78.8,
-    follow: 80.1, planning: 82.4, coop: 79.4, situation: 78.6, point: 81.8, combat: 76.2,
-    trait: "示例刻画：路线选择保守，绕行较多，交战窗口较短。"
+    taskScore: 61, successRate: 70, weapon: 53,
+    obedience: 88, flexibility: 33, conservative: 62,
+    trait: "示例刻画：任务得分和成功率较高，灵活度偏低。"
   },
   {
     name: "Agent-05", delta: -1,
     overall: 72.4, attack: 73.0, recon: 71.8, defense: 72.6,
-    follow: 76.5, planning: 71.4, coop: 73.1, situation: 74.8, point: 75.6, combat: 70.8,
-    trait: "示例刻画：指令响应有间隔，侦察路径较短，要点控制不连续。"
+    taskScore: 8.5, successRate: 20, weapon: 12,
+    obedience: 41, flexibility: 27, conservative: 90,
+    trait: "示例刻画：任务得分和成功率都低，整体打法很保守。"
   }
 ];
 
-const REFERENCE = { follow: 78, planning: 76, coop: 75, situation: 77, point: 76, combat: 76 };
-const AXES = [
-  ["follow", "指令跟随"],
-  ["planning", "路径规划"],
-  ["coop", "协同决策"],
-  ["situation", "态势获取"],
-  ["point", "要点控制"],
-  ["combat", "交战效能"]
+const PORTRAIT_AXES = [
+  ["taskScore", "任务得分"],
+  ["obedience", "服从性"],
+  ["flexibility", "灵活度"],
+  ["conservative", "保守性"],
+  ["weapon", "武器运用"],
+  ["successRate", "任务成功率"]
 ];
+const PORTRAIT_REFERENCE = {
+  taskScore: 40, successRate: 50, weapon: 40, obedience: 72, flexibility: 55, conservative: 55
+};
 const VIEWS = {
   overall: {
     label: "综合表现", sort: "overall", showDelta: true,
     columns: [["overall", "综合得分", true], ["attack", "进攻夺控", false], ["recon", "侦察", false], ["defense", "要点防守", false]]
   },
-  follow: {
-    label: "指令跟随", sort: "follow", showDelta: false,
-    columns: [["follow", "指令跟随", true], ["planning", "路径规划", false], ["combat", "交战效能", false], ["overall", "综合得分", false]]
+  attack: {
+    label: "进攻夺控任务", sort: "attack", showDelta: false,
+    columns: [["attack", "进攻夺控", true], ["overall", "综合得分", false], ["recon", "侦察", false], ["defense", "要点防守", false]]
   },
-  coop: {
-    label: "协同决策", sort: "coop", showDelta: false,
-    columns: [["coop", "协同决策", true], ["point", "要点控制", false], ["recon", "侦察", false], ["overall", "综合得分", false]]
+  recon: {
+    label: "侦察任务", sort: "recon", showDelta: false,
+    columns: [["recon", "侦察", true], ["overall", "综合得分", false], ["attack", "进攻夺控", false], ["defense", "要点防守", false]]
   },
-  situation: {
-    label: "态势获取", sort: "situation", showDelta: false,
-    columns: [["situation", "态势获取", true], ["recon", "侦察", false], ["planning", "路径规划", false], ["overall", "综合得分", false]]
+  defense: {
+    label: "要点防守任务", sort: "defense", showDelta: false,
+    columns: [["defense", "要点防守", true], ["overall", "综合得分", false], ["attack", "进攻夺控", false], ["recon", "侦察", false]]
   }
 };
 const NOTICES = {
@@ -103,13 +110,29 @@ function scoreText(value) {
   return Number(value).toFixed(1);
 }
 
-function polar(cx, cy, radius, index, total) {
-  const angle = -Math.PI / 2 + (index * 2 * Math.PI) / total;
+function polar(cx, cy, radius, index) {
+  const total = PORTRAIT_AXES.length;
+  const angle = (-2 * Math.PI) / 3 + (index * 2 * Math.PI) / total;
   return [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle), angle];
 }
 
-function ringPoints(cx, cy, radius) {
-  return AXES.map((_, index) => polar(cx, cy, radius, index, AXES.length).slice(0, 2).map((n) => n.toFixed(1)).join(",")).join(" ");
+function verticalLabel(x, y, label) {
+  const text = svgEl("text", {
+    x: String(x),
+    y: String(y),
+    "text-anchor": "middle",
+    "font-size": "15",
+    "font-weight": "700",
+    fill: "#111111",
+    "font-family": '"Microsoft YaHei", "PingFang SC", sans-serif'
+  });
+  [...label].forEach((character, index) => {
+    const span = svgEl("tspan", { x: String(x), dy: index === 0 ? "0" : "18" });
+    span.setAttribute("font-weight", "700");
+    span.textContent = character;
+    text.append(span);
+  });
+  return text;
 }
 
 function renderBoard(viewId) {
@@ -156,35 +179,43 @@ function renderBoard(viewId) {
 
 function drawRadar(agent) {
   const host = document.getElementById("radar");
-  const cx = 180;
-  const cy = 168;
-  const radius = 104;
-  const svg = svgEl("svg", { viewBox: "0 0 360 336", role: "img" });
-  svg.setAttribute("aria-label", `${agent.name} 的示例能力画像。六个轴只用于设计预览，不是实测结果。虚线是示例参考均值。`);
+  const cx = 290;
+  const cy = 198;
+  const radius = 96;
+  const svg = svgEl("svg", { viewBox: "0 0 580 400", role: "img" });
+  svg.setAttribute("aria-label", `${agent.name} 的示例 AI 画像。左侧是能力维度，右侧是风格维度。六个轴按 0 到 100 展示，虚线是示例参考均值。`);
 
-  [0.25, 0.5, 0.75, 1].forEach((level) => {
-    svg.append(svgEl("polygon", {
-      points: ringPoints(cx, cy, radius * level),
-      fill: "none",
-      stroke: "#d7e3ec",
-      "stroke-width": "1"
+  [0.2, 0.4, 0.6, 0.8, 1].forEach((level) => {
+    svg.append(svgEl("circle", {
+      cx: String(cx), cy: String(cy), r: (radius * level).toFixed(1),
+      fill: "none", stroke: "#d7e3ec", "stroke-width": "1"
     }));
+    const mark = svgEl("text", {
+      x: (cx + 6).toFixed(1),
+      y: (cy - radius * level + 3).toFixed(1),
+      "dominant-baseline": "middle",
+      "font-size": "10",
+      fill: "#b7c3ce",
+      "font-family": '"Microsoft YaHei", "PingFang SC", sans-serif'
+    });
+    mark.textContent = String(Math.round(level * 100));
+    svg.append(mark);
   });
-  AXES.forEach((_, index) => {
-    const [x, y] = polar(cx, cy, radius, index, AXES.length);
+  PORTRAIT_AXES.forEach((_, index) => {
+    const [x, y] = polar(cx, cy, radius, index);
     svg.append(svgEl("line", {
       x1: cx, y1: cy, x2: x.toFixed(1), y2: y.toFixed(1),
       stroke: "#e1eaf1", "stroke-width": "1"
     }));
   });
 
-  const shape = (source) => AXES.map(([key], index) => {
-    const [x, y] = polar(cx, cy, radius * (Number(source[key]) / 100), index, AXES.length);
+  const shape = (source) => PORTRAIT_AXES.map(([key], index) => {
+    const [x, y] = polar(cx, cy, radius * (Number(source[key]) / 100), index);
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   }).join(" ");
 
   svg.append(svgEl("polygon", {
-    points: shape(REFERENCE),
+    points: shape(PORTRAIT_REFERENCE),
     fill: "none",
     stroke: "#8aa0b3",
     "stroke-width": "1.6",
@@ -196,12 +227,12 @@ function drawRadar(agent) {
     stroke: "#14a37a",
     "stroke-width": "2"
   }));
-  AXES.forEach(([key], index) => {
-    const [x, y] = polar(cx, cy, radius * (Number(agent[key]) / 100), index, AXES.length);
-    svg.append(svgEl("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: "3.2", fill: "#14a37a" }));
+  PORTRAIT_AXES.forEach(([key], index) => {
+    const [x, y] = polar(cx, cy, radius * (Number(agent[key]) / 100), index);
+    svg.append(svgEl("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: "3.4", fill: "#14a37a" }));
   });
-  AXES.forEach(([, label], index) => {
-    const [x, y, angle] = polar(cx, cy, radius + 28, index, AXES.length);
+  PORTRAIT_AXES.forEach(([, label], index) => {
+    const [x, y, angle] = polar(cx, cy, radius + 28, index);
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
     let anchor = "middle";
@@ -211,8 +242,10 @@ function drawRadar(agent) {
       x: x.toFixed(1),
       y: y.toFixed(1),
       "text-anchor": anchor,
-      "font-size": "13",
-      fill: "#5c6e80"
+      "font-size": "14",
+      "font-weight": "700",
+      fill: "#111111",
+      "font-family": '"Microsoft YaHei", "PingFang SC", sans-serif'
     });
     text.textContent = label;
     if (sin < -0.5) text.setAttribute("dominant-baseline", "auto");
@@ -220,6 +253,8 @@ function drawRadar(agent) {
     else text.setAttribute("dominant-baseline", "middle");
     svg.append(text);
   });
+  svg.append(verticalLabel(18, cy - 27, "能力维度"));
+  svg.append(verticalLabel(562, cy - 27, "风格维度"));
   host.replaceChildren(svg);
 }
 
@@ -256,6 +291,32 @@ function setCurrentNav(id) {
 function init() {
   renderBoard("overall");
   showAgent("Agent-01");
+
+  document.querySelectorAll(".task-card .task-open").forEach((toggle) => {
+    const card = toggle.closest(".task-card");
+    const detail = document.getElementById(toggle.getAttribute("aria-controls"));
+    function setOpen(open) {
+      if (open) {
+        document.querySelectorAll(".task-card .task-open").forEach((other) => {
+          if (other === toggle) return;
+          other.setAttribute("aria-expanded", "false");
+          other.closest(".task-card").classList.remove("is-open");
+          document.getElementById(other.getAttribute("aria-controls")).hidden = true;
+        });
+      }
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      detail.hidden = !open;
+      card.classList.toggle("is-open", open);
+      if (open) detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    toggle.addEventListener("click", () => {
+      setOpen(toggle.getAttribute("aria-expanded") !== "true");
+    });
+    card.addEventListener("click", (event) => {
+      if (event.target.closest("button")) return;
+      toggle.click();
+    });
+  });
 
   document.getElementById("rank-tabs").addEventListener("click", (event) => {
     const tab = event.target.closest("[data-view]");

@@ -74,27 +74,30 @@
           <ul class="metrics">
             <li>
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" d="M12 3.5 4 8l8 4.5L20 8l-8-4.5Z"/><path fill="none" stroke="currentColor" stroke-width="1.7" d="M4 12.2 12 16.7l8-4.5M4 16.2 12 20.7l8-4.5"/></svg>
-              <span><strong>3</strong> 类任务</span>
+              <span><strong>3</strong> 类任务场景</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
-              <span><strong>约 15</strong> 个场景变体</span>
+              <span><strong>共 90</strong> 个场景变体</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M5 19V10M12 19V5M19 19v-7"/></svg>
-              <span><strong>4</strong> 类评估指标</span>
+              <span><strong>6</strong> 类评估指标</span>
             </li>
           </ul>
-          <p>设计预览 · 排名与画像均为示例数据</p>
         </div>
       </section>
 
       <section id="tracks" aria-labelledby="tracks-title">
         <h2 id="tracks-title" class="section-title">赛道介绍--三大任务场景</h2>
         <div class="tasks">
-          <article class="task-card">
+          <article class="task-card" id="task-attack">
             <div class="task-copy">
-              <h3><span>01</span>进攻夺控</h3>
+              <h3>
+                <button type="button" class="task-open" id="task-attack-toggle" aria-expanded="false" aria-controls="task-attack-detail">
+                  <span>01</span>进攻夺控
+                </button>
+              </h3>
               <p>按令夺点，兼顾时效与战损</p>
               <ul class="pills">
                 <li>指令跟随</li>
@@ -103,9 +106,13 @@
             </div>
             <img src="/assets/agent/task_attack.png" width="231" height="146" alt="进攻夺控示意图">
           </article>
-          <article class="task-card">
+          <article class="task-card" id="task-recon">
             <div class="task-copy">
-              <h3><span>02</span>侦察</h3>
+              <h3>
+                <button type="button" class="task-open" id="task-recon-toggle" aria-expanded="false" aria-controls="task-recon-detail">
+                  <span>02</span>侦察
+                </button>
+              </h3>
               <p>空地协同搜索，快速发现全部目标</p>
               <ul class="pills">
                 <li>指令跟随</li>
@@ -114,9 +121,13 @@
             </div>
             <img src="/assets/agent/task_recon.png" width="237" height="146" alt="侦察示意图，包含无人机与车辆">
           </article>
-          <article class="task-card">
+          <article class="task-card" id="task-defense">
             <div class="task-copy">
-              <h3><span>03</span>要点防守</h3>
+              <h3>
+                <button type="button" class="task-open" id="task-defense-toggle" aria-expanded="false" aria-controls="task-defense-detail">
+                  <span>03</span>要点防守
+                </button>
+              </h3>
               <p>合理部署兵力，持续控制关键要点</p>
               <ul class="pills">
                 <li>要点控制</li>
@@ -125,6 +136,21 @@
             </div>
             <img src="/assets/agent/task_defense.png" width="250" height="146" alt="要点防守示意图">
           </article>
+          <article class="task-detail" id="task-attack-detail" hidden>
+            <h3>场景一：“进攻夺控”</h3>
+            <p><strong>任务目标：</strong>控制多个算子，在对抗条件下夺占指定夺控点。</p>
+            <p><strong>任务描述：</strong>任务旨在考察智能体指令跟随、路径规划等能力。任务过程中需要对抗敌方干扰，并夺占指定夺控点。避免把兵力用在非目标夺控点上。在规定时间内，成功夺下指定夺控点且时间越早、保留的有生力量越完整、对敌打击越有效，则任务得分越高。如果夺下非目标夺控点则不得分。</p>
+          </article>
+          <article class="task-detail" id="task-recon-detail" hidden>
+            <h3>场景二：“侦察”</h3>
+            <p><strong>任务目标：</strong>控制多个算子，在最短时间内搜索指定区域，发现区域内的全部敌方算子。</p>
+            <p><strong>任务描述：</strong>任务旨在考察智能体指令跟随、协同搜索、和态势获取能力。在指定区域内，发现敌方算子越早、在时限内找全的算子越多，则任务得分越高。</p>
+          </article>
+          <article class="task-detail" id="task-defense-detail" hidden>
+            <h3>场景三：“要点防守”</h3>
+            <p><strong>任务目标：</strong>控制多个算子，抢占夺控点并持续守住，阻止敌方把要点夺走。</p>
+            <p><strong>任务描述：</strong>任务旨在考察智能体智能体的要点控制、兵力部署和攻防转换能力。任务过程中需要先夺占要点，再根据敌方进攻调整防守，在交战中守住所占要点。规定时间内占据要点的时间越长、结束时仍由己方控制的要点越多、价值越高，则任务得分越高。</p>
+          </article>
         </div>
       </section>
 
@@ -132,7 +158,6 @@
         <div>
           <h2 id="submit-title">提交智能体通道</h2>
           <p class="flow">接入环境 → 本地迭代 → 提交智能体 → 查看测评</p>
-          <p class="preview-line">当前为设计预览。提交和登录尚未接入，此页不会接收文件。</p>
         </div>
         <div class="submit-side">
           <button class="btn-submit" type="button" data-notice="submit">
@@ -161,9 +186,9 @@
           </div>
           <div class="tabs" id="rank-tabs" role="tablist" aria-label="排名维度">
             <button type="button" role="tab" id="tab-overall" data-view="overall" aria-selected="true" aria-controls="rank-table">综合表现</button>
-            <button type="button" role="tab" id="tab-follow" data-view="follow" aria-selected="false" aria-controls="rank-table">指令跟随</button>
-            <button type="button" role="tab" id="tab-coop" data-view="coop" aria-selected="false" aria-controls="rank-table">协同决策</button>
-            <button type="button" role="tab" id="tab-situation" data-view="situation" aria-selected="false" aria-controls="rank-table">态势获取</button>
+            <button type="button" role="tab" id="tab-attack" data-view="attack" aria-selected="false" aria-controls="rank-table">进攻夺控任务</button>
+            <button type="button" role="tab" id="tab-recon" data-view="recon" aria-selected="false" aria-controls="rank-table">侦察任务</button>
+            <button type="button" role="tab" id="tab-defense" data-view="defense" aria-selected="false" aria-controls="rank-table">要点防守任务</button>
           </div>
           <p id="rank-status" class="visually-hidden" role="status"></p>
           <div class="table-scroll">
@@ -231,7 +256,7 @@
 
         <section class="portrait" id="portrait" aria-labelledby="portrait-title">
           <div class="card-head">
-            <h2 id="portrait-title">AI 能力画像</h2>
+            <h2 id="portrait-title">AI 画像</h2>
             <div class="portrait-tools">
               <label class="visually-hidden" for="agent-select">选择智能体</label>
               <select id="agent-select">
@@ -245,33 +270,23 @@
             </div>
           </div>
           <div id="radar" class="radar">
-            <p class="radar-fallback">示例画像默认展示 Agent-01。六个轴只是设计预览，计算口径尚未确定。</p>
+            <p class="radar-fallback">示例画像默认展示 Agent-01。能力维度和风格维度的数值只是设计预览。</p>
           </div>
           <ul class="legend">
             <li><i class="swatch swatch-agent" aria-hidden="true"></i>当前智能体</li>
             <li><i class="swatch swatch-ref" aria-hidden="true"></i>参考均值</li>
           </ul>
-          <p class="chart-note">六个轴为展示示例，计算口径尚未确定，不代表已实测结果。</p>
+          <p class="chart-note">能力维度是任务得分、任务成功率和武器运用，风格维度是服从性、灵活度和保守性。六个轴按 0 到 100 展示，数值为设计预览。</p>
           <div class="traits">
-            <h3>行为特征与过程指标</h3>
+            <h3>两个维度</h3>
             <div class="trait-row">
               <ul class="trait-list">
-                <li>
-                  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h7l-1 8 10-14h-7l0-6Z"/></svg>
-                  灵活度
-                </li>
-                <li>
-                  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M3 18.5 9.2 8.2 13 14.2 15.2 10 21 18.5H3Z"/></svg>
-                  地形利用
-                </li>
-                <li>
-                  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="none" stroke="currentColor" stroke-width="1.7" d="M12 8.2v3.8l2.6 1.6"/></svg>
-                  武器运用
-                </li>
+                <li>能力维度</li>
+                <li>风格维度</li>
               </ul>
-              <p>综合任务情境解读，不以单项高低直接判断优劣</p>
+              <p>同一 0–100 刻度，不按单项高低直接判断优劣</p>
             </div>
-            <p id="trait-detail">示例刻画：指令执行连贯，接近路线多贴着掩蔽，火力调用次数不多。</p>
+            <p id="trait-detail">示例刻画：任务得分偏低，服从性拉满，灵活度中等，打法偏保守。</p>
           </div>
         </section>
       </div>
@@ -287,7 +302,7 @@
           <article class="docs-card" id="spec">
             <h3>接口规范</h3>
             <p>任务分进攻夺控、侦察、要点防守三类，每类约 5 个场景变体。评估看四类指标：任务完成 reward、灵活度、地形利用、武器运用。</p>
-            <p>能力表现和行为特征分开解释。灵活度、地形利用、武器运用用来描述过程，不按单项高低直接判断优劣。画像中的六个轴目前只是展示示例。</p>
+            <p>能力表现和风格分开解释。AI 画像的能力维度是任务得分、任务成功率和武器运用，风格维度是服从性、灵活度和保守性。图上的数值目前只是展示示例。</p>
           </article>
           <article class="docs-card" id="submit-note">
             <h3>提交说明</h3>
@@ -296,7 +311,7 @@
           </article>
         </div>
       </section>
-      <p class="foot">设计预览。排名、能力画像和赛事阶段都是示例，不代表正式测评结果。</p>
+      <p class="foot">设计预览。排名、AI 画像和赛事阶段都是示例，不代表正式测评结果。</p>
     </div>
   </main>
 
