@@ -89,6 +89,24 @@ main { padding: 22px 0 8px; }
   content: ""; width: 4px; height: 18px; border-radius: 2px; background: #1eb98a;
 }
 
+.purpose-block { margin-bottom: 16px; }
+.purpose {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px 20px;
+  align-items: center;
+  padding: 8px 0 8px 22px;
+  min-height: 112px;
+  border: 1px solid #cfeae4;
+  border-radius: 12px;
+  background: #e8faf7 url("/assets/agent/purpose-background.svg") center / 100% 100% no-repeat;
+  box-shadow: 0 8px 24px rgba(16, 42, 67, .04);
+  overflow: hidden;
+}
+.purpose-icon { width: 56px; height: 56px; }
+.purpose-mark { width: min(389px, 36vw); height: auto; display: block; justify-self: end; }
+.purpose-copy p { margin: 0; color: #3d5164; font-size: 14px; line-height: 1.75; }
+.purpose-copy p + p { margin-top: 6px; }
 .progress {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(220px, .72fr);
@@ -291,7 +309,9 @@ dialog p { margin: 0 0 10px; color: #526579; }
   }
   .site-nav.is-open { display: flex; }
   .site-nav a { display: block; width: 100%; padding: 10px 0; }
-  .hero-grid, .progress, .columns, .docs-grid { grid-template-columns: 1fr; }
+  .hero-grid, .progress, .columns, .docs-grid, .purpose { grid-template-columns: 1fr; }
+  .purpose { padding: 16px 18px; }
+  .purpose-mark { width: min(389px, 100%); justify-self: end; }
   .hero { padding-bottom: 36px; }
   .hero-art img { margin: 0; }
   .stats { border-top: 1px solid #e6eef3; padding-top: 12px; }
