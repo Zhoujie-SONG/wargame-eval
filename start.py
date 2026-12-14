@@ -23,9 +23,10 @@ def open_when_ready(port):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='兵棋多模态竞赛测评系统')
+    parser.add_argument('--host', default='127.0.0.1', help='监听地址，局域网部署可设为 0.0.0.0')
     parser.add_argument('--port',type=int,default=8000)
     parser.add_argument('--open-browser', action='store_true', help='服务就绪后打开浏览器')
     args = parser.parse_args()
     if args.open_browser:
         threading.Thread(target=open_when_ready, args=(args.port,), daemon=True).start()
-    uvicorn.run('app.main:app',host='127.0.0.1',port=args.port,workers=1,access_log=False)
+    uvicorn.run('app.main:app',host=args.host,port=args.port,workers=1,access_log=False)
