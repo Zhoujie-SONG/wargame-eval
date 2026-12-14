@@ -25,19 +25,17 @@
         <section class="dev-step">
           <div class="step-mark">1</div>
           <div class="step-body">
-            <h3>准备环境</h3>
-            <p>使用 Python 3.11 或 3.12，推荐 3.11 对齐比赛环境。在参赛包解压目录安装依赖，安装入口会读取同包的锁定版本。</p>
-            ${code("python -m pip install -r requirements.txt")}
-            <p>固定使用 NumPy 1.26.4 和 SciPy 1.11.4，不单独升级或增加依赖。</p>
-            <h4>统一评测基准模型</h4>
-            <p>基准模型为阿里云百炼华北2（北京）的 <strong>Qwen3.7 Plus 固定快照</strong>，调用ID为 <code>qwen3.7-plus-2026-05-26</code>，关闭思考并支持工具调用。所有队伍使用同一模型快照、服务渠道和每题预算；正式题集拟每次抽取100题。其余统一参数、测评次数及费用承担以赛前公告为准。</p>
-            <p>练习包默认已配置同款模型及关闭思考参数。本地练习自行配置API密钥并由服务账户计费；正式评测由平台提供网关访问配置，个人密钥不进入源码提交包。</p>
+            <h3>安装依赖并试跑</h3>
+            <p>解压练习包，用 VS Code 打开包含 <code>run.py</code> 的文件夹。在终端安装依赖。</p>
+            ${code("python -m pip install -r requirements.lock")}
+            <p>打开 <code>model_config.json</code>，把自己的百炼北京 API Key 填入 <code>"api_key": ""</code> 的空引号中。保存后，在终端试跑 5 题。</p>
+            ${code("python run.py --limit 5 --resume")}
+            <p>密钥以明文保存在本地，请勿分享配置文件或整个练习目录。正式评测由平台提供凭证。</p>
             <details class="technical-details">
-              <summary>模型连接怎么配置</summary>
-              <p>当前默认接口为百炼北京的 <code>https://dashscope.aliyuncs.com/compatible-mode/v1</code>，模型为 <code>qwen3.7-plus-2026-05-26</code>，附加参数为 <code>{"enable_thinking":false}</code>。令牌留在本机，不写入提交源码；使用默认配置时只需设置 <code>WARDIAG_ACCESS_TOKEN</code>。</p>
-              <p>Windows PowerShell 示例：</p>
-              ${code('$env:WARDIAG_MODEL_BASE_URL="https://dashscope.aliyuncs.com/compatible-mode/v1"\n$env:WARDIAG_MODEL_NAME="qwen3.7-plus-2026-05-26"\n$env:WARDIAG_ACCESS_TOKEN="你的访问令牌"\n$env:WARDIAG_MODEL_EXTRA_BODY=\'{"enable_thinking":false}\'\npython run.py --limit 5')}
-              <p><code>$env:</code> 仅对当前窗口及其子进程生效。请在同一窗口运行命令；从资源管理器另行双击脚本不会继承这些临时设置。</p>
+              <summary>查看默认模型配置</summary>
+              <p>模型 ID　<code>qwen3.7-plus-2026-05-26</code></p>
+              <p>北京接口　<code>https://dashscope.aliyuncs.com/compatible-mode/v1</code></p>
+              <p>关闭深度思考　<code>{"enable_thinking":false}</code></p>
             </details>
           </div>
         </section>
@@ -45,30 +43,26 @@
         <section class="dev-step">
           <div class="step-mark">2</div>
           <div class="step-body">
-            <h3>修改 agent.py</h3>
-            <p>从提示词和 <code>answer()</code> 开始，改进决策、搜索和工具调用，也可整体重写作答算法。</p>
+            <h3>开发智能体</h3>
+            <p>打开 <code>agent.py</code>，在 <code>answer()</code> 中调整作答流程，在 <code>tool_definitions()</code> 中选择工具。示例提供规则检索和 2×2 零和博弈求解器。详见包内 <code>README.md</code>。</p>
             <details class="technical-details">
-              <summary>可以修改哪些文件</summary>
+              <summary>哪些文件可以修改</summary>
               <table class="score-table">
                 <thead><tr><th scope="col">位置</th><th scope="col">修改范围</th></tr></thead>
                 <tbody>
-                  <tr><th scope="row"><code>agent.py</code></th><td>可重写提示词、算法和调用流程，保留入口文件名及输入输出接口。</td></tr>
-                  <tr><th scope="row"><code>llm.py</code></th><td>可修改模型客户端；沿用示例入口时保留其调用接口。</td></tr>
-                  <tr><th scope="row"><code>tools/*.py</code></th><td>可增删改直属 Python 工具。沿用示例工具循环时完成导入与 <code>TOOLS</code> 登记，并同步提示词。</td></tr>
-                  <tr><th scope="row"><code>src/</code> 下自编模块</th><td>可拆分自己的决策代码，如 <code>src/my_agent/decision.py</code>，保留实际导入的目录结构。</td></tr>
-                  <tr><th scope="row">官方文件</th><td><code>src/wargame_benchmark/</code>、运行清单、锁定依赖、规则、题库、裁判和运行打包脚本保持原样。</td></tr>
+                  <tr><th scope="row"><code>model_config.json</code></th><td>仅在个人练习目录填写 <code>api_key</code>，提交时排除该文件。</td></tr>
+                  <tr><th scope="row"><code>agent.py</code></th><td>可重写作答逻辑。请保留文件名和输入输出接口。</td></tr>
+                  <tr><th scope="row"><code>llm.py</code></th><td>可修改模型客户端。沿用示例入口时，保留原调用接口。</td></tr>
+                  <tr><th scope="row"><code>tools/*.py</code></th><td>可增删或修改工具文件，直接放在 <code>tools/</code> 下。沿用示例时，记得更新导入语句、<code>TOOLS</code> 和提示词。</td></tr>
+                  <tr><th scope="row"><code>src/</code></th><td>可添加自编模块，如 <code>src/my_agent/decision.py</code>。请保留导入所需的目录结构。</td></tr>
+                  <tr><th scope="row">官方文件</th><td><code>src/wargame_benchmark/</code>、运行清单、依赖文件、规则、题库、裁判程序、运行脚本和打包脚本均须保持原样。</td></tr>
                 </tbody>
               </table>
-              <p>自编模块不使用官方命名空间，只使用比赛环境已有依赖。删除工具时一并清理导入、登记和调用。</p>
+              <p>自编模块请使用独立的包名。可用依赖为 Python 标准库、NumPy 1.26.4 和 SciPy 1.11.4。</p>
             </details>
             <details class="technical-details">
-              <summary>每题模型预算</summary>
-              <p>每题累计最多 6 次模型请求，包含失败、重试和格式重交；每次最多 4096 输出 token，累计最多 8192 输出 token。累计输入最多 1,200,000 个 UTF-8 JSON 字节，包含消息、工具定义和返回内容。</p>
-              <p>多 Agent、线程和子进程共享同一题预算。模型轮数与输出额度只可在上限内调低，本地工具循环不增加模型额度；具体设置见包内 README.md。</p>
-            </details>
-            <details class="technical-details">
-              <summary>入口输入与答卷格式</summary>
-              <p>每题独立启动。标准输入接收含 <code>question_id</code> 和 <code>messages</code> 的 UTF-8 JSON；标准输出只写一行答卷，<code>answer</code> 为字符串，日志写标准错误。</p>
+              <summary>输入与答卷格式</summary>
+              <p>每道题单独启动一次程序。程序从标准输入读取 UTF-8 编码的 JSON，包含 <code>question_id</code> 和 <code>messages</code>。标准输出仅写一行 JSON，<code>answer</code> 为字符串。日志写入标准错误。</p>
               ${code('{"question_id":"原题号","answer":"按题末格式填写的答案文本"}')}
             </details>
           </div>
@@ -77,53 +71,48 @@
         <section class="dev-step">
           <div class="step-mark">3</div>
           <div class="step-body">
-            <h3>本地练习</h3>
-            ${code("python run.py")}
-            <p><code>python run.py</code> 运行完整100题。首次调试可用 <code>python run.py --limit 5</code>；Windows 也可在配置好模型的同一 PowerShell 窗口运行 <code>.&#92;run.cmd</code>，该脚本只先试5题。检查退出码为 0，各题均有答卷，再查看得分。</p>
-            <details class="technical-details">
-              <summary>续跑、重新计分与纯本地模式</summary>
-              <p>中断后加 <code>--resume</code> 继续同一版本。仅当你已将 Agent 改为不调用模型时，才使用 <code>--no-model</code>；该参数不会将默认示例自动变成本地模型。只对已有答卷重新计分：</p>
-              ${code("python score.py answers.json")}
-              <p>收到新版练习包后解压到新目录，迁入自己的代码，使用新版裁判重新作答。</p>
-            </details>
+            <h3>继续练习</h3>
+            ${code("python run.py --resume")}
+            <p>在 <code>answers.json</code> 中查看答卷，在 <code>results.json</code> 中查看得分。</p>
           </div>
         </section>
 
         <section class="dev-step">
           <div class="step-mark">4</div>
           <div class="step-body">
-            <h3>检测与邮件提交</h3>
+            <h3>打包与提交</h3>
             ${code("python -I pack_agent.py")}
-            <p>运行打包命令生成 <code>submission.zip</code>，其中只包含允许提交的 Python 源码。完成结构检查后，按正式提交说明发送这个源码包。</p>
-            <a href="#check" data-to="check" class="check-cta">下一步，检测与邮件提交 →</a>
+            <p>在下一页检测生成的 <code>submission.zip</code>。检测通过后，将该文件作为邮件附件提交。</p>
+            <a href="#check" data-to="check" class="check-cta">检测与提交 →</a>
           </div>
         </section>
-        <p class="note">提交邮箱与截止日期见<a href="#check" data-to="check">正式提交说明</a>。</p>
       </div>`;
   }
 
   function renderScoring(container) {
     targetElement(container).innerHTML = `
       <div class="scoring-content">
-        <p>每题满分 1 分，当前100题满分100分，空答得 0 分。比赛按累计总分排名，整题正确率单独统计。</p>
+        <p>每题满分 1 分，未作答得 0 分。比赛按总分排名。整题正确率单独统计，指满分题数占全部题数的比例。</p>
         <table class="score-table">
           <thead><tr><th scope="col">题型</th><th scope="col">得分规则</th></tr></thead>
           <tbody>
-            <tr><th scope="row">综合策略生成</th><td>完整合法纯策略满足题给达标标准得 1 分，其他答案得 0 分，允许多个达标解。</td></tr>
-            <tr><th scope="row">可行动作分析</th><td>按本方非法行动的正确集合与提交集合的交并比计分，两集合均为空得 1 分。</td></tr>
-            <tr><th scope="row">行动结果推演</th><td>确定状态按所问字段等权；联合概率按完整结果及其概率评分；条件分支分别评分后等权平均。</td></tr>
-            <tr><th scope="row">局面价值评估</th><td>按距最近可接受档的档距计分，每相差一档扣 0.25 分，最低 0 分。</td></tr>
-            <tr><th scope="row">博弈策略计算</th><td>提交双方概率策略，两方单独偏离可增加的收益之和不超过 0.01 得 1 分，否则得 0 分。</td></tr>
+            <tr><th scope="row">综合策略生成</th><td>提交本方完整的行动概率分布。保底收益损失严格小于题设阈值时得 1 分，否则得 0 分。满分策略可以不止一种。</td></tr>
+            <tr><th scope="row">可行动作分析</th><td>按所选非法行动与正确答案的交并比计分。如果没有非法行动，按题目格式填“无”得 1 分。</td></tr>
+            <tr><th scope="row">行动结果推演</th><td>确定状态按所问字段等权计分。联合概率按完整结果及其概率计分。各条件分支分别计分后取平均值。</td></tr>
+            <tr><th scope="row">局面价值评估</th><td>选中满分档得 1 分。与最近的满分档相差 1 档得 0.5 分，差 2 档得 0.25 分，差 3 档及以上得 0 分。</td></tr>
+            <tr><th scope="row">博弈策略计算</th><td>提交双方的概率策略。分别计算双方单独调整策略能增加的最大收益。两者之和不超过 0.01 时得 1 分，否则得 0 分。</td></tr>
           </tbody>
         </table>
         <details class="technical-details">
-          <summary>格式、概率与特殊情况</summary>
-          <p>保留题面完整行动编号、JSON 层级、信息集和模板标签。综合题须填写本方全部信息集；均衡题须填写双方全部信息集与合法行动，包含零概率行动和未到达信息集。概率非负，每集总和为 1，和的数值误差容许 1e-8。</p>
-          <p>综合题的达标收益差严格小于题给阈值，等于阈值不通过。均衡题固定另一方策略，分别计算每方单独改变完整策略可增加的最大收益。</p>
-          <p>集合题多选、漏选都会扣分，未知编号或无法识别的格式得 0 分。确定状态推演中，遗漏、无效或冲突重复字段只影响对应字段；数值 3 与 3.00 等价，未知值和后继记录缺失分别判断。</p>
-          <p>联合概率按完整结果及其概率匹配，在题给概率精度内可满分，其他合法分布按 1 减去总变差计分。条件分支分别评分后等权平均。</p>
-          <p>价值题使用题给十档，每档宽 10 个百分点，前九档左闭右开，最后一档为 <code>[0.90,1.00]</code>。参考值距内部档边界不超过 0.005（0.5 个百分点）时，两侧相邻档均可满分；其他答案按距最近可接受档计分。</p>
-          <p class="note">按当前题面的格式作答，使用同一题包的运行与评分文件。</p>
+          <summary>作答格式与计分细则</summary>
+          <p><strong>作答格式</strong>　请保留题目中的完整行动编号、JSON 层级、信息集和模板标签。</p>
+          <p><strong>行动概率</strong>　综合策略生成填写本方的行动概率，博弈策略计算填写双方的行动概率。两类题都要覆盖所有信息集和合法行动，包括未到达的信息集和概率为 0 的行动。各项概率不得为负。每个信息集内的概率之和应为 1，允许误差为 <code>1e-8</code>。</p>
+          <p><strong>综合策略生成</strong>　保底收益指对手做出最佳应对时，本方的期望收益。用最优保底收益减去提交策略的保底收益，即为损失。若题设阈值为 1，损失为 10 − 9.4 = 0.6 时得 1 分，损失恰好为 1 时得 0 分。</p>
+          <p><strong>可行动作分析</strong>　选对 3 项、错选 1 项、漏选 1 项时，得分为 3 ÷（3 + 1 + 1）= 0.6 分。若出现题目中没有的编号，或答案格式无法识别，得 0 分。</p>
+          <p><strong>行动结果推演</strong>　确定状态题中，漏填、填错或重复填写且内容冲突，只影响对应字段的得分。数值 3 与 3.00 等价。“值未知”和“没有后继记录”分开判断。联合概率题中，完整结果须逐项匹配，概率在要求的精度内得满分。其他合法分布的得分为 1 减去总变差距离。</p>
+          <p>把每种完整结果的预测概率与参考概率相减，取绝对值后相加，再除以 2，就是总变差距离。例如，两种结果的参考概率为 70% 和 30%，预测为 60% 和 40%，得分为 1 − (0.10 + 0.10) ÷ 2 = 0.90 分。</p>
+          <p><strong>局面价值评估</strong>　从 10 个胜率区间中选一档。每档宽 10 个百分点，前 9 档含下限、不含上限，最后一档为 <code>[0.90, 1.00]</code>。参考值距两档分界线不超过 0.005（0.5 个百分点）时，选任一相邻档均得满分。例如参考胜率为 49.8% 时，选 40% 至 50% 档或 50% 至 60% 档均得 1 分，选 60% 至 70% 档得 0.5 分，选 70% 至 80% 档得 0.25 分。</p>
+          <p><strong>博弈策略计算</strong>　计算一方的最大收益增量时，该方可以调整自己的完整策略，另一方的策略保持不变。</p>
         </details>
       </div>`;
   }

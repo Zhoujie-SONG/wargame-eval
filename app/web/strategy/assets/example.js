@@ -56,7 +56,7 @@
     const end = prompt.lastIndexOf('## 作答要求');
     const suffix = end > rules.index ? prompt.slice(end) : '';
     const ruleText = prompt.slice(rules.index, end > rules.index ? end : undefined);
-    return markdown(prompt.slice(0, rules.index)) + markdown(suffix) + '<details class="example-rules"><summary>展开本题完整规则</summary>' + markdown(ruleText) + '</details>';
+    return markdown(prompt.slice(0, rules.index)) + markdown(suffix) + '<details class="example-rules"><summary>本题游戏规则</summary>' + markdown(ruleText) + '</details>';
   }
   function showView(view, focus = false) {
     ['question','answer'].forEach(name => {

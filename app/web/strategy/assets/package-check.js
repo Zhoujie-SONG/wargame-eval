@@ -27,41 +27,40 @@
     selected.textContent = file
       ? `${file.name} · ${(file.size / 1024).toFixed(1)} KiB`
       : '尚未选择文件';
-    if (file && (file.size === 0 || file.size > maxBytes)) {
-      selected.textContent += ' · 文件为空或超过上传限额';
-    }
+    if (file && file.size === 0) selected.textContent += ' · 文件为空，请重新打包';
+    if (file && file.size > maxBytes) selected.textContent += ` · 文件超过 ${maxBytes / 1024 / 1024} MiB`;
     updateButton();
   }
 
   async function enter() {
     if (ready || loading) return;
     if (location.protocol === 'file:') {
-      service.textContent = '通过本地服务打开后可检测';
+      service.textContent = '离线预览不支持检测';
       detail.replaceChildren();
       const link = document.createElement('a');
       link.href = 'http://127.0.0.1:8791/#check';
       link.className = 'text-link';
-      link.textContent = '打开可运行的检测页面 →';
+      link.textContent = '打开本地检测页 →';
       detail.append(link);
       return;
     }
     loading = true;
     try {
       const response = await fetch('/api/participant/check/status', {cache: 'no-store'});
-      if (!response.ok) throw new Error('检测服务暂时无法连接，请稍后重新进入此页。');
+      if (!response.ok) throw new Error();
       const data = await response.json();
       if (data.available !== true || data.check_kind !== 'structure') {
-        throw new Error('检测服务正在准备，请稍后重新进入此页。');
+        throw new Error();
       }
       ready = true;
       maxBytes = data.max_archive_bytes;
       document.getElementById('check-size-limit').textContent = `${maxBytes / 1024 / 1024} MiB`;
-      service.textContent = '源码结构检查已连接';
+      service.textContent = '检测服务已就绪';
       service.classList.add('ready');
-      detail.textContent = '核对 ZIP 结构、入口文件、源码范围与编码。结果对应本次上传的文件。';
-    } catch (error) {
+      detail.textContent = '仅检测源码包结构，不运行你的程序。';
+    } catch {
       service.textContent = '检测服务暂时不可用';
-      detail.textContent = error.message;
+      detail.textContent = '请稍后刷新页面重试。';
     } finally {
       loading = false;
       updateButton();
@@ -79,21 +78,21 @@
     result.replaceChildren();
     result.hidden = false;
     result.classList.toggle('is-rejected', !report.accepted);
-    result.append(textElement('h3', report.accepted ? '源码结构检查通过' : '请修正提交包'));
-    result.append(textElement('p', report.message));
+    result.append(textElement('h3', report.accepted ? '源码包检测通过' : '源码包未通过检测'));
+    if (!report.accepted) result.append(textElement('p', report.message));
     if (report.accepted) {
-      result.append(textElement('p', `${report.file_count} 个源码文件 · 展开后 ${(report.total_bytes / 1024).toFixed(1)} KiB`));
+      result.append(textElement('p', `${report.file_count} 个源码文件 · 解压后 ${(report.total_bytes / 1024).toFixed(1)} KiB`));
     }
     const list = document.createElement('ul');
     for (const check of report.checks) {
       const item = document.createElement('li');
       item.append(textElement('strong', check.label));
-      item.append(textElement('span', check.pass === true ? '通过' : check.pass === false ? '需修改' : '未独立确认'));
+      item.append(textElement('span', check.pass === true ? '通过' : check.pass === false ? '需修改' : '未检测'));
       list.append(item);
     }
     result.append(list);
     if (report.archive_sha256) {
-      result.append(textElement('p', `本次文件 SHA-256  ${report.archive_sha256}`, 'hash'));
+      result.append(textElement('p', `文件校验值（SHA-256）  ${report.archive_sha256}`, 'hash'));
     }
     if (report.accepted) {
       const email = document.getElementById('submission-email');
@@ -103,23 +102,22 @@
       const deadlineText = deadline ? deadline.textContent.trim() : '';
       const followup = textElement('p', '', 'small-print');
       if (emailHref && /^mailto:/i.test(emailHref) && emailText) {
-        followup.append('请将本次检查对应的 submission.zip 通过邮件发送至 ');
+        followup.append('请将 submission.zip 作为附件发送至 ');
         const link = textElement('a', emailText, 'text-link');
         link.href = emailHref;
         followup.append(link, '。');
       } else {
-        followup.textContent = '请按本页正式提交说明，通过邮件发送本次检查对应的 submission.zip。';
+        followup.textContent = '请按本页说明，将 submission.zip 作为邮件附件提交。';
       }
-      if (deadlineText) followup.append(`提交截止日期：${deadlineText}。`);
+      if (deadlineText) followup.append(`提交截止日期为${deadlineText}。`);
       result.append(followup);
-      result.append(textElement('p', '网页检测不会自动发送邮件，请在邮箱中确认完成发送。', 'small-print'));
     } else {
-      result.append(textElement('p', '请根据报告修正源码并重新打包，再次检查。', 'small-print'));
+      result.append(textElement('p', '请按提示修改后重新检测。', 'small-print'));
     }
     const download = document.createElement('button');
     download.type = 'button';
     download.className = 'text-link';
-    download.textContent = '下载检查报告';
+    download.textContent = '下载检测报告';
     download.style.cssText = 'border:0;background:transparent;padding:0';
     download.addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(report, null, 2)], {type: 'application/json'});
@@ -144,11 +142,17 @@
     drop.classList.remove('drag-over');
     chooseFile(event.dataTransfer.files[0] || null);
   });
+  function showIncomplete(message) {
+    result.replaceChildren(textElement('h3', '检测未完成'), textElement('p', message || '请稍后重试。'));
+    result.hidden = false;
+    result.classList.add('is-rejected');
+  }
+
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (submit.disabled) return;
     busy = true;
-    submit.textContent = '正在检查';
+    submit.textContent = '正在检测';
     result.hidden = true;
     updateButton();
     try {
@@ -158,15 +162,16 @@
         body: file,
       });
       const report = await response.json();
-      if (!response.ok) throw new Error(report.message || '检测未完成，请稍后重试。');
-      showResult(report);
-    } catch (error) {
-      result.replaceChildren(textElement('h3', '检测未完成'), textElement('p', error.message));
-      result.hidden = false;
-      result.classList.add('is-rejected');
+      if (!response.ok || report.code === 'CHECK_UNAVAILABLE') {
+        showIncomplete(report.message);
+      } else {
+        showResult(report);
+      }
+    } catch {
+      showIncomplete('未收到检测结果，请稍后重试。');
     } finally {
       busy = false;
-      submit.textContent = '开始检查';
+      submit.textContent = '开始检测';
       updateButton();
     }
   });

@@ -88,15 +88,18 @@ body:has(.secondary-page:not([hidden])) { background: #f5f7fb; }
 .download-section h3 { font: 600 19px/1.5 Consolas, monospace; color: #294b7a; overflow-wrap: anywhere; }
 .download-section p:last-child { margin-top: 4px; font-size: 12px; color: #5e7596; }
 .download-section .button-primary { flex: none; }
-.release-note { margin-top: 11px; font-size: 12px; color: #75869c; }
+.evaluation-rules { padding: 24px 0 20px; border-bottom: 1px solid var(--line); }
+.evaluation-rules dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 20px; margin-top: 13px; font-size: 14px; }
+.evaluation-rules dt { font-weight: 600; color: #294b7a; }
+.evaluation-rules dd { margin: 0; color: #455b75; }
+.evaluation-rules strong { color: #1a427e; }
 .dev-step { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 16px; padding: 25px 0; border-bottom: 1px solid var(--line); }
 .step-mark { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #deE9fb; border-radius: 8px; background: #eff5ff; color: #4d7bcb; }
 .step-body > p { color: #556980; font-size: 14px; margin: 8px 0; }
 .step-body > .check-cta { margin-top: 10px; }
-.development-content > .note { margin-top: 20px; color: #75859a; font-size: 12px; }
+.dev-step:last-child { padding-bottom: 0; border-bottom: 0; }
 .workflow-note { padding: 22px; background: white; border: 1px solid #e2e8f1; border-radius: 7px; box-shadow: 0 3px 12px #273f5e05; }
 .workflow-note h3 { font-size: 16px; margin-bottom: 9px; }
-.workflow-note h3:not(:first-child) { margin-top: 28px; }
 .workflow-note p { font-size: 13px; color: #657a91; margin: 11px 0; }
 .deliverable-name { color: #2b5fae; font: 600 19px/1.7 Consolas, monospace; }
 code { font-family: Consolas, "Microsoft YaHei", monospace; font-size: .97em; overflow-wrap: anywhere; }
@@ -249,7 +252,7 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
   .download-section .button-primary { grid-column: 1 / -1; justify-self: start; }
   .download-section h3 { font-size: 17px; }
   .download-section p:last-child { font-size: 11px; }
-  .release-note { font-size: 11px; }
+  .evaluation-rules dl { gap: 10px 12px; font-size: 13px; }
   .dev-step { grid-template-columns: 28px minmax(0,1fr); gap: 11px; padding: 22px 0; }
   .step-mark { width: 28px; height: 28px; border-radius: 6px; }
   .step-mark .ui-icon { width: 18px; height: 18px; }
