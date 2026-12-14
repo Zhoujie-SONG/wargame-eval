@@ -12,10 +12,10 @@ const pct1=v=>v===null||v===undefined?'—':(v*100).toFixed(1)+'%';
 const teamIdx=runs=>Object.fromEntries([...new Set(runs.map(r=>String(r.team_id)))].sort().map((id,i)=>[id,i%6]));
 const bar=(cls,value,max)=>'<progress class="'+cls+'" max="'+(max||1)+'" value="'+(value||0)+'"></progress>';
 const ICONS={clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',bolt:'<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',timer:'<path d="M9 2h6M12 14l3-3"/><circle cx="12" cy="14" r="8"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'};
-const ico=(name,cls)=>'<span class="ico '+cls+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[name]+'</svg></span>';
-const kpi=(label,value,note,extra='',icon='list',cls='ic-blue')=>'<div class="kpi"><small>'+ico(icon,cls)+e(label)+'</small><strong'+(String(value).length>8?' class="long"':'')+'>'+e(value)+'</strong><em>'+e(note)+'</em>'+extra+'</div>';
+const ico=name=>'<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[name]+'</svg></span>';
+const kpi=(label,value,note,extra='',icon='list')=>'<div class="kpi"><small>'+ico(icon)+e(label)+'</small><strong'+(String(value).length>8?' class="long"':'')+'>'+e(value)+'</strong><em>'+e(note)+'</em>'+extra+'</div>';
 function ringKpi(label,pct,note){const C=2*Math.PI*34,off=C*(1-Math.min(100,Math.max(0,pct))/100);
- return '<div class="kpi kpi-ring"><small>'+ico('target','ic-blue')+e(label)+'</small><div class="ring-box"><svg class="ring" viewBox="0 0 80 80" role="img" aria-label="'+e(label)+' '+pct.toFixed(1)+'%"><circle class="ring-bg" cx="40" cy="40" r="34"/><circle class="ring-fg'+(pct>=100?' done':'')+'" cx="40" cy="40" r="34" stroke-dasharray="'+C.toFixed(2)+'" stroke-dashoffset="'+off.toFixed(2)+'" transform="rotate(-90 40 40)"/></svg></div><strong>'+pct.toFixed(1)+'%</strong><em>'+e(note)+'</em></div>'}
+ return '<div class="kpi kpi-ring"><small>'+ico('target')+e(label)+'</small><div class="ring-box"><svg class="ring" viewBox="0 0 80 80" role="img" aria-label="'+e(label)+' '+pct.toFixed(1)+'%"><circle class="ring-bg" cx="40" cy="40" r="34"/><circle class="ring-fg'+(pct>=100?' done':'')+'" cx="40" cy="40" r="34" stroke-dasharray="'+C.toFixed(2)+'" stroke-dashoffset="'+off.toFixed(2)+'" transform="rotate(-90 40 40)"/></svg></div><strong>'+pct.toFixed(1)+'%</strong><em>'+e(note)+'</em></div>'}
 const avatar=(name,i)=>'<i class="avatar tc'+i+'">'+e(String(name||'?').trim().charAt(0).toUpperCase())+'</i>';
 function badge(status){const l=statusLabel(status);return '<span class="status status-'+l.cls+'">'+e(l.text)+'</span>'}
 function fmtDuration(sec){const m=Math.round((sec||0)/60);if(m<1)return '不足 1 分钟';const h=Math.floor(m/60);return h?h+' 小时 '+(m%60)+' 分':m+' 分钟'}
@@ -151,10 +151,10 @@ async function showBatch(id){cs.batchId=id;const rev=++cs.progressRevision;const
      '<div class="mini-grid">'+dimsHtml+'</div>',e(errorText(r)),badge(r.status),'<button class="more" data-run="'+e(r.run_id)+'">逐题详情</button>']});
  node.innerHTML='<h2>'+e(b.name)+' '+badge(b.status)+'</h2><p class="tag">'+e(modeLabel(b.plan.official))+(b.plan.concurrency?' ｜ 每队 '+b.plan.concurrency+' 套并发':'')+'</p>'
   +'<div class="kpis">'+ringKpi('整体进度',pct,fmt(b.completed)+' / '+fmt(b.total)+' 题')
-  +(running?kpi('预计剩余',remain,b.completed>=20?'按本批次平均速度估算':'已完成 20 题后给出估算','','timer','ic-orange'):kpi('未完成题数',fmt(b.total-b.completed),'本批次尚未全部完成','','list','ic-orange'))
-  +kpi(partial?'已答题平均准确率':'平均准确率',pct1(answered?right/answered:null),partial?'仅统计已答题，非最终成绩':'全部题目','','target','ic-green')
-  +kpi('请求 / 错误',fmt(b.actual_calls)+' / '+fmt(errors),(planned?'计划 '+fmt(planned)+' 次 · ':'')+'错误率 '+(b.actual_calls?(errors/b.actual_calls*100).toFixed(2):'0.00')+'%','','bolt','ic-purple')
-  +kpi('已用时间',fmtDuration(b.elapsed_seconds),running?'进行中':'已停止计时','','clock','ic-teal')+'</div>'
+  +(running?kpi('预计剩余',remain,b.completed>=20?'按本批次平均速度估算':'已完成 20 题后给出估算','','timer'):kpi('未完成题数',fmt(b.total-b.completed),'本批次尚未全部完成','','list'))
+  +kpi(partial?'已答题平均准确率':'平均准确率',pct1(answered?right/answered:null),partial?'仅统计已答题，非最终成绩':'全部题目','','target')
+  +kpi('请求 / 错误',fmt(b.actual_calls)+' / '+fmt(errors),(planned?'计划 '+fmt(planned)+' 次 · ':'')+'错误率 '+(b.actual_calls?(errors/b.actual_calls*100).toFixed(2):'0.00')+'%','','bolt')
+  +kpi('已用时间',fmtDuration(b.elapsed_seconds),running?'进行中':'已停止计时','','clock')+'</div>'
   +'<h3>'+(partial?'各队实时进度 <span class="tag tag-warn">暂估</span>':'各队成绩')+'</h3>'
   +(partial?'<p class="sub">准确率 ＝ 已答对 ÷ <b>已答题数</b>（不是全部题数）。每队答完全部题目之前仅供观察，最终成绩以全部题目为准。</p>':'')
   +table(['队伍 / 模型','进度','当前准确率（已答）','分维度（已答题数）','异常','状态','操作'],rows);
@@ -180,7 +180,7 @@ function curveSvg(series,color,total){const W=1000,H=260,L=16,R=64,T=12,B=30;con
   g+='<path d="'+pts+'" fill="none" stroke="'+c+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+lx+'" cy="'+ly+'" r="9" fill="'+c+'" fill-opacity=".18"/><circle cx="'+lx+'" cy="'+ly+'" r="5" fill="#fff" stroke="'+c+'" stroke-width="3"/>'}
  return '<svg class="curve-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="各队准确率随已答题数变化">'+g+'</svg>'}
 function analysisQuery(){const p=new URLSearchParams({top:$('#analytics-top').value});document.querySelectorAll('[data-analysis-team]:checked').forEach(n=>p.append('team_id',n.dataset.analysisTeam));return p}
-async function loadAnalytics(rebuild=false){const id=$('#analytics-batch').value,revision=++cs.analysisRevision;if(!id){$('#competition-groups').innerHTML='<p>请先创建测评批次。</p>';return}if(rebuild){const batch=await api('/evaluation-batches/'+id);if(revision!==cs.analysisRevision||id!==$('#analytics-batch').value)return;$('#analytics-teams').innerHTML='<p>勾选队伍比较；雷达图展示所选范围中排名前四队。</p>'+batch.runs.map(r=>`<label class="inline"><input type="checkbox" data-analysis-team="${e(r.team_id)}" checked>${e(r.name)}</label>`).join('')}
+async function loadAnalytics(rebuild=false){const id=$('#analytics-batch').value,revision=++cs.analysisRevision;if(!id){$('#competition-groups').replaceChildren();return}if(rebuild){const batch=await api('/evaluation-batches/'+id);if(revision!==cs.analysisRevision||id!==$('#analytics-batch').value)return;$('#analytics-teams').innerHTML='<p>勾选队伍比较；雷达图展示所选范围中排名前四队。</p>'+batch.runs.map(r=>`<label class="inline"><input type="checkbox" data-analysis-team="${e(r.team_id)}" checked>${e(r.name)}</label>`).join('')}
  const checked=[...document.querySelectorAll('[data-analysis-team]:checked')];if(!checked.length){$('#competition-groups').textContent='请至少选择一支队伍';$('#competition-exports').innerHTML='';return}
  const params=analysisQuery(),data=await api('/evaluation-batches/'+id+'/analytics?'+params);if(revision!==cs.analysisRevision||id!==$('#analytics-batch').value)return;
  const exportParams=new URLSearchParams(params);exportParams.set('audience',$('#analytics-audience').value);const qs=e(exportParams.toString());

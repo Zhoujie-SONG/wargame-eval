@@ -7,13 +7,18 @@
   <link rel="icon" href="/assets/favicon-transparent.png">
   <link rel="stylesheet" href="/assets/home.css">
   <link rel="stylesheet" href="/assets/portal-transition.css">
+  <link rel="stylesheet" href="/assets/tour.css">
+  <script src="/assets/tour.js" defer></script>
   <script src="/assets/home.js" defer></script>
   <script src="/assets/portal-transition.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#tracks">跳至赛道选择</a>
+  <div id="portal" aria-hidden="true"></div>
   <div class="stage">
-    <div class="stage-bg" aria-hidden="true"></div>
+    <div class="stage-bg" aria-hidden="true">
+      <video muted loop playsinline preload="none" src="/assets/portal-4k.mp4"></video>
+    </div>
     <div class="stage-scrim" aria-hidden="true"></div>
 
     <header class="masthead">
@@ -36,6 +41,7 @@
     </main>
 
     <nav id="tracks" class="track-dock" aria-label="选择参赛赛道">
+      <span class="track-dock-glass" aria-hidden="true"></span>
       <a class="track-col" data-track="situation" href="/tracks/situation">
         <span class="track-main">
           <span class="track-num">01</span>
@@ -59,6 +65,49 @@
         </span>
         <svg class="track-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
       </a>
+    </nav>
+    <a class="tour-cue" href="#perception" aria-label="向下浏览赛道介绍">
+      <svg viewBox="0 0 36 28" width="36" height="28" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M7 5l11 8L29 5"/>
+        <path d="M7 14l11 8 11-8"/>
+      </svg>
+    </a>
+  </div>
+  <div class="tour">
+    <div class="tour-bridge" aria-hidden="true"></div>
+    <div class="tour-scene" aria-hidden="true">
+      <div class="tour-art"></div>
+    </div>
+    <section id="perception" class="chapter" aria-labelledby="perception-name">
+      <div>
+        <h2 id="perception-name">01　态势感知</h2>
+        <h3><span>从一张图，</span><span>读懂整个局面。</span></h3>
+        <p>结合截图与文字，识别算子、推断局部关系，再综合判断态势与双方意图。1,279 道题，按四个维度的准确率加权计分。</p>
+        <a data-track="situation" href="/tracks/situation">进入态势感知赛道</a>
+      </div>
+    </section>
+    <section id="decisions" class="chapter" aria-labelledby="decisions-name">
+      <div>
+        <h2 id="decisions-name">02　策略赛道</h2>
+        <h3><span>每一步，</span><span>都通向不同结局。</span></h3>
+        <p>哪些行动可行？局面将如何变化？五类题目涵盖动作分析、结果推演、局面估值、策略生成与博弈计算。每题满分 1 分，累计计分。</p>
+        <a data-track="strategy" href="/tracks/strategy/">进入策略赛道</a>
+      </div>
+    </section>
+    <section id="agents" class="chapter" aria-labelledby="agents-name">
+      <div>
+        <h2 id="agents-name">03　智能体赛道</h2>
+        <h3><span>同一项任务，</span><span>不同的选择。</span></h3>
+        <p>让智能体在进攻夺控、侦察与要点防守三类场景中自主行动。用得分和成功率衡量表现，从服从性、灵活度与保守性看决策风格。</p>
+        <a data-track="opponent" href="/tracks/opponent">进入智能体赛道</a>
+      </div>
+    </section>
+    <nav class="tour-index" aria-label="赛道介绍导航">
+      <a href="#portal" aria-label="返回首页"></a>
+      <a href="#perception" aria-label="态势感知介绍"></a>
+      <a href="#decisions" aria-label="策略赛道介绍"></a>
+      <a href="#agents" aria-label="智能体赛道介绍"></a>
     </nav>
   </div>
 </body>

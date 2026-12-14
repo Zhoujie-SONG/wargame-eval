@@ -94,10 +94,29 @@
     );
   }
 
+  const prefetched = new Set();
+  function prefetch(href) {
+    if (!href || href === location.pathname || prefetched.has(href)) return;
+    prefetched.add(href);
+    const link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.as = 'document';
+    link.href = href;
+    document.head.appendChild(link);
+  }
+
+  function warmLink(ev) {
+    const el = ev.target && ev.target.closest && ev.target.closest('a.track-col[href], .chapter a[data-track], a[href="/"]');
+    if (el) prefetch(el.getAttribute('href'));
+  }
+  document.addEventListener('pointerenter', warmLink, true);
+  document.addEventListener('focusin', warmLink);
+  document.addEventListener('pointerdown', warmLink, { passive: true });
+
   let navigating = false;
   document.addEventListener('click', (ev) => {
     if (ev.defaultPrevented || reduced()) return;
-    const trackLink = ev.target.closest('a.track-col[href]');
+    const trackLink = ev.target.closest('a.track-col[href], .chapter a[data-track]');
     const homeLink = !trackLink && ev.target.closest('a[href="/"]');
     const link = trackLink || homeLink;
     if (!link || !isPlainClick(ev, link)) return;
@@ -107,6 +126,11 @@
     ev.preventDefault();
     if (navigating) return;
     navigating = true;
+
+    prefetch(href);
+    // Pause 4K background video immediately so GPU is free for View Transition snapshot & cross-fade
+    const bgVideo = document.querySelector('.stage-bg video');
+    if (bgVideo && !bgVideo.paused) bgVideo.pause();
 
     const currentTrack = location.pathname.match(/^\/tracks\/([^/]+)/)?.[1];
     const track = trackLink ? (trackLink.dataset.track || 'situation') : (currentTrack || 'portal');
@@ -124,7 +148,7 @@
 
     setTimeout(() => {
       window.location.href = href;
-    }, trackLink ? 240 : 180);
+    }, trackLink ? 120 : 90);
   });
 
   window.addEventListener('pageshow', (event) => {
@@ -132,5 +156,9 @@
     navigating = false;
     root.classList.remove('pt-fade-arriving');
     cleanup();
+    const bgVideo = document.querySelector('.stage-bg video');
+    if (bgVideo && bgVideo.paused && window.scrollY < 100 && bgVideo.readyState >= 2) {
+      bgVideo.play().catch(() => {});
+    }
   });
 })();

@@ -126,11 +126,29 @@ async function switchTab(tab,scroll=true){
 
 document.querySelectorAll('#site-nav button[data-tab]').forEach(b=>b.onclick=action(()=>switchTab(b.dataset.tab,true)));
 
+// Keep the selected light on its destination while smooth scrolling past other sections.
+let navScrollTimer;
+function releaseNavScroll(){
+  clearTimeout(navScrollTimer);
+  navScrollTimer=null;
+}
+function holdNavScroll(){
+  clearTimeout(navScrollTimer);
+  navScrollTimer=setTimeout(releaseNavScroll,160);
+}
+document.addEventListener('scroll',()=>{if(navScrollTimer)holdNavScroll()},{passive:true});
+document.addEventListener('wheel',releaseNavScroll,{passive:true});
+document.querySelector('.topbar .brand')?.addEventListener('click',()=>{
+  holdNavScroll();
+  highlightNav('overview');
+});
+
 // Mobile menu + anchor highlight
 const navToggle=$('#nav-toggle'),siteNav=$('#site-nav');
 if(navToggle&&siteNav){
   navToggle.addEventListener('click',()=>{const open=siteNav.classList.toggle('is-open');navToggle.setAttribute('aria-expanded',String(open))});
   siteNav.addEventListener('click',ev=>{
+    if(ev.target.closest('a[data-nav],button[data-nav-section]'))holdNavScroll();
     const a=ev.target.closest('a[data-nav]');
     if(a){highlightNav(a.getAttribute('href').slice(1))}
     siteNav.classList.remove('is-open');navToggle.setAttribute('aria-expanded','false');
@@ -141,7 +159,7 @@ if('IntersectionObserver' in window){
   const sections=['overview','dimensions','dataset','analytics'].map(id=>document.getElementById(id)).filter(Boolean);
   const spy=new IntersectionObserver(entries=>{
     const visible=entries.filter(en=>en.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
-    if(visible)highlightNav(visible.target.id);
+    if(visible&&!navScrollTimer)highlightNav(visible.target.id);
   },{rootMargin:'-18% 0px -60% 0px',threshold:[0.1,0.35,0.6]});
   sections.forEach(s=>spy.observe(s));
 }
@@ -263,8 +281,8 @@ action(async()=>{
   else highlightNav('overview');
 })();
 
-// Cursor-following luminous glass glow (1:1 instant Portal Dock tracking, zero lag)
-document.querySelectorAll('.dim-card, .progress-band, .wb-card, .ready-bar, .board-col, .portrait-col, .btn-hero-solid, .btn-hero-ghost').forEach(el=>{
+// Keep the banner buttons' existing cursor highlight.
+document.querySelectorAll('.btn-hero-solid, .btn-hero-ghost').forEach(el=>{
   const track=ev=>{
     const r=el.getBoundingClientRect();
     el.style.setProperty('--mx',(ev.clientX-r.left)+'px');
@@ -273,9 +291,3 @@ document.querySelectorAll('.dim-card, .progress-band, .wb-card, .ready-bar, .boa
   el.addEventListener('pointerenter',track);
   el.addEventListener('pointermove',track);
 });
-
-// Dark mode toggle
-function currentTheme(){const t=document.documentElement.dataset.theme;return t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
-function syncChartTheme(){const th=currentTheme();document.querySelectorAll('img.competition-chart[src*="/charts/"],[data-png]').forEach(n=>{const k=n.tagName==='IMG'?'src':'data-png';const u=new URL(n.getAttribute(k),location.href);u.searchParams.set('theme',th);n.setAttribute(k,u.pathname+u.search)})}
-(function(){try{const saved=localStorage.getItem('theme');if(saved==='dark'||saved==='light')document.documentElement.dataset.theme=saved}catch(_){}
-  const btn=document.getElementById('theme-toggle');if(btn)btn.onclick=()=>{const next=currentTheme()==='dark'?'light':'dark';document.documentElement.dataset.theme=next;try{localStorage.setItem('theme',next)}catch(_){}syncChartTheme()}})();

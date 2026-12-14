@@ -5,10 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>态势感知赛道 · 第五届庙算杯</title>
   <link rel="icon" type="image/png" href="/static/favicon-transparent.png?v=1.4-transparent">
+  <script src="/static/theme.js"></script>
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/assets/portal-transition.css">
   <script src="/assets/portal-transition.js"></script>
   <script src="/static/app.js" defer></script>
+  <script src="/static/dimension-questions.js" defer></script>
+  <script src="/static/nav-glass.js" type="module"></script>
   <script src="/static/competition.js" defer></script>
   <script src="/static/packages.js" defer></script>
   <script src="/static/flow.js" defer></script>
@@ -17,9 +20,10 @@
 <body class="workbench-page">
   <a class="skip" href="#dataset">跳至测评工作台</a>
 
-  <!-- Sticky Dark-Navy Topbar (unified with Opponent & Strategy tracks) -->
+  <!-- Sticky track navigation -->
   <header class="topbar">
     <div class="wrap bar">
+      <span class="nav-glass-surface" aria-hidden="true"></span>
       <a class="brand" href="#overview">
         <svg viewBox="0 0 32 32" width="26" height="26" fill="none" aria-hidden="true">
           <path d="M16 16V3.5A12.5 12.5 0 0 1 24.84 7.16Z" fill="#38bdf8" fill-opacity=".3"/>
@@ -40,66 +44,30 @@
       </nav>
       <div class="bar-right">
         <span id="health" hidden>在线</span>
+        <button class="btn-nav-ghost theme-toggle" id="theme-toggle" type="button" aria-label="深色模式" aria-pressed="false" title="切换到深色模式" hidden>
+          <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z" stroke-linejoin="round"/></svg>
+          <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke-linecap="round"/></svg>
+        </button>
         <a class="btn-nav-ghost" href="/">← 返回门户</a>
       </div>
     </div>
   </header>
 
   <!-- ==================== LAYER 1: HERO ==================== -->
-  <section class="hero" id="overview">
-    <div class="wrap hero-grid">
+  <section class="hero" id="overview" aria-labelledby="title">
+    <div class="wrap hero-inner">
       <div class="hero-copy">
         <h1 id="title">多模态兵棋态势感知测评</h1>
-        <p class="hero-lead">多维局面理解 · 规则推理 · 四维加权榜单</p>
-        <p>面向真实兵棋态势截图与战场文本，考察大模型与智能体对算子状态、地形态势及高层意图的精准感知与推理。</p>
         <div class="hero-actions">
           <a class="btn-hero-solid" href="#dataset" data-jump-wb="wb-submissions">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-            进入测评工作台
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            配置并启动测评
           </a>
           <a class="btn-hero-ghost" href="/api/agent-packages/developer-kit.zip" download="wargame-developer-kit.zip">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
-            获取开发套件
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+            下载开发套件
           </a>
         </div>
-      </div>
-
-      <!-- Clean Tactical 4-Dimension Pipeline SVG (no duplicate numbers!) -->
-      <div class="hero-art" aria-hidden="true">
-        <svg viewBox="0 0 560 210" width="560" height="210" fill="none">
-          <rect x="6" y="8" width="548" height="194" rx="16" fill="rgba(255,255,255,0.04)" stroke="rgba(148,163,184,0.22)"/>
-          <g stroke="rgba(148,184,224,0.22)" stroke-width="1">
-            <polygon points="48,54 66,44 84,54 84,74 66,84 48,74"/>
-            <polygon points="84,54 102,44 120,54 120,74 102,84 84,74"/>
-            <polygon points="66,84 84,74 102,84 102,104 84,114 66,104" fill="rgba(92,148,198,0.18)" stroke="rgba(148,184,224,0.52)"/>
-            <polygon points="48,114 66,104 84,114 84,134 66,144 48,134"/>
-            <polygon points="84,114 102,104 120,114 120,134 102,144 84,134" fill="rgba(216,108,108,0.16)" stroke="rgba(216,108,108,0.48)"/>
-          </g>
-          <path d="M126 94 H174" stroke="rgba(148,163,184,0.42)" stroke-width="1.5" stroke-dasharray="4 3"/>
-          <path d="M174 94 L208 58 M174 94 L208 94 M174 94 L208 130 M174 94 L208 164" stroke="rgba(148,184,224,0.45)" stroke-width="1.4"/>
-          <g font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12" font-weight="600">
-            <rect x="208" y="42" width="142" height="30" rx="8" fill="rgba(92,148,198,0.20)" stroke="rgba(148,184,224,0.50)"/>
-            <text x="222" y="61" fill="#e2e8f0">L2 主态势综合</text>
-            <text x="316" y="61" fill="#b8d4f0">35%</text>
-
-            <rect x="208" y="79" width="142" height="30" rx="8" fill="rgba(92,148,198,0.20)" stroke="rgba(148,184,224,0.50)"/>
-            <text x="222" y="98" fill="#e2e8f0">L3 高阶意图研判</text>
-            <text x="316" y="98" fill="#b8d4f0">35%</text>
-
-            <rect x="208" y="116" width="142" height="30" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(148,163,184,0.32)"/>
-            <text x="222" y="135" fill="#cbd5e1">L1 基础要素识别</text>
-            <text x="316" y="135" fill="#94a3b8">15%</text>
-
-            <rect x="208" y="153" width="142" height="30" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(148,163,184,0.32)"/>
-            <text x="222" y="172" fill="#cbd5e1">L2 局部关系推理</text>
-            <text x="316" y="172" fill="#94a3b8">15%</text>
-          </g>
-          <path d="M350 57 L398 105 M350 94 L398 105 M350 131 L398 105 M350 168 L398 105" stroke="rgba(148,184,224,0.45)" stroke-width="1.4"/>
-          <circle cx="468" cy="105" r="52" fill="rgba(92,148,198,0.14)" stroke="rgba(148,184,224,0.52)" stroke-width="1.6"/>
-          <circle cx="468" cy="105" r="38" fill="rgba(15,23,42,0.52)" stroke="rgba(148,163,184,0.28)" stroke-dasharray="3 3"/>
-          <text x="468" y="102" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700">100</text>
-          <text x="468" y="121" text-anchor="middle" fill="#b8d4f0" font-size="11">加权综合分</text>
-        </svg>
       </div>
     </div>
   </section>
@@ -116,7 +84,7 @@
           <li data-step="dataset" data-wb-jump="wb-data"><button type="button" class="step-trigger"><span class="mark" aria-hidden="true"></span><span>题库就绪</span></button></li>
           <li data-step="submissions" data-wb-jump="wb-submissions"><button type="button" class="step-trigger"><span class="mark" aria-hidden="true"></span><span>导入方案</span></button></li>
           <li data-step="batches" data-wb-jump="wb-launch"><button type="button" class="step-trigger"><span class="mark" aria-hidden="true"></span><span>参数启动</span></button></li>
-          <li data-step="analytics"><button type="button" class="step-trigger"><span class="mark" aria-hidden="true"></span><span>榜单发榜</span></button></li>
+          <li data-step="analytics"><button type="button" class="step-trigger"><span class="mark" aria-hidden="true"></span><span>发布榜单</span></button></li>
         </ol>
       </div>
       <ul class="progress-metrics" aria-label="当前就绪状态">
@@ -135,90 +103,124 @@
       </ul>
     </section>
 
-    <!-- ==================== LAYER 3: 四维评测结构卡片（对齐对手赛道三大任务场景） ==================== -->
-    <section id="dimensions" aria-labelledby="dimensions-title">
-      <h2 id="dimensions-title" class="section-title">评测维度--四维主子题结构</h2>
+    <!-- ==================== LAYER 3: 四维评测结构卡片 ==================== -->
+    <section id="dimensions" class="band-section" aria-labelledby="dimensions-title">
+      <h2 id="dimensions-title" class="section-title">四维评测</h2>
       <div class="dim-cards">
         <article class="dim-card">
           <div class="dim-copy">
-            <h3><span>01</span>L2 主问题</h3>
+            <h3><button type="button" class="dim-trigger" data-level="L2" data-role="main" aria-haspopup="dialog" aria-controls="dimension-questions" aria-label="查看 L2 主问题 赛题">L2 主问题</button></h3>
             <p>综合多算子位置与地形，研判当前局部交战态势</p>
             <ul class="pills">
               <li>179 题</li>
               <li>权重 35%</li>
             </ul>
           </div>
-          <svg class="dim-art" viewBox="0 0 110 84" width="110" height="84" aria-hidden="true">
-            <rect x="4" y="4" width="102" height="76" rx="10" fill="#f2f6fa" stroke="#dce6f0"/>
-            <polygon points="32,32 45,24 58,32 58,48 45,56 32,48" fill="#dce7f4" stroke="#0e7490" stroke-width="1.4"/>
-            <polygon points="58,32 71,24 84,32 84,48 71,56 58,48" fill="#f7e1e1" stroke="#b94a4a" stroke-width="1.4"/>
-            <path d="M45 40 Q58 24 71 40" fill="none" stroke="#0e7490" stroke-width="1.6" stroke-dasharray="3 2"/>
+          <svg class="dim-art" viewBox="0 0 96 92" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <defs>
+              <linearGradient id="dim-ice" x2="0.8" y2="1">
+                <stop stop-color="#effbff"/>
+                <stop offset="1" stop-color="#a1dcec"/>
+              </linearGradient>
+              <linearGradient id="dim-ocean" x2="0.8" y2="1">
+                <stop stop-color="#28c6d9"/>
+                <stop offset="1" stop-color="#14609b"/>
+              </linearGradient>
+              <path id="dim-plane" d="M6 53 48 32 90 53 48 75Z"/>
+              <g id="dim-node">
+                <circle r="5.5" fill="#fff" stroke="#2084ad" stroke-width="1.5"/>
+                <circle r="2.6" fill="#0bbacf"/>
+              </g>
+            </defs>
+            <use href="#dim-plane" y="10" fill="#e0f3fa" stroke="#a5cddd"/>
+            <use href="#dim-plane" y="5" fill="#c4e9f4" stroke="#75b9d4"/>
+            <use href="#dim-plane" fill="url(#dim-ice)" stroke="#438eb4" stroke-width="1.5"/>
+            <path d="m20 46 42 22m-28-29 42 21M20 60l42-21M34 68l42-22" stroke="#fff" stroke-width="1.3"/>
+            <path d="M12 55q13-1 18-5t13 0q6 4 14 1t15 2l9 4" stroke="#37adcf" stroke-width="3"/>
+            <ellipse cx="48" cy="52" rx="13" ry="6" stroke="#1988ad" stroke-dasharray="3 3"/>
+            <path d="M48 51C44 46 32 34 32 24a16 16 0 1 1 32 0c0 10-12 22-16 27Z" fill="url(#dim-ocean)" stroke="#fff" stroke-width="2"/>
+            <circle cx="48" cy="24" r="6" fill="white"/>
           </svg>
         </article>
 
         <article class="dim-card">
           <div class="dim-copy">
-            <h3><span>02</span>L3 主问题</h3>
+            <h3><button type="button" class="dim-trigger" data-level="L3" data-role="main" aria-haspopup="dialog" aria-controls="dimension-questions" aria-label="查看 L3 主问题 赛题">L3 主问题</button></h3>
             <p>从全局兵力部署与机动趋势推断双方战略意图</p>
             <ul class="pills">
               <li>61 题</li>
               <li>权重 35%</li>
             </ul>
           </div>
-          <svg class="dim-art" viewBox="0 0 110 84" width="110" height="84" aria-hidden="true">
-            <rect x="4" y="4" width="102" height="76" rx="10" fill="#f2f6fa" stroke="#dce6f0"/>
-            <circle cx="55" cy="42" r="24" fill="none" stroke="#9ab5d1" stroke-width="1.3" stroke-dasharray="3 3"/>
-            <circle cx="55" cy="42" r="12" fill="rgba(47,93,140,0.12)" stroke="#0e7490" stroke-width="1.5"/>
-            <path d="M32 54 L55 42 L78 28" fill="none" stroke="#0e7490" stroke-width="1.8" stroke-linecap="round"/>
-            <circle cx="78" cy="28" r="3.5" fill="#b94a4a"/>
+          <svg class="dim-art" viewBox="0 0 96 92" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <circle cx="47" cy="46" r="38" stroke="#a4d0e1" stroke-dasharray="2 5"/>
+            <circle cx="47" cy="46" r="30" fill="url(#dim-ice)" stroke="#398cb5" stroke-width="1.5"/>
+            <g stroke="#69b6d0" stroke-width="1.2" transform="rotate(-22 47 46)">
+              <ellipse cx="47" cy="46" rx="14" ry="30"/>
+              <path d="M17 46h60M47 16v60M21 31q26 10 52 0M21 61q26-10 52 0"/>
+            </g>
+            <path d="M13 70C33 67 26 37 48 42S70 33 81 18" stroke="white" stroke-width="6"/>
+            <path d="M13 70C33 67 26 37 48 42S70 33 81 18" stroke="#117da6" stroke-width="3.5"/>
+            <path d="m69 17 17-6-4 18-5-8Z" fill="#126995" stroke="#126995"/>
+            <use href="#dim-node" x="14" y="70"/>
+            <use href="#dim-node" x="48" y="42"/>
           </svg>
         </article>
 
         <article class="dim-card">
           <div class="dim-copy">
-            <h3><span>03</span>L1 子问题</h3>
+            <h3><button type="button" class="dim-trigger" data-level="L1" data-role="sub" aria-haspopup="dialog" aria-controls="dimension-questions" aria-label="查看 L1 子问题 赛题">L1 子问题</button></h3>
             <p>精准识别截图中的算子属性、标记归属与坐标状态</p>
             <ul class="pills">
               <li>757 题</li>
               <li>权重 15%</li>
             </ul>
           </div>
-          <svg class="dim-art" viewBox="0 0 110 84" width="110" height="84" aria-hidden="true">
-            <rect x="4" y="4" width="102" height="76" rx="10" fill="#f3f7fb" stroke="#e2eaf2"/>
-            <rect x="26" y="24" width="22" height="16" rx="3" fill="#0e7490" fill-opacity="0.14" stroke="#0e7490" stroke-width="1.4"/>
-            <rect x="60" y="42" width="22" height="16" rx="3" fill="#b94a4a" fill-opacity="0.12" stroke="#b94a4a" stroke-width="1.4"/>
-            <circle cx="37" cy="32" r="2.5" fill="#0e7490"/>
-            <circle cx="71" cy="50" r="2.5" fill="#b94a4a"/>
+          <svg class="dim-art" viewBox="0 0 96 92" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <rect x="15" y="15" width="66" height="62" rx="12" fill="#e3f5fb"/>
+            <path d="M9 31V17q0-8 8-8h14M65 9h14q8 0 8 8v14M9 61v14q0 8 8 8h14M65 83h14q8 0 8-8V61" stroke="#216e99" stroke-width="3"/>
+            <g stroke="#fff" stroke-width="1.6">
+              <path d="M48 20 71 32 48 45 25 32Z" fill="#85d8e8"/>
+              <path d="M25 32 48 45v27L25 59Z" fill="url(#dim-ocean)"/>
+              <path d="M71 32 48 45v27L71 59Z" fill="#175e95"/>
+            </g>
+            <path d="m36 26 24 13v11" stroke="#fff" stroke-width="1.5" opacity=".75"/>
+            <path d="M11 50h74" stroke="#25d2da" stroke-opacity=".25" stroke-width="8"/>
+            <path d="M11 50h74" stroke="#13b8cb" stroke-width="2.5"/>
+            <path d="M24 49h48" stroke="#f1ffff" stroke-width="1.5"/>
           </svg>
         </article>
 
         <article class="dim-card">
           <div class="dim-copy">
-            <h3><span>04</span>L2 子问题</h3>
+            <h3><button type="button" class="dim-trigger" data-level="L2" data-role="sub" aria-haspopup="dialog" aria-controls="dimension-questions" aria-label="查看 L2 子问题 赛题">L2 子问题</button></h3>
             <p>基于推演规则判断局部掩蔽、通视与距离约束关系</p>
             <ul class="pills">
               <li>282 题</li>
               <li>权重 15%</li>
             </ul>
           </div>
-          <svg class="dim-art" viewBox="0 0 110 84" width="110" height="84" aria-hidden="true">
-            <rect x="4" y="4" width="102" height="76" rx="10" fill="#f3f7fb" stroke="#e2eaf2"/>
-            <line x1="26" y1="54" x2="84" y2="28" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4 3"/>
-            <polygon points="55,34 64,50 46,50" fill="#cbd5e1" stroke="#475569" stroke-width="1.3"/>
-            <circle cx="26" cy="54" r="4" fill="#0e7490"/>
-            <circle cx="84" cy="28" r="4" fill="#b94a4a"/>
+          <svg class="dim-art" viewBox="0 0 96 92" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <use href="#dim-plane" y="9" fill="#d7edf6" stroke="#8abed6"/>
+            <use href="#dim-plane" y="4" fill="url(#dim-ice)" stroke="#569bbe" stroke-width="1.5"/>
+            <path d="M12 60 35 30l21 31-20 9Z" fill="#78c2d9"/>
+            <path d="m35 30 21 31-20 9Z" fill="#438bb5"/>
+            <path d="M27 63 54 19 83 58 51 74Z" fill="url(#dim-ocean)"/>
+            <path d="M54 19 83 58 51 74Z" fill="#165584"/>
+            <path d="m43 37 11-18 14 19-9-4-6 6-4-6Z" fill="#effbff"/>
+            <path d="M12 55Q39-9 84 47" stroke="#278cae" stroke-width="2" stroke-dasharray="4 4"/>
+            <path d="M12 55v8m72-16v12" stroke="#2f789d" stroke-width="1.5"/>
+            <use href="#dim-node" x="12" y="55"/>
+            <use href="#dim-node" x="84" y="47"/>
           </svg>
         </article>
       </div>
     </section>
 
-    <!-- ==================== LAYER 4: 浅蓝渐变「一站式测评工作台」（替代繁琐多卡） ==================== -->
+    <!-- ==================== LAYER 4: 测评工作台 ==================== -->
     <section id="dataset" class="page workbench-band" aria-labelledby="workbench-title">
       <div class="workbench-head">
-        <div>
-          <h2 id="workbench-title">一站式测评工作台</h2>
-          <p class="wb-flow">题库导入 → 导入方案与核对名单 → 设置并发与策略 → 一键启动测评</p>
-        </div>
+        <h2 id="workbench-title">测评工作台</h2>
         <div class="wb-tabs" role="tablist" aria-label="工作台步骤">
           <button type="button" role="tab" data-wb-tab="wb-data" aria-selected="true"><span class="wb-num">01</span> 题库与截图 <span id="wb-data-badge" class="wb-badge"></span></button>
           <button type="button" role="tab" data-wb-tab="wb-submissions" aria-selected="false"><span class="wb-num">02</span> 方案与名单 <span id="wb-team-badge" class="wb-badge"></span></button>
@@ -441,9 +443,9 @@
       </div>
     </section>
 
-    <!-- ==================== LAYER 5: 监控、榜单与四维画像（对齐对手赛道左右双栏） ==================== -->
-    <section id="analytics" class="page flow-section" aria-labelledby="analytics-title">
-      <h2 id="analytics-title" class="section-title">实时监控、榜单与四维画像</h2>
+    <!-- ==================== LAYER 5: 综合榜单与四维画像 ==================== -->
+    <section id="analytics" class="page flow-section band-section" aria-labelledby="analytics-title">
+      <h2 id="analytics-title" class="section-title">综合榜单与四维画像</h2>
 
       <div id="batch-progress" class="panel" hidden></div>
       <div id="curve-panel" class="panel" hidden></div>
@@ -457,7 +459,6 @@
         <div class="panel board-col">
           <div class="panel-head">
             <h3>综合成绩排行榜</h3>
-            <span class="badge-soft">四维加权</span>
           </div>
           <div id="results-view">
             <div id="competition-exports" class="row exports"></div>
@@ -471,8 +472,8 @@
                 <line x1="12" y1="84" x2="148" y2="84" stroke="#cbd5e1" stroke-width="1.2"/>
               </svg>
               <strong>暂无正式榜单数据</strong>
-              <p>在上方工作台完成数据就绪与参赛配置并启动测评后，自动展示综合排名与分项成绩</p>
-              <a class="pill-btn" href="#workbench">前往配置测评</a>
+              <p>完成正式测评后显示排名和分项成绩。</p>
+              <a class="pill-btn" href="#dataset">配置首批测评</a>
             </div>
           </div>
           <details class="subtle-fold" id="historical-report">
@@ -564,6 +565,30 @@
     <section id="run-detail" class="panel" hidden></section>
     <p class="foot">第五届庙算杯 · 态势感知赛道本地测评平台 · 四维加权评分与隔离执行</p>
   </main>
+
+  <dialog class="dimension-dialog" id="dimension-questions" aria-labelledby="dimension-questions-title">
+    <header class="dimension-dialog-head">
+      <h2 id="dimension-questions-title"></h2>
+      <form method="dialog"><button class="secondary" autofocus>关闭</button></form>
+    </header>
+    <p id="dimension-question-status" role="status"></p>
+    <button id="dimension-question-retry" type="button" class="secondary" hidden>重新加载</button>
+    <div class="dimension-browser" hidden>
+      <div class="dimension-list-pane">
+        <ul id="dimension-question-list" aria-label="赛题列表"></ul>
+        <div class="dimension-pagination">
+          <button id="dimension-question-prev" type="button" class="secondary">上一页</button>
+          <button id="dimension-question-next" type="button" class="secondary">下一页</button>
+        </div>
+      </div>
+      <article class="dimension-question" aria-labelledby="dimension-question-id" tabindex="0">
+        <h3 id="dimension-question-id"></h3>
+        <div class="dimension-prompt"></div>
+        <img class="dimension-image" alt="赛题关联截图" hidden>
+        <p class="dimension-image-message form-help" hidden></p>
+      </article>
+    </div>
+  </dialog>
 
   <dialog id="confirm-dialog" aria-labelledby="confirm-title">
     <h2 id="confirm-title">请确认</h2>

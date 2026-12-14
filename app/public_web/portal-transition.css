@@ -28,7 +28,7 @@
 /* Fade content around navigation without dimming the backdrop or the glow. */
 body.pt-portal-leaving .stage > :is(.masthead, .hero),
 body.pt-portal-leaving .track-col:not(.is-chosen) {
-  animation: pt-content-out 160ms ease-in 60ms both;
+  animation: pt-content-out 110ms ease-out both;
 }
 
 /* When the browser skips the native crossfade, ease in the new content. */
@@ -57,11 +57,12 @@ html.pt-fade-arriving .stage > :is(.masthead, .hero, .track-dock) {
   height: 92px;
   z-index: 9999;
   pointer-events: none;
+  will-change: opacity, transform;
   opacity: 0;
-  transform: translateY(-10px);
+  transform: translate3d(0, -10px, 0);
   transition:
-    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 130ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Soft downward atmospheric light bloom */
@@ -125,14 +126,11 @@ html.pt-fade-arriving .stage > :is(.masthead, .hero, .track-dock) {
     transform 460ms cubic-bezier(0.22, 1, 0.36, 1) 140ms;
 }
 
-/* Subtle tactile highlight on the clicked portal card */
+/* Subtle tactile highlight on the clicked portal card (compositor-only) */
 body.pt-portal-leaving .track-col.is-chosen {
-  transform: scale(1.018);
+  transform: scale(1.015);
   background: rgba(255, 255, 255, 0.12);
-  box-shadow:
-    0 0 0 1.5px var(--track-accent, #38bdf8),
-    0 0 28px color-mix(in srgb, var(--track-accent, #38bdf8) 38%, transparent);
-  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms ease, box-shadow 180ms ease;
+  transition: transform 110ms cubic-bezier(0.23, 1, 0.32, 1), background-color 110ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {

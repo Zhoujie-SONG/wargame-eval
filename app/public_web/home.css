@@ -11,8 +11,7 @@
   --accent-strategy: #f87171;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --font-sans: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", SimSun, serif;
+  --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Consolas, monospace;
 }
 
@@ -64,8 +63,21 @@ a { color: inherit; text-decoration: none; }
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: url("/assets/bg-final.png") center 58% / cover no-repeat;
+  background: url("/assets/portal-4k.webp") center 58% / cover no-repeat;
   transform: scale(1.003);
+}
+
+.stage-bg video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 58%;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+.stage-bg video.is-playing { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .stage-bg video { display: none; }
 }
 
 .stage-scrim {
@@ -132,25 +144,24 @@ a { color: inherit; text-decoration: none; }
   display: grid;
   justify-items: center;
   gap: clamp(6px, 1.2vh, 14px);
-  font-family: var(--font-serif);
   line-height: 1.12;
 }
 
 .hero-edition {
   font-size: clamp(16px, 1.7vw, 24px);
   font-weight: 500;
-  letter-spacing: 0.42em;
-  padding-inline-start: 0.42em;
+  letter-spacing: 0.28em;
+  padding-inline-start: 0.28em;
   color: #c7d6e8;
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.65);
   animation: hero-rise 620ms var(--ease-out) both;
 }
 
 .hero-name {
-  font-size: clamp(62px, 8.4vw, 122px);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  padding-inline-start: 0.14em;
+  font-size: clamp(62px, 8.4vw, 126px);
+  font-weight: 680;
+  letter-spacing: 0.015em;
+  padding-inline-start: 0.015em;
   color: var(--ink);
   text-shadow: 0 8px 26px rgba(0, 0, 0, 0.54), 0 0 44px rgba(168, 205, 246, 0.24);
   animation: hero-rise 820ms var(--ease-out) 90ms both;
@@ -174,11 +185,11 @@ a { color: inherit; text-decoration: none; }
 
 .hero-sub {
   margin: clamp(12px, 2vh, 20px) 0 0;
-  font-size: clamp(15px, 1.55vw, 22px);
+  font-size: clamp(15px, 1.72vw, 25px);
   font-weight: 500;
   line-height: 1.5;
-  letter-spacing: 0.26em;
-  padding-inline-start: 0.26em;
+  letter-spacing: 0.13em;
+  padding-inline-start: 0.13em;
   color: #e2edf8;
   text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
   animation: hero-rise 660ms var(--ease-out) 240ms both;
@@ -243,10 +254,9 @@ a { color: inherit; text-decoration: none; }
   display: inline-flex;
   align-items: center;
   gap: 18px;
-  font-family: var(--font-serif);
   font-size: clamp(16px, 1.35vw, 19px);
-  letter-spacing: 0.34em;
-  padding-left: 0.34em;
+  letter-spacing: 0.18em;
+  padding-left: 0.18em;
   color: rgba(226, 232, 240, 0.78);
   text-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
   animation: hero-rise 620ms var(--ease-out) 840ms both;
@@ -257,28 +267,38 @@ a { color: inherit; text-decoration: none; }
   height: 3px;
   border-radius: 50%;
   background: rgba(226, 232, 240, 0.55);
-  margin-left: -0.34em;
+  margin-left: -0.18em;
 }
 
 /* ============================================================
    Centered Translucent Frosted Console + Cursor-Following Glow
    ============================================================ */
 .track-dock {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   width: min(1020px, calc(100% - 48px));
   margin: 0 auto clamp(28px, 4.8vh, 52px);
   padding: 8px;
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.065);
-  border: 1px solid rgba(255, 255, 255, 0.20);
+  border-radius: 64px;
+}
+
+.track-dock-glass {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: rgb(11 23 37 / 22%);
+  border: 1px solid rgb(226 246 255 / 26%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgb(255 255 255 / 36%),
+    inset 0 -1px 0 rgb(223 245 255 / 12%),
     0 20px 52px rgba(0, 0, 0, 0.32);
-  backdrop-filter: blur(22px) saturate(1.55);
-  -webkit-backdrop-filter: blur(22px) saturate(1.55);
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
 }
 
 .track-col {
@@ -291,7 +311,7 @@ a { color: inherit; text-decoration: none; }
   justify-content: space-between;
   gap: 16px;
   padding: 24px 28px;
-  border-radius: 17px;
+  border-radius: 54px;
   background: rgba(255, 255, 255, 0.025);
   border: 1px solid rgba(255, 255, 255, 0.10);
   overflow: hidden;
@@ -422,8 +442,13 @@ a { color: inherit; text-decoration: none; }
 
 @media (max-width: 860px) {
   .edition { display: none; }
-  .track-dock { grid-template-columns: 1fr; }
+  .track-dock { grid-template-columns: 1fr; border-radius: 28px; }
+  .track-col { border-radius: 20px; }
   .track-dock:has(.track-col:hover) .track-col:not(:hover) { opacity: 1; }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .track-dock-glass { background: #102033; backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
