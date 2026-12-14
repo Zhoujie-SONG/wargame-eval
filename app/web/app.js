@@ -263,8 +263,8 @@ action(async()=>{
   else highlightNav('overview');
 })();
 
-// Cursor-following luminous glass glow (1:1 instant Portal Dock tracking, zero lag)
-document.querySelectorAll('.dim-card, .progress-band, .wb-card, .ready-bar, .board-col, .portrait-col, .btn-hero-solid, .btn-hero-ghost').forEach(el=>{
+// Keep the banner buttons' existing cursor highlight.
+document.querySelectorAll('.btn-hero-solid, .btn-hero-ghost').forEach(el=>{
   const track=ev=>{
     const r=el.getBoundingClientRect();
     el.style.setProperty('--mx',(ev.clientX-r.left)+'px');
@@ -273,9 +273,3 @@ document.querySelectorAll('.dim-card, .progress-band, .wb-card, .ready-bar, .boa
   el.addEventListener('pointerenter',track);
   el.addEventListener('pointermove',track);
 });
-
-// Dark mode toggle
-function currentTheme(){const t=document.documentElement.dataset.theme;return t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
-function syncChartTheme(){const th=currentTheme();document.querySelectorAll('img.competition-chart[src*="/charts/"],[data-png]').forEach(n=>{const k=n.tagName==='IMG'?'src':'data-png';const u=new URL(n.getAttribute(k),location.href);u.searchParams.set('theme',th);n.setAttribute(k,u.pathname+u.search)})}
-(function(){try{const saved=localStorage.getItem('theme');if(saved==='dark'||saved==='light')document.documentElement.dataset.theme=saved}catch(_){}
-  const btn=document.getElementById('theme-toggle');if(btn)btn.onclick=()=>{const next=currentTheme()==='dark'?'light':'dark';document.documentElement.dataset.theme=next;try{localStorage.setItem('theme',next)}catch(_){}syncChartTheme()}})();
