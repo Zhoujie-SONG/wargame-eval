@@ -1,56 +1,156 @@
 import * as THREE from './vendor/three.module.min.js';
 
-// Draw the two diagrams once in local plate coordinates.
-function diagram(profile) {
+// Build a centered rounded-rectangle 2D shape for extruded slabs & crisp rims.
+function roundedRectShape(w, h, r) {
+  const s = new THREE.Shape();
+  const x = -w / 2;
+  const y = -h / 2;
+  s.moveTo(x + r, y);
+  s.lineTo(x + w - r, y);
+  s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r);
+  s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h);
+  s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r);
+  s.quadraticCurveTo(x, y, x + r, y);
+  return s;
+}
+
+// Draw high-resolution tactical diagrams (1536px) in local plate coordinates.
+function diagram(profile, maxAnisotropy) {
+  const S = 1536;
+  const half = S / 2;
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 1024;
+  canvas.width = canvas.height = S;
   const ctx = canvas.getContext('2d');
-  ctx.translate(512, 512);
+  ctx.translate(half, half);
   ctx.rotate(Math.PI / 4);
-  const polar = (r, i) => [r * Math.cos(i * Math.PI / 3), r * Math.sin(i * Math.PI / 3)];
-  function path(points, width, alpha, fill = false) {
+  const k = S / 1024;
+  const polar = (r, i) => [r * k * Math.cos(i * Math.PI / 3), r * k * Math.sin(i * Math.PI / 3)];
+
+  function drawPath(points, width, alpha, opts = {}) {
+    ctx.save();
     ctx.beginPath();
-    points.forEach(([x,y]) => ctx.lineTo(x,y));
-    if (fill) {
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(92,255,234,.23)';
+    points.forEach(([x, y], idx) => (idx ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    if (opts.close) ctx.closePath();
+    if (opts.fill) {
+      ctx.fillStyle = opts.fill;
       ctx.fill();
     }
-    ctx.strokeStyle = 'rgba(255,255,255,' + alpha + ')';
-    ctx.lineWidth = width;
+    if (opts.dash) ctx.setLineDash(opts.dash);
+    ctx.strokeStyle = opts.color || `rgba(255,255,255,${alpha})`;
+    ctx.lineWidth = width * k;
     ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
     ctx.stroke();
+    ctx.restore();
   }
-  const nodes = profile
-    ? [410,305,430,345,274,378].map(polar)
-    : [[-476,74],[-243,-62],[-206,-274],[-67,-465],[-32,142],[202,-28],[388,143],[60,382],[-64,-213],[406,-192]];
-  if (profile) {
-    for (let i=0; i<6; i++) {
-      path([[0,0],polar(473,i)],2,.55);
-      path(Array.from({length:7},(_,j)=>polar(79*(i+1),j)),2,.55);
-    }
-    path(nodes,6,1,true);
-  } else {
-    for (const branch of [[1,2,3],[1,4,5,6],[4,7]]) path(branch.map(i=>nodes[i]),4,.55);
-    path([0,1,8,5,9].map(i=>nodes[i]),7,1);
-  }
-  for (const [x,y] of nodes) {
-    const glow = ctx.createRadialGradient(x,y,0,x,y,90);
-    glow.addColorStop(0,'#ffffffa0');
-    glow.addColorStop(1,'#fff0');
-    ctx.fillStyle=glow;
-    ctx.fillRect(x-90,y-90,180,180);
+
+  function drawArrow(a, b, alpha) {
+    const mx = (a[0] + b[0]) * 0.5;
+    const my = (a[1] + b[1]) * 0.5;
+    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    const len = 14 * k;
+    ctx.save();
+    ctx.translate(mx, my);
+    ctx.rotate(ang);
     ctx.beginPath();
-    ctx.arc(x,y,29,0,Math.PI*2);
-    ctx.strokeStyle='#fff';
-    ctx.lineWidth=4;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(x,y,13,0,Math.PI*2);
-    ctx.fillStyle='#fff';
+    ctx.moveTo(len * 0.6, 0);
+    ctx.lineTo(-len * 0.5, -len * 0.48);
+    ctx.lineTo(-len * 0.5, len * 0.48);
+    ctx.closePath();
+    ctx.fillStyle = `rgba(255,255,255,${alpha})`;
     ctx.fill();
+    ctx.restore();
   }
-  return new THREE.CanvasTexture(canvas);
+
+  const nodes = profile
+    ? [410, 305, 430, 345, 274, 378].map(polar)
+    : [
+        [-430, 70], [-224, -56], [-192, -254], [-64, -424],
+        [-28, 134], [192, -24], [362, 134], [58, 356],
+        [-60, -198], [380, -178],
+      ].map(([x, y]) => [x * k, y * k]);
+
+  if (profile) {
+    // Precision radial calibration ring + degree ticks
+    const outerR = 472 * k;
+    for (let deg = 0; deg < 360; deg += 15) {
+      const a = deg * Math.PI / 180;
+      const r0 = outerR + (deg % 60 === 0 ? -10 : 0) * k;
+      const r1 = outerR + (deg % 60 === 0 ? 14 : 7) * k;
+      drawPath([[Math.cos(a) * r0, Math.sin(a) * r0], [Math.cos(a) * r1, Math.sin(a) * r1]], deg % 60 === 0 ? 2.2 : 1.2, deg % 60 === 0 ? 0.65 : 0.28);
+    }
+    // Concentric hexagonal radar rings & spokes
+    for (let i = 0; i < 6; i++) {
+      drawPath([[0, 0], polar(472, i)], 1.8, 0.45);
+      const ring = Array.from({ length: 7 }, (_, j) => polar(78.6 * (i + 1), j));
+      drawPath(ring, i === 5 ? 2.4 : 1.5, i === 5 ? 0.62 : 0.34, i % 2 === 1 ? { dash: [8 * k, 8 * k] } : {});
+    }
+    // Secondary baseline ghost profile (dashed comparison)
+    const baseline = [310, 355, 290, 265, 340, 295].map(polar);
+    drawPath(baseline, 2.5, 0.55, { close: true, dash: [10 * k, 8 * k], fill: 'rgba(255,255,255,0.06)' });
+    // Primary capability profile with radial gradient fill
+    const grad = ctx.createRadialGradient(0, 0, 20 * k, 0, 0, 440 * k);
+    grad.addColorStop(0, 'rgba(130,255,238,0.42)');
+    grad.addColorStop(1, 'rgba(32,216,184,0.14)');
+    drawPath(nodes, 5.5, 0.98, { close: true, fill: grad });
+  } else {
+    // Fine tactical coordinate reticle lines
+    for (let t = -440; t <= 440; t += 110) {
+      drawPath([[t * k, -460 * k], [t * k, 460 * k]], 1.0, 0.14);
+      drawPath([[-460 * k, t * k], [460 * k, t * k]], 1.0, 0.14);
+    }
+    // Secondary explored & pruned branches
+    for (const branch of [[1, 2, 3], [1, 4, 5, 6], [4, 7]]) {
+      drawPath(branch.map((i) => nodes[i]), 3.2, 0.46, { dash: [12 * k, 8 * k] });
+    }
+    // Optimal principal decision path with glow & directional chevrons
+    const best = [0, 1, 8, 5, 9].map((i) => nodes[i]);
+    drawPath(best, 14, 0.22);
+    drawPath(best, 5.8, 0.98);
+    for (let i = 0; i < best.length - 1; i++) {
+      drawArrow(best[i], best[i + 1], 0.92);
+    }
+  }
+
+  // Crisp precision nodes with concentric rings
+  nodes.forEach(([x, y], idx) => {
+    const isHero = !profile && idx === 9;
+    const glowR = (isHero ? 115 : 78) * k;
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, glowR);
+    glow.addColorStop(0, isHero ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.62)');
+    glow.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - glowR, y - glowR, glowR * 2, glowR * 2);
+
+    if (isHero) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, 46 * k, 0, Math.PI * 2);
+      ctx.setLineDash([10 * k, 8 * k]);
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.lineWidth = 2.6 * k;
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.beginPath();
+    ctx.arc(x, y, (isHero ? 30 : 23) * k, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+    ctx.lineWidth = 3.2 * k;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(x, y, (isHero ? 13 : 10) * k, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+  });
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.anisotropy = Math.min(8, maxAnisotropy || 4);
+  tex.needsUpdate = true;
+  return tex;
 }
 
 const vertex = `
@@ -58,20 +158,29 @@ uniform float relief;
 varying vec2 coord;
 varying float altitude;
 varying vec3 local;
-float hill(vec2 p, vec2 c, vec2 span) {
-  vec2 d=(p-c)/span;
-  return exp(-dot(d,d));
+float sdRoundedBox(vec2 p, vec2 b, float r) {
+  vec2 q = abs(p) - b + r;
+  return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
 }
-void main(){
-  coord=uv;
-  local=position;
-  vec2 p=uv-.5;
-  vec2 q=p+.024*sin(23.*p.yx)+.013*cos(43.*p);
-  altitude=(hill(q,vec2(-.2,.13),vec2(.19,.25))+.68*hill(q,vec2(.2,-.12),vec2(.16,.2))
-    +.43*hill(q,vec2(.24,.27),vec2(.135,.2)))*smoothstep(.0,.12,.5-max(abs(p.x),abs(p.y)));
-  vec3 v=position;
-  v.z+=altitude*relief;
-  gl_Position=projectionMatrix*modelViewMatrix*vec4(v,1.);
+float hill(vec2 p, vec2 c, vec2 span) {
+  vec2 d = (p - c) / span;
+  return exp(-dot(d, d));
+}
+void main() {
+  coord = uv;
+  local = position;
+  vec2 p = uv - 0.5;
+  float sd = sdRoundedBox(p, vec2(0.5), 0.076);
+  float inside = smoothstep(0.0, 0.115, -sd);
+  vec2 q = p + 0.022 * sin(22.0 * p.yx) + 0.011 * cos(42.0 * p) + 0.005 * sin(68.0 * p.xy);
+  float h = hill(q, vec2(-0.19, 0.13), vec2(0.18, 0.24))
+          + 0.72 * hill(q, vec2(0.19, -0.12), vec2(0.16, 0.20))
+          + 0.46 * hill(q, vec2(0.22, 0.25), vec2(0.13, 0.19))
+          + 0.30 * hill(q, vec2(-0.22, -0.22), vec2(0.15, 0.14));
+  altitude = h * inside;
+  vec3 v = position;
+  v.z += altitude * relief;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(v, 1.0);
 }`;
 
 const fragment = `
@@ -81,105 +190,214 @@ uniform sampler2D graphic;
 varying vec2 coord;
 varying float altitude;
 varying vec3 local;
-float hexEdge(vec2 uv) {
-  vec2 cell=vec2(1.,1.73205);
-  vec2 a=mod(uv,cell)-cell*.5;
-  vec2 b=mod(uv-cell*.5,cell)-cell*.5;
-  vec2 v=abs(dot(a,a)<dot(b,b)?a:b);
-  float d=.5-max(v.x,dot(v,vec2(.5,.866025)));
-  return 1.-smoothstep(0.,max(fwidth(d),.012),d);
+
+float sdRoundedBox(vec2 p, vec2 b, float r) {
+  vec2 q = abs(p) - b + r;
+  return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
 }
-void main(){
-  vec2 p=coord-.5;
-  float edge=.5-max(abs(p.x),abs(p.y));
-  float rim=1.-smoothstep(.001,.006,edge);
-  float glint=exp(-abs(p.x+p.y-.4)*9.);
-  float sweep=exp(-abs(p.x-p.y-scan)*11.);
-  float grid=hexEdge(coord*16.);
-  vec3 color=tone*(.32+.20*glint+.33*sweep+.12*grid+.20*(.5-p.y));
-  if(relief>0.){
-    float level=altitude*18.;
-    float line=1.-smoothstep(0.,max(.03,fwidth(level)*1.2),abs(fract(level+.5)-.5));
-    vec3 n=normalize(cross(dFdx(local+vec3(0.,0.,altitude*relief)),dFdy(local+vec3(0.,0.,altitude*relief))));
-    color+=tone*(.32*altitude+.16*n.x+.15*grid)+vec3(.24,.46,.67)*line*smoothstep(.02,.15,altitude);
-    float a=length((p-vec2(-.18,.13))*vec2(1.,1.));
-    float b=length(p-vec2(.19,-.12));
-    float r=min(a,b);
-    color+=(a<b ? vec3(1.,.4,.17):vec3(.43,.95,1.))*
-      (1.6*exp(-r*32.)+exp(-abs(r-.054)*240.)+.5*exp(-abs(r-.086)*260.));
+
+float hexEdge(vec2 uv) {
+  vec2 cell = vec2(1.0, 1.73205);
+  vec2 a = mod(uv, cell) - cell * 0.5;
+  vec2 b = mod(uv - cell * 0.5, cell) - cell * 0.5;
+  vec2 v = abs(dot(a, a) < dot(b, b) ? a : b);
+  float d = 0.5 - max(v.x, dot(v, vec2(0.5, 0.866025)));
+  return 1.0 - smoothstep(0.0, max(fwidth(d) * 1.15, 0.011), d);
+}
+
+void main() {
+  vec2 p = coord - 0.5;
+  float sd = sdRoundedBox(p, vec2(0.5), 0.076);
+  float aa = max(fwidth(sd) * 1.2, 0.0018);
+  float mask = 1.0 - smoothstep(-aa, aa, sd);
+  if (mask < 0.002) discard;
+
+  float edge = max(0.0, -sd);
+  float rim = 1.0 - smoothstep(0.001, 0.0075, edge);
+  float innerBevel = smoothstep(0.006, 0.016, edge) * (1.0 - smoothstep(0.016, 0.026, edge));
+  float glint = exp(-abs(p.x + p.y - 0.36) * 8.5);
+  float sweep = exp(-abs(p.x - p.y - scan) * 11.5);
+  float gridFine = hexEdge(coord * 18.0);
+  float gridMacro = hexEdge(coord * 6.0);
+
+  vec3 color = tone * (0.30 + 0.19 * glint + 0.30 * sweep + 0.11 * gridFine + 0.06 * gridMacro + 0.18 * (0.5 - p.y));
+
+  if (relief > 0.0) {
+    // Major & minor topographic contour lines
+    float level = altitude * 22.0;
+    float minorLine = 1.0 - smoothstep(0.0, max(0.028, fwidth(level) * 1.25), abs(fract(level + 0.5) - 0.5));
+    float majorLevel = altitude * 5.5;
+    float majorLine = 1.0 - smoothstep(0.0, max(0.026, fwidth(majorLevel) * 1.35), abs(fract(majorLevel + 0.5) - 0.5));
+
+    // Directional lighting + Fresnel sheen from terrain normal
+    vec3 pos3 = local + vec3(0.0, 0.0, altitude * relief);
+    vec3 n = normalize(cross(dFdx(pos3), dFdy(pos3)));
+    float diff = clamp(dot(n, normalize(vec3(0.55, 0.35, 0.76))), 0.0, 1.0);
+    float spec = pow(clamp(dot(n, normalize(vec3(0.35, 0.45, 0.82))), 0.0, 1.0), 14.0);
+
+    color += tone * (0.30 * altitude + 0.20 * diff + 0.12 * gridFine) + vec3(0.65, 0.90, 1.0) * spec * 0.22;
+    float elevMask = smoothstep(0.02, 0.14, altitude);
+    color += vec3(0.26, 0.54, 0.78) * minorLine * 0.55 * elevMask;
+    color += vec3(0.62, 0.88, 1.0) * majorLine * 0.85 * elevMask;
+
+    // Tactical engagement trajectory arc between red & blue hubs
+    vec2 pa = vec2(-0.18, 0.13);
+    vec2 pb = vec2(0.19, -0.12);
+    vec2 ab = pb - pa;
+    float t = clamp(dot(p - pa, ab) / dot(ab, ab), 0.0, 1.0);
+    vec2 curvePt = mix(pa, pb, t) + vec2(0.055, 0.075) * sin(t * 3.14159);
+    float arcDist = length(p - curvePt);
+    float dash = smoothstep(0.35, 0.55, sin(t * 42.0));
+    float arc = (1.0 - smoothstep(0.0015, 0.0055, arcDist)) * (0.45 + 0.55 * dash);
+    color += mix(vec3(1.0, 0.48, 0.25), vec3(0.45, 0.95, 1.0), t) * arc * 0.95;
+
+    // Red & Blue force beacons with crisp concentric tactical rings
+    float a = length(p - pa);
+    float b = length(p - pb);
+    float r = min(a, b);
+    vec3 beaconCol = a < b ? vec3(1.0, 0.42, 0.22) : vec3(0.42, 0.94, 1.0);
+    color += beaconCol * (
+      1.65 * exp(-r * 34.0) +
+      0.95 * exp(-abs(r - 0.048) * 260.0) +
+      0.55 * exp(-abs(r - 0.082) * 260.0)
+    );
   } else {
-    color+=mix(tone,vec3(1.),.7)*texture2D(graphic,coord).a;
+    vec4 g = texture2D(graphic, coord);
+    color += mix(tone, vec3(1.0), 0.76) * g.a;
   }
-  color+=rim*(.5+.42*glint)+.13*exp(-edge*35.);
-  gl_FragColor=vec4(color,opacity*(.91+.09*rim));
+
+  // Crisp glass rim & inner bevel highlight
+  color += rim * (0.58 + 0.45 * glint) + innerBevel * 0.16 + 0.12 * exp(-edge * 34.0);
+  gl_FragColor = vec4(color, opacity * mask * (0.92 + 0.08 * rim));
 }`;
 
 export function createBoard(host) {
-  const renderer=new THREE.WebGLRenderer({alpha:true, antialias:false, powerPreference:'low-power'});
-  const scene=new THREE.Scene();
-  const camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,20);
-  camera.position.z=5;
-  const diagrams=[diagram(false),diagram(true)];
-  const plates=[[.2,.65,1.],[1.,.37,.27],[.12,.91,.77]].map((rgb,i)=>{
-    const group=new THREE.Group();
-    const material=new THREE.ShaderMaterial({
-      transparent:true,depthWrite:false,vertexShader:vertex,fragmentShader:fragment,
-      uniforms:{
-        tone:{value:new THREE.Vector3(...rgb)},opacity:{value:0},scan:{value:0},
-        relief:{value:i?0:.16},graphic:{value:diagrams[i===2?1:0]},
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 20);
+  camera.position.z = 5;
+
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  const diagrams = [diagram(false, maxAniso), diagram(true, maxAniso)];
+
+  const W = 1.26;
+  const R = 0.096;
+  const slabShape = roundedRectShape(W, W, R);
+  const sideGeo = new THREE.ExtrudeGeometry(slabShape, {
+    depth: 0.032,
+    bevelEnabled: true,
+    bevelThickness: 0.005,
+    bevelSize: 0.005,
+    bevelSegments: 3,
+    curveSegments: 24,
+  });
+  sideGeo.translate(0, 0, -0.036);
+
+  const rimPts = slabShape.getSpacedPoints(128).map((pt) => new THREE.Vector3(pt.x, pt.y, 0));
+  const rimGeo = new THREE.BufferGeometry().setFromPoints(rimPts);
+
+  const plates = [
+    [0.20, 0.66, 1.00],
+    [1.00, 0.38, 0.28],
+    [0.12, 0.90, 0.76],
+  ].map((rgb, i) => {
+    const group = new THREE.Group();
+    const material = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      vertexShader: vertex,
+      fragmentShader: fragment,
+      uniforms: {
+        tone: { value: new THREE.Vector3(...rgb) },
+        opacity: { value: 0 },
+        scan: { value: 0 },
+        relief: { value: i ? 0 : 0.16 },
+        graphic: { value: diagrams[i === 2 ? 1 : 0] },
       },
     });
-    const face=new THREE.Mesh(new THREE.PlaneGeometry(1.26,1.26,i?1:96,i?1:96),material);
-    const side=new THREE.Mesh(new THREE.BoxGeometry(1.26,1.26,.037),new THREE.MeshBasicMaterial({
-      transparent:true,depthWrite:false,color:new THREE.Color(...rgb),opacity:0,
-    }));
-    side.position.z=-.02;
-    const rim=new THREE.LineSegments(new THREE.EdgesGeometry(side.geometry),new THREE.LineBasicMaterial({
-      color:0xbceaff,transparent:true,depthWrite:false,
-    }));
-    rim.position.z=side.position.z;
-    group.add(side,rim,face);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(W, W, i ? 1 : 128, i ? 1 : 128), material);
+    face.position.z = 0.002;
+
+    const side = new THREE.Mesh(
+      sideGeo,
+      new THREE.MeshBasicMaterial({
+        transparent: true,
+        depthWrite: false,
+        color: new THREE.Color(...rgb),
+        opacity: 0,
+      }),
+    );
+
+    const rimTop = new THREE.LineLoop(
+      rimGeo,
+      new THREE.LineBasicMaterial({
+        color: i === 1 ? 0xffd2c4 : i === 2 ? 0xc2fff0 : 0xc6ecff,
+        transparent: true,
+        depthWrite: false,
+      }),
+    );
+    rimTop.position.z = 0.003;
+
+    const rimBottom = new THREE.LineLoop(
+      rimGeo,
+      new THREE.LineBasicMaterial({
+        color: new THREE.Color(...rgb),
+        transparent: true,
+        depthWrite: false,
+      }),
+    );
+    rimBottom.position.z = -0.038;
+
+    group.add(side, rimBottom, rimTop, face);
     scene.add(group);
-    return {group,material,side,rim,face};
+    return { group, material, side, rimTop, rimBottom, face };
   });
-  const canvas=renderer.domElement;
-  const fallback=()=>host.classList.remove('is-3d');
-  canvas.addEventListener('webglcontextlost',fallback);
+
+  const canvas = renderer.domElement;
+  const fallback = () => host.classList.remove('is-3d');
+  canvas.addEventListener('webglcontextlost', fallback);
   host.append(canvas);
-  let last=-1;
-  const clamp=x=>Math.max(0,Math.min(1,x));
-  const smooth=x=>clamp(x)**2*(3-2*clamp(x));
-  return (p,width)=>{
-    const size=Math.min(1180,Math.round(width*Math.max(1.25,devicePixelRatio)));
-    if (canvas.width!==size) {
-      renderer.setSize(size,size,false);
-      last=-1;
+
+  let last = -1;
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const smooth = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x));
+
+  return (p, width) => {
+    const size = Math.min(1440, Math.round(width * Math.max(1.5, devicePixelRatio)));
+    if (canvas.width !== size) {
+      renderer.setSize(size, size, false);
+      last = -1;
     }
     if (renderer.getContext().isContextLost()) return;
-    if (p===last && host.classList.contains('is-3d')) return;
-    last=p;
-    const lift=smooth((p-.18)/.62);
-    const split=smooth((p-.45)/.5);
-    plates.forEach(({group,material,side,rim,face},i)=>{
-      const d=i+1-p;
-      const weight=smooth(1-Math.abs(d));
-      const strength=i===0?1-split+split*weight:weight;
-      const alpha=(.21+.79*strength)*(i?split:1);
-      const offset=Math.sign(d)*(smooth(Math.abs(d))*.395+.18*Math.max(0,Math.abs(d)-1));
-      group.position.y=-offset*split;
-      group.rotation.set(-1.29+.24*lift,0,.29+.495*lift);
-      group.scale.setScalar(.895+.105*strength);
-      material.uniforms.opacity.value=alpha;
-      material.uniforms.scan.value=2.7*(p-.48)-i*2.7;
-      material.uniforms.relief.value=i?0:.195-.05*lift;
-      side.material.opacity=alpha*.46;
-      rim.material.opacity=alpha*.86;
+    if (p === last && host.classList.contains('is-3d')) return;
+    last = p;
+
+    const lift = smooth((p - 0.18) / 0.62);
+    const split = smooth((p - 0.45) / 0.5);
+
+    plates.forEach(({ group, material, side, rimTop, rimBottom, face }, i) => {
+      const d = i + 1 - p;
+      const weight = smooth(1 - Math.abs(d));
+      const strength = i === 0 ? 1 - split + split * weight : weight;
+      const alpha = (0.21 + 0.79 * strength) * (i ? split : 1);
+      const offset = Math.sign(d) * (smooth(Math.abs(d)) * 0.395 + 0.18 * Math.max(0, Math.abs(d) - 1));
+      group.position.y = -offset * split;
+      group.rotation.set(-1.29 + 0.24 * lift, 0, 0.29 + 0.495 * lift);
+      group.scale.setScalar(0.895 + 0.105 * strength);
+      material.uniforms.opacity.value = alpha;
+      material.uniforms.scan.value = 2.7 * (p - 0.48) - i * 2.7;
+      material.uniforms.relief.value = i ? 0 : 0.195 - 0.05 * lift;
+      side.material.opacity = alpha * 0.38;
+      rimTop.material.opacity = alpha * 0.92;
+      rimBottom.material.opacity = alpha * 0.42;
       // Fixed back-to-front order keeps the sheets continuous at crossings.
-      side.renderOrder=(2-i)*3;
-      rim.renderOrder=side.renderOrder+1;
-      face.renderOrder=side.renderOrder+2;
+      side.renderOrder = (2 - i) * 4;
+      rimBottom.renderOrder = side.renderOrder + 1;
+      face.renderOrder = side.renderOrder + 2;
+      rimTop.renderOrder = side.renderOrder + 3;
     });
-    renderer.render(scene,camera);
+
+    renderer.render(scene, camera);
     host.classList.add('is-3d');
   };
 }
