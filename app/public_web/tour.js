@@ -128,6 +128,7 @@
     return pool;
   });
   let stops, pending, current = -1;
+  let smoothY = scrollY;
   function measure() {
     boardWidth = art.clientWidth;
     // Match the artwork to each chapter as its center passes the viewport center.
@@ -139,7 +140,14 @@
   }
   function draw() {
     pending = 0;
-    const y = scrollY;
+    const targetY = scrollY;
+    if (reduce.matches || Math.abs(targetY - smoothY) < 0.4) {
+      smoothY = targetY;
+    } else {
+      smoothY += (targetY - smoothY) * 0.14;
+      pending = requestAnimationFrame(draw);
+    }
+    const y = smoothY;
     const step = y >= stops[2] ? 2 : y >= stops[1] ? 1 : 0;
     const progress = clamp((y - stops[step]) / (stops[step+1] - stops[step]));
     // Give the featured plate a short still interval while the text passes
@@ -157,26 +165,26 @@
     }
     const cinematic = desktop.matches;
     const ramp = (start,end) => ease(clamp((p-start)/(end-start)));
-    const exit = cinematic ? ramp(0,.24) : 0;
-    const lift = ramp(.19,.83);
-    const enter = cinematic ? ramp(.16,.53) : ease(clamp(p));
-    const sweep = cinematic ? ramp(.05,.57) : 0;
-    const away = cinematic && p >= .23;
+    const exit = cinematic ? ramp(0,.30) : 0;
+    const lift = ramp(.24,.88);
+    const enter = cinematic ? ramp(.22,.64) : ease(clamp(p));
+    const sweep = cinematic ? ramp(.06,.56) : 0;
+    const away = cinematic && p >= .28;
     if (stage.inert !== away) stage.inert = away;
-    mesh.style.opacity = cinematic ? .9*ramp(.06,.26)*(1-ramp(.30,.55)) : 0;
+    mesh.style.opacity = cinematic ? .36*ramp(.05,.28)*(1-ramp(.34,.62)) : 0;
     hero.style.opacity = masthead.style.opacity = 1-exit;
-    hero.style.translate = cinematic ? '0 ' + (-exit*9) + 'vh' : '';
-    dock.style.opacity = 1-ramp(.02,.21)*Number(cinematic);
-    dock.style.translate = cinematic ? '0 ' + (exit*6) + 'vh' : '';
-    cue.style.opacity = 1-ramp(0,.12);
-    bridge.style.opacity = 4*sweep*(1-sweep);
-    bridge.style.transform = `translate3d(0,${-56*sweep}vh,0) scaleX(${.15+1.65*sweep})`;
-    backdrop.style.transform = cinematic ? 'scale(' + (1.003+.21*ramp(0,.74)) + ')' : '';
-    scene.style.opacity = cinematic ? ramp(.13,.58) : ramp(.3,.95);
-    art.style.translate = cinematic ? `${-22*(1-lift)}vw ${13*(1-lift)}vh` : '';
-    art.style.transform = cinematic ? `translate(-50%, -50%) scale(${1+.54*(1-lift)})` : '';
-    art.style.opacity = cinematic ? ramp(.16,.42) : 1;
-    if (cinematic && renderBoard && p > .16) renderBoard(p,boardWidth);
+    hero.style.translate = cinematic ? '0 ' + (-exit*7) + 'vh' : '';
+    dock.style.opacity = 1-ramp(.02,.26)*Number(cinematic);
+    dock.style.translate = cinematic ? '0 ' + (exit*5) + 'vh' : '';
+    cue.style.opacity = 1-ramp(0,.16);
+    bridge.style.opacity = 1.1*sweep*(1-sweep);
+    bridge.style.transform = `translate3d(0,${-44*sweep}vh,0) scaleX(${.3+1.1*sweep})`;
+    backdrop.style.transform = cinematic ? 'scale(' + (1.003+.16*ramp(0,.82)) + ')' : '';
+    scene.style.opacity = cinematic ? ramp(.06,.60) : ramp(.28,.92);
+    art.style.translate = cinematic ? `${-11*(1-lift)}vw ${6*(1-lift)}vh` : '';
+    art.style.transform = cinematic ? `translate(-50%, -50%) scale(${1+.20*(1-lift)})` : '';
+    art.style.opacity = cinematic ? ramp(.22,.54) : 1;
+    if (cinematic && renderBoard && p > .18) renderBoard(p,boardWidth);
     if (!cinematic) art.classList.remove('is-3d');
     layers.forEach((layer,i) => {
       const distance = i + 1 - p;

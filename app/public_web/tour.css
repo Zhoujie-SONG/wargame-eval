@@ -190,13 +190,12 @@ body { height: auto; background: #03060b; }
 .tour-cue:hover svg { color: #9ce6ff; }
 .tour-bridge {
   position: fixed;
-  inset: auto 0 -23vh;
-  height: 54vh;
+  inset: auto 0 -20vh;
+  height: 48vh;
   opacity: 0;
   background:
-    radial-gradient(ellipse 32% 1% at center, #ebfaffb0, transparent),
-    radial-gradient(ellipse 36% 16%, #6acbff6b, transparent),
-    radial-gradient(ellipse closest-side, #257fff63, transparent);
+    radial-gradient(ellipse 42% 24%, rgba(106, 203, 255, 0.22), transparent 72%),
+    radial-gradient(ellipse closest-side, rgba(37, 127, 255, 0.16), transparent 76%);
 }
 @media (max-width: 860px), (max-height: 639px) {
   .track-dock { margin-bottom: 48px; }
