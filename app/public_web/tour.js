@@ -15,34 +15,36 @@
   const masthead = stage.querySelector('.masthead');
   const dock = stage.querySelector('.track-dock');
   let renderBoard, boardWidth, loading = false;
-  // Extract the actual bright mesh lines once, in the same projection as the film.
-  // A static alpha mask lets the compositor fade them without reading video frames.
+  const video = backdrop.querySelector('video');
+  // Extract the bright valley mesh once at compact 640x360 (6.25x faster, GPU-scaled smoothly).
   const mesh = document.createElement('canvas');
   function traceValley() {
     if (mesh.isConnected || !desktop.matches) return;
     const poster = new Image();
     poster.onload = () => {
-      mesh.width = 1600;
-      mesh.height = 900;
-      const ctx = mesh.getContext('2d');
-      ctx.drawImage(poster,0,0,1600,900);
-      const frame = ctx.getImageData(0,0,1600,900);
+      const mw = 640, mh = 360;
+      mesh.width = mw;
+      mesh.height = mh;
+      const ctx = mesh.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(poster, 0, 0, mw, mh);
+      const frame = ctx.getImageData(0, 0, mw, mh);
       const rgba = frame.data;
-      const row = mesh.width * 4;
-      const blue = new Uint8Array(1600*900);
-      for (let j=0; j<blue.length; j++) blue[j]=rgba[j*4+2];
-      for (let j=0; j<blue.length; j++) {
-        const edge=blue[j]-(blue[j-3200]+blue[j+3200]+blue[j-2]+blue[j+2])*.25;
-        const i=j*4;
-        rgba[i]=88;
-        rgba[i+1]=196;
-        rgba[i+2]=255;
-        rgba[i+3]=(edge-9)*4*clamp((i/row-334)/100);
+      const row = mw * 4;
+      const blue = new Uint8Array(mw * mh);
+      for (let j = 0; j < blue.length; j++) blue[j] = rgba[j * 4 + 2];
+      const stride = mw * 2;
+      for (let j = stride; j < blue.length - stride; j++) {
+        const edge = blue[j] - (blue[j - stride] + blue[j + stride] + blue[j - 1] + blue[j + 1]) * .25;
+        const i = j * 4;
+        rgba[i] = 88;
+        rgba[i + 1] = 196;
+        rgba[i + 2] = 255;
+        rgba[i + 3] = (edge - 8) * 4.5 * clamp((i / row - 132) / 42);
       }
-      ctx.putImageData(frame,0,0);
+      ctx.putImageData(frame, 0, 0);
       backdrop.append(mesh);
     };
-    poster.src='/assets/portal-4k.webp';
+    poster.src = '/assets/portal-4k.webp';
   }
   function prepareBoard() {
     if (loading || !desktop.matches) return;
@@ -141,10 +143,10 @@
   function draw() {
     pending = 0;
     const targetY = scrollY;
-    if (reduce.matches || Math.abs(targetY - smoothY) < 0.4) {
+    if (reduce.matches || Math.abs(targetY - smoothY) < 0.8) {
       smoothY = targetY;
     } else {
-      smoothY += (targetY - smoothY) * 0.14;
+      smoothY += (targetY - smoothY) * 0.22;
       pending = requestAnimationFrame(draw);
     }
     const y = smoothY;
@@ -171,6 +173,11 @@
     const sweep = cinematic ? ramp(.06,.56) : 0;
     const away = cinematic && p >= .28;
     if (stage.inert !== away) stage.inert = away;
+    // Pause 4K background video while hidden behind the tour layer to save GPU decode
+    if (video) {
+      if (cinematic && p >= .38 && !video.paused) video.pause();
+      else if ((!cinematic || p < .32) && video.paused && video.readyState >= 2) video.play().catch(() => {});
+    }
     mesh.style.opacity = cinematic ? .36*ramp(.05,.28)*(1-ramp(.34,.62)) : 0;
     hero.style.opacity = masthead.style.opacity = 1-exit;
     hero.style.translate = cinematic ? '0 ' + (-exit*7) + 'vh' : '';
@@ -210,5 +217,7 @@
   reduce.addEventListener('change',schedule);
   desktop.addEventListener('change', () => { prepareBoard(); measure(); });
   measure();
-  prepareBoard();
+  if (scrollY > 10) prepareBoard();
+  else if ('requestIdleCallback' in window) requestIdleCallback(prepareBoard, { timeout: 400 });
+  else setTimeout(prepareBoard, 120);
 })();

@@ -105,9 +105,9 @@ void main() {
   gl_FragColor = vec4(col, opacity * (0.64 + 0.26 * topRim + 0.14 * light1));
 }`;
 
-// Draw high-resolution tactical diagrams (1536px) in local plate coordinates.
+// Draw crisp tactical diagrams (1024px, ~55% lower VRAM & faster init).
 function diagram(profile, maxAnisotropy) {
-  const S = 1536;
+  const S = 1024;
   const half = S / 2;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = S;
@@ -228,7 +228,7 @@ function diagram(profile, maxAnisotropy) {
   });
 
   const tex = new THREE.CanvasTexture(canvas);
-  tex.anisotropy = Math.min(8, maxAnisotropy || 4);
+  tex.anisotropy = Math.min(4, maxAnisotropy || 4);
   tex.needsUpdate = true;
   return tex;
 }
@@ -352,7 +352,7 @@ void main() {
 }`;
 
 export function createBoard(host) {
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'default' });
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 20);
   camera.position.z = 5;
@@ -362,7 +362,7 @@ export function createBoard(host) {
 
   const W = 1.26;
   const R = 0.096;
-  const sideGeo = createSideRibbon(W, W, R, 0.036, 48);
+  const sideGeo = createSideRibbon(W, W, R, 0.036, 24);
 
   const plates = [
     [0.20, 0.66, 1.00],
@@ -383,7 +383,7 @@ export function createBoard(host) {
         graphic: { value: diagrams[i === 2 ? 1 : 0] },
       },
     });
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(W, W, i ? 1 : 128, i ? 1 : 128), material);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(W, W, i ? 1 : 72, i ? 1 : 72), material);
 
     const sideMat = new THREE.ShaderMaterial({
       transparent: true,
@@ -413,13 +413,13 @@ export function createBoard(host) {
   const smooth = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x));
 
   return (p, width) => {
-    const size = Math.min(1800, Math.round(width * Math.min(2.5, Math.max(2, devicePixelRatio))));
+    const size = Math.min(1280, Math.round(width * Math.min(2, Math.max(1.25, devicePixelRatio))));
     if (canvas.width !== size) {
       renderer.setSize(size, size, false);
       last = -1;
     }
     if (renderer.getContext().isContextLost()) return;
-    if (p === last && host.classList.contains('is-3d')) return;
+    if (Math.abs(p - last) < 0.0005 && host.classList.contains('is-3d')) return;
     last = p;
 
     const lift = smooth((p - 0.18) / 0.62);
@@ -430,6 +430,8 @@ export function createBoard(host) {
       const weight = smooth(1 - Math.abs(d));
       const strength = i === 0 ? 1 - split + split * weight : weight;
       const alpha = (0.21 + 0.79 * strength) * (i ? split : 1);
+      group.visible = alpha > 0.005;
+      if (!group.visible) return;
       const offset = Math.sign(d) * (smooth(Math.abs(d)) * 0.395 + 0.18 * Math.max(0, Math.abs(d) - 1));
       group.position.y = -offset * split;
       group.rotation.set(-1.29 + 0.24 * lift, 0, 0.29 + 0.495 * lift);

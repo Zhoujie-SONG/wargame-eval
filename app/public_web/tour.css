@@ -5,9 +5,27 @@ body { height: auto; background: #03060b; }
   .stage-bg { will-change: transform; }
   .stage[inert] .track-dock, .stage[inert] .hero, .stage[inert] .tour-cue { visibility: hidden; }
   .tour .tour-scene {
-    background: linear-gradient(105deg, rgba(3, 8, 18, 0.72) 0%, rgba(4, 11, 22, 0.54) 58%, rgba(3, 8, 16, 0.66) 100%);
-    backdrop-filter: blur(22px) saturate(1.25);
-    -webkit-backdrop-filter: blur(22px) saturate(1.25);
+    background: #03060b;
+    isolation: isolate;
+  }
+  .tour .tour-scene::before {
+    content: "";
+    position: absolute;
+    inset: -32px;
+    z-index: -2;
+    background: url("/assets/portal-4k.webp") center 58% / cover no-repeat;
+    filter: blur(20px) saturate(1.18);
+    transform: translateZ(0) scale(1.04);
+    opacity: 0.44;
+    pointer-events: none;
+  }
+  .tour .tour-scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, rgba(3, 8, 18, 0.72) 0%, rgba(4, 11, 22, 0.48) 58%, rgba(3, 8, 16, 0.66) 100%);
+    pointer-events: none;
   }
   .tour-art { will-change: transform, opacity; }
 }
