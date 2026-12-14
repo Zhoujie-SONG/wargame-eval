@@ -103,7 +103,7 @@ main { padding: 22px 0 8px; }
   box-shadow: 0 8px 24px rgba(16, 42, 67, .04);
   overflow: hidden;
 }
-.purpose-icon { width: 56px; height: 56px; }
+.purpose-icon { width: 51px; height: 64px; }
 .purpose-mark { width: min(389px, 36vw); height: auto; display: block; justify-self: end; }
 .purpose-copy p { margin: 0; color: #3d5164; font-size: 14px; line-height: 1.75; }
 .purpose-copy p + p { margin-top: 6px; }
