@@ -97,7 +97,7 @@
   let navigating = false;
   document.addEventListener('click', (ev) => {
     if (ev.defaultPrevented || reduced()) return;
-    const trackLink = ev.target.closest('a.track-col[href]');
+    const trackLink = ev.target.closest('a.track-col[href], .chapter a[data-track]');
     const homeLink = !trackLink && ev.target.closest('a[href="/"]');
     const link = trackLink || homeLink;
     if (!link || !isPlainClick(ev, link)) return;

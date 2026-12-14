@@ -1,0 +1,279 @@
+body { height: auto; background: #03060b; }
+#portal { height: 1px; margin-bottom: -1px; }
+@media (min-width: 861px) and (min-height: 640px) and (aspect-ratio > 1/1) and (prefers-reduced-motion: no-preference) {
+  .stage { position: sticky; top: 0; }
+  .stage-bg { will-change: transform; }
+  .stage[inert] .track-dock, .stage[inert] .hero, .stage[inert] .tour-cue { visibility: hidden; }
+  .tour .tour-scene { background: linear-gradient(100deg, #020610f8, #030815dc 74%, #02060ced); }
+  .tour-art { will-change: transform, opacity; }
+}
+.stage-bg canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 58%;
+  pointer-events: none;
+}
+.stage-bg:not(.has-still) .valley-still, .stage-bg.has-still video { visibility: hidden; }
+.stage-bg.has-still { background-image: none; }
+.tour-art canvas { position: absolute; inset: -9.68% 0 auto; width: 100%; height: auto; }
+.tour-art.is-3d svg { display: none; }
+
+.stage-scrim::after {
+  content: "";
+  position: absolute;
+  inset: 91% 0 0;
+  background: linear-gradient(transparent, #03060b);
+}
+
+.tour {
+  --blue: #82ceff;
+  --red: #ff9787;
+  --green: #6ce8c5;
+  position: relative;
+  pointer-events: none;
+}
+.tour-scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #03060b;
+  opacity: 0;
+}
+.tour-art {
+  position: absolute;
+  top: 50%;
+  left: 72%;
+  width: min(52vw, 91vh);
+  aspect-ratio: 740 / 620;
+  transform: translate(-50%, -50%);
+  isolation: isolate;
+}
+.tour-art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  overflow: visible;
+  mix-blend-mode: screen;
+  /* Keep the detailed SVG plates rasterized while scroll changes their scale. */
+  will-change: transform, opacity;
+}
+.chapter {
+  --tone: var(--blue);
+  position: relative;
+  min-height: 100dvh;
+  padding: 7vh 0 7vh 9vw;
+  display: flex;
+  align-items: center;
+}
+#decisions { --tone: var(--red); }
+#agents { --tone: var(--green); }
+.chapter > div { width: min(40vw, 680px); pointer-events: auto; }
+.chapter h2 {
+  color: var(--tone);
+  font-size: clamp(17px, 1.4vw, 25px);
+  font-weight: 560;
+  letter-spacing: .08em;
+  margin: 0 0 3.3vh;
+}
+.chapter h3 {
+  margin: 0;
+  font-weight: 680;
+  font-size: min(4.84vw, 9.5vh, 90px);
+  line-height: 1.22;
+  letter-spacing: -.055em;
+}
+.chapter h3 span {
+  display: block;
+  background: linear-gradient(170deg, white 28%, color-mix(in srgb, var(--tone) 58%, white));
+  background-clip: text;
+  color: transparent;
+}
+.chapter p {
+  font-size: clamp(16px, 1.28vw, 23px);
+  width: 90%;
+  margin: 3.6vh 0 5vh;
+  color: #b1bccb;
+  line-height: 1.85;
+  text-wrap: balance;
+}
+.chapter a {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 25px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 7%);
+  box-shadow: inset 0 0 0 1px #ffffff30, inset 0 1px #ffffff21;
+  font-size: clamp(15px, 1.12vw, 20px);
+  transition: background .24s;
+}
+.chapter a::after {
+  content: '→';
+  font: 1.4em/1 Arial;
+  color: var(--tone);
+  transition: transform .25s;
+}
+.chapter a:hover { background: color-mix(in srgb, var(--tone) 16%, transparent); }
+.chapter a:hover::after { transform: translateX(4px); }
+.tour-index {
+  position: fixed;
+  right: 1.6vw;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  visibility: hidden;
+  pointer-events: auto;
+}
+.tour-index a { width: 34px; height: 32px; display: grid; place-items: center; }
+.tour-index a::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 10px;
+  background: #ffffff50;
+  transition: height .24s, background .24s;
+}
+.tour-index a[aria-current]::before { height: 22px; background: white; }
+.tour-index a:hover::before { background: white; }
+.tour-index a:first-child::before {
+  border: solid #ffffffaf;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(-45deg);
+  background: none;
+  border-radius: 0;
+}
+@media (min-width: 861px) and (min-height: 640px) and (aspect-ratio > 1/1) {
+  .tour { padding-top: 16dvh; }
+  @media (prefers-reduced-motion: no-preference) { .tour { padding-top: 48dvh; } }
+  .chapter + .chapter { margin-top: 22dvh; }
+}
+@media (max-width: 860px), (max-height: 639px) {
+  .chapter { padding-left: 6vw; }
+  .chapter > div { width: 45vw; }
+  .chapter p { font-size: 14px; }
+}
+@media (max-aspect-ratio: 1/1) {
+  .chapter { align-items: start; padding: 6vh 9vw 44vh; }
+  .chapter > div { width: 100%; }
+  .chapter h3 { font-size: min(8.5vw, 6vh); }
+  .chapter p { margin: 2vh 0; }
+  .tour-art { top: 77%; left: 50%; width: min(80vw, 48vh); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+@media (forced-colors: active) {
+  .chapter h3 span { color: CanvasText; }
+}
+
+/* The double chevron sits in the existing gap below the glass dock. */
+.tour-cue {
+  position: absolute;
+  inset: auto 0 0;
+  margin: auto;
+  width: 112px;
+  height: clamp(52px, 8.4vh, 84px);
+  display: grid;
+  place-items: center;
+  color: #f3fbff;
+  background: radial-gradient(ellipse closest-side, #7acaff36, transparent);
+}
+.tour-cue svg { filter: drop-shadow(0 1px 5px #70cfff); }
+.tour-cue path:first-child { opacity: .56; }
+.tour-cue:hover svg { color: #9ce6ff; }
+.tour-bridge {
+  position: fixed;
+  inset: auto 0 -23vh;
+  height: 54vh;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 32% 1% at center, #ebfaffb0, transparent),
+    radial-gradient(ellipse 36% 16%, #6acbff6b, transparent),
+    radial-gradient(ellipse closest-side, #257fff63, transparent);
+}
+@media (max-width: 860px), (max-height: 639px) {
+  .track-dock { margin-bottom: 48px; }
+  .tour-cue { height: 48px; }
+}
+
+/* Blend the chapter colors behind the plates without clipping at page boundaries. */
+.tour-pool { position: absolute; inset: 0; opacity: 0; }
+.tour-pool:nth-child(1) { --tone: var(--blue); }
+.tour-pool:nth-child(2) { --tone: var(--red); }
+.tour-pool:nth-child(3) { --tone: var(--green); }
+.tour-pool::before, .tour-pool::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(ellipse closest-side, var(--tone), transparent);
+}
+.tour-pool::before {
+  width: 76vw;
+  height: 95vh;
+  top: -14%;
+  right: -8%;
+  opacity: .17;
+}
+.tour-pool::after {
+  width: 68vw;
+  height: 68vh;
+  left: -22%;
+  bottom: -36%;
+  opacity: .12;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tour-cue svg { animation: cue-drift 2.1s ease-in-out infinite; }
+  .tour-cue path { animation: cue-pulse 2.1s ease-in-out infinite; }
+  .tour-cue path + path { animation-delay: .24s; }
+  .tour-pool.is-lit::before { animation: pool-drift 8s ease-in-out infinite alternate; }
+  .tour-pool.is-lit::after { animation: pool-rise 10s ease-in-out infinite alternate; }
+}
+@keyframes cue-drift {
+  0%, 100% { transform: translateY(-3px); }
+  50% { transform: translateY(4px); }
+}
+@keyframes cue-pulse {
+  0%, 85%, 100% { opacity: .42; }
+  38% { opacity: 1; }
+}
+@keyframes pool-drift {
+  from { transform: translate3d(-5%, -8%, 0); opacity: .14; }
+  to { transform: translate3d(6%, 27%, 0); opacity: .25; }
+}
+@keyframes pool-rise {
+  from { transform: translate3d(0, 0, 0); opacity: .1; }
+  to { transform: translate3d(23%, -20%, 0); opacity: .17; }
+}
+
+/* Share a scroll timeline so the text enters in reading order. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 861px) and (min-height: 640px) {
+    .chapter > div { view-timeline: --copy block; }
+    .chapter :where(h2, h3 span, p, a) {
+      animation: chapter-reveal 1s both cubic-bezier(.35,.05,.2,1);
+      animation-timeline: --copy;
+      animation-range: cover 4% cover 22%;
+    }
+    .chapter h3 span {
+      transform-origin: left center;
+      animation-name: headline-reveal;
+      animation-range: cover 10% cover 31%;
+    }
+    .chapter h3 span + span { animation-range: cover 17% cover 38%; }
+    .chapter p { animation-range: cover 26% cover 43%; }
+    .chapter a { animation-range: cover 33% cover 48%; }
+    .chapter > div:focus-within :is(h2, h3 span, p, a) { animation: none; }
+  }
+}
+@keyframes chapter-reveal {
+  from { opacity: 0; translate: 0 56px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes headline-reveal {
+  from { opacity: 0; transform: translateY(90%) scale(.92); filter: blur(9px); }
+  70% { filter: blur(0); }
+  to { opacity: 1; transform: none; filter: none; }
+}
