@@ -1,0 +1,14 @@
+/* 仅处理背景层，现有标题、按钮和任务图放在前景内容层。 */
+.ambient-hero{--ambient-opacity:.38;position:relative;isolation:isolate;overflow:hidden;background:#102e43}
+.ambient-hero__scene,.ambient-hero__veil,.ambient-hero__light{position:absolute;pointer-events:none;z-index:0;inset:0}
+.ambient-hero__scene{inset:-6%;background-image:url("/assets/hero/battlefield-background.webp");background-size:cover;background-position:center 56%;opacity:var(--ambient-opacity);filter:saturate(.65) blur(.55px);transform-origin:60% 65%;animation:hero-drift 32s ease-in-out infinite alternate;will-change:transform}
+.ambient-hero__veil{background:linear-gradient(90deg,rgba(8,32,49,.88) 0%,rgba(10,38,57,.72) 30%,rgba(10,36,54,.38) 68%,rgba(9,32,49,.46) 100%),linear-gradient(0deg,rgba(9,31,47,.35),transparent 60%);z-index:1}
+.ambient-hero__light{background:linear-gradient(112deg,transparent 28%,rgba(102,188,206,.035) 46%,rgba(102,188,206,.09) 49%,transparent 56%);transform:translateX(-45%);animation:hero-scan 18s ease-in-out infinite;z-index:1;opacity:.65}
+.ambient-hero__content{position:relative;z-index:2}
+.ambient-hero.is-paused .ambient-hero__scene,.ambient-hero.is-paused .ambient-hero__light{animation-play-state:paused}
+@keyframes hero-drift{from{transform:scale(1.025) translate3d(-.7%,.25%,0)}to{transform:scale(1.07) translate3d(.7%,-.45%,0)}}
+@keyframes hero-scan{0%,12%{transform:translateX(-65%);opacity:0}40%{opacity:.65}78%{transform:translateX(65%);opacity:0}100%{transform:translateX(65%);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ambient-hero__scene,.ambient-hero__light{animation:none;will-change:auto}}
+
+/* 窄屏沿用预览中的较均匀深蓝遮罩。 */
+@media(max-width:800px){.ambient-hero__veil{background:linear-gradient(90deg,rgba(8,32,49,.78),rgba(10,38,57,.54))}}

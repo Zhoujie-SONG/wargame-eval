@@ -68,10 +68,29 @@ const VIEWS = {
 };
 const NOTICES = {
   submit: {
-    title: "提交尚未开放",
-    paragraphs: [
-      "当前页面是设计预览。这里不会上传智能体，也不会把这次点击记成一次提交。",
-      "正式开放前需要接入登录与身份校验、智能体包上传、提交记录查询，以及统一测评结果回填。"
+    title: "提交须知",
+    sections: [
+      {
+        heading: "1. 提交方式",
+        paragraphs: [
+          "请将参赛 AI 发送至指定邮箱：【提交邮箱】。邮件主题建议为：智能体提交－参赛AI名称－所属单位。"
+        ]
+      },
+      {
+        heading: "2. 参赛信息",
+        paragraphs: ["邮件正文须填写："],
+        items: ["参赛 AI 名称", "所属单位"]
+      },
+      {
+        heading: "3. 文件要求",
+        paragraphs: [
+          "请以 ZIP 压缩包作为邮件附件提交。压缩包中须包含一个名为 ai 或 ai_llm 的 Python package，并确保可以从该 package 中导入名为 Agent 的类。"
+        ],
+        items: [
+          "使用 LLM 的智能体：文件命名为 ai_llm。",
+          "未使用 LLM 的智能体：文件命名为 ai。"
+        ]
+      }
     ]
   },
   login: {
@@ -82,10 +101,11 @@ const NOTICES = {
     ]
   },
   sdk: {
-    title: "环境与 SDK 尚未提供下载",
-    paragraphs: [
-      "开放环境与 SDK 会用于本地自主迭代。当前还没有下载地址。",
-      "这里不会开始下载，也不会跳转到站外页面。"
+    title: "是否下载环境与SDK开发包？",
+    paragraphs: [],
+    actions: [
+      { label: "否" },
+      { label: "是", primary: true, download: "/assets/downloads/SDK_Agent.zip", filename: "SDK_Agent.zip" }
     ]
   }
 };
@@ -272,9 +292,39 @@ function openNotice(id, trigger) {
   const dialog = document.getElementById("notice");
   const title = document.getElementById("notice-title");
   const body = document.getElementById("notice-body");
+  const actions = document.getElementById("notice-actions");
   title.textContent = notice.title;
   body.replaceChildren();
-  notice.paragraphs.forEach((text) => body.append(el("p", "", text)));
+  (notice.paragraphs || []).forEach((text) => body.append(el("p", "", text)));
+  (notice.sections || []).forEach((section) => {
+    const block = el("section", "notice-section");
+    if (section.heading) block.append(el("h3", "", section.heading));
+    (section.paragraphs || []).forEach((text) => block.append(el("p", "", text)));
+    if (section.items) {
+      const list = el("ul");
+      section.items.forEach((item) => list.append(el("li", "", item)));
+      block.append(list);
+    }
+    body.append(block);
+  });
+  dialog.classList.toggle("notice-guide", Boolean(notice.sections));
+  actions.replaceChildren();
+  (notice.actions || [{ label: "知道了", primary: true }]).forEach((action) => {
+    const button = el("button", action.primary ? "notice-yes" : "notice-no", action.label);
+    button.type = "button";
+    button.addEventListener("click", () => {
+      if (action.download) {
+        const link = document.createElement("a");
+        link.href = action.download;
+        link.download = action.filename || "";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      }
+      dialog.close();
+    });
+    actions.append(button);
+  });
   if (!dialog.open) dialog.showModal();
   title.focus();
 }
@@ -342,7 +392,6 @@ function init() {
     if (trigger) openNotice(trigger.dataset.notice, trigger);
   });
   const dialog = document.getElementById("notice");
-  document.getElementById("notice-close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });

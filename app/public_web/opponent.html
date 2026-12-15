@@ -7,6 +7,7 @@
   <title>对手赛道 · 智能体测试</title>
   <link rel="icon" href="/assets/favicon-transparent.png">
   <link rel="stylesheet" href="/assets/agent-track.css">
+  <link rel="stylesheet" href="/assets/hero-background.css">
   <link rel="stylesheet" href="/assets/portal-transition.css">
   <script src="/assets/portal-transition.js"></script>
   <script src="/assets/agent-track.js" defer></script>
@@ -38,8 +39,11 @@
     </div>
   </header>
 
-  <section class="hero" id="overview" aria-labelledby="hero-title">
-    <div class="wrap hero-grid">
+  <section class="hero ambient-hero" id="overview" aria-labelledby="hero-title">
+    <div class="ambient-hero__scene" aria-hidden="true"></div>
+    <div class="ambient-hero__veil" aria-hidden="true"></div>
+    <div class="ambient-hero__light" aria-hidden="true"></div>
+    <div class="wrap hero-grid ambient-hero__content">
       <div class="hero-copy">
         <h1 id="hero-title">任务驱动的智能体测试</h1>
         <p class="hero-lead">多维能力测评 · 行为特征刻画 · 任务适配判断</p>
@@ -312,7 +316,7 @@
           <article class="docs-card" id="guide">
             <h3>参赛指南</h3>
             <p>开放环境与 SDK 供参与者在本地自主迭代。提交之后由主办方做统一测评，用来刻画智能体的多维能力和行为特征，并支持后续选用与任务适配判断。</p>
-            <p>环境包和 SDK 的下载地址尚未提供。本页按钮不会开始下载。</p>
+            <p>点击「获取环境与 SDK」，选择「是」后会下载 SDK_Agent.zip。</p>
           </article>
           <article class="docs-card" id="spec">
             <h3>接口规范</h3>
@@ -321,8 +325,13 @@
           </article>
           <article class="docs-card" id="submit-note">
             <h3>提交说明</h3>
-            <p>预定流程是接入环境、本地迭代、提交智能体、查看测评。正式提交还需要身份校验、智能体包上传、提交记录和统一测评结果回填。</p>
-            <p>这些接口都还没有接上。此页不会接收文件，也不会把点击记成一次提交。</p>
+            <p>提交时，请在邮件正文中填写 参赛 AI 名称、所属单位，并将 ai_llm或ai文件以 ZIP 压缩包形式作为附件发送至指定邮箱。</p>
+            <ul>
+              <li>使用 LLM 的智能体：文件命名为 ai_llm。</li>
+              <li>未使用 LLM 的智能体：文件命名为 ai。</li>
+            </ul>
+            <p>压缩包中须包含名为 ai 或 ai_llm 的 Python package，并确保能够通过 from ai import Agent 或 from ai_llm import Agent 导入 Agent 类。</p>
+            <p>提交前，请确认参赛信息完整、附件命名正确，并验证包名、类名及导入方式符合要求。</p>
           </article>
         </div>
       </section>
@@ -333,7 +342,9 @@
   <dialog id="notice" aria-labelledby="notice-title">
     <h2 id="notice-title" tabindex="-1">设计预览</h2>
     <div id="notice-body"></div>
-    <button type="button" id="notice-close">知道了</button>
+    <div class="notice-actions" id="notice-actions">
+      <button type="button" class="notice-yes" id="notice-close">知道了</button>
+    </div>
   </dialog>
 </body>
 </html>

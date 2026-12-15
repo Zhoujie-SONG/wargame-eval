@@ -95,8 +95,8 @@ main { padding: 22px 0 8px; }
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 12px 20px;
   align-items: center;
-  padding: 8px 0 8px 22px;
-  min-height: 112px;
+  padding: 28px 0 28px 22px;
+  min-height: 152px;
   border: 1px solid #cfeae4;
   border-radius: 12px;
   background: #e8faf7 url("/assets/agent/purpose-background.svg") center / 100% 100% no-repeat;
@@ -281,20 +281,27 @@ main { padding: 22px 0 8px; }
 .docs-card { padding: 18px 18px 8px; }
 .docs-card h3 { margin: 0 0 8px; font-size: 16px; }
 .docs-card p { margin: 0 0 10px; color: #5d6f82; font-size: 13px; line-height: 1.7; }
+.docs-card ul { margin: 0 0 10px; padding-left: 1.25em; color: #5d6f82; font-size: 13px; line-height: 1.7; }
 .foot { color: #8b9aab; font-size: 12px; padding: 18px 0 28px; }
 
 dialog {
   width: min(480px, calc(100% - 32px)); border: 0; border-radius: 16px; padding: 24px 24px 20px;
   color: #1c2c3c; box-shadow: 0 24px 60px rgba(7, 24, 44, .28);
 }
+dialog.notice-guide { width: min(560px, calc(100% - 32px)); }
 dialog::backdrop { background: rgba(7, 24, 44, .55); }
-dialog h2 { margin: 0 0 10px; font-size: 20px; }
+dialog h2 { margin: 0 0 14px; font-size: 20px; }
 dialog p { margin: 0 0 10px; color: #526579; }
-#notice-close {
-  margin-top: 6px; border: 0; border-radius: 8px; background: #14a37a; color: #fff;
-  padding: 8px 16px; font-weight: 650;
-}
-#notice-close:hover { background: #0f916c; }
+.notice-section { margin: 0 0 14px; }
+.notice-section h3 { margin: 0 0 6px; font-size: 15px; }
+.notice-section p { margin: 0; line-height: 1.7; }
+.notice-section ul { margin: 6px 0 0; padding-left: 1.25em; color: #526579; line-height: 1.7; }
+.notice-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+.notice-actions button { border-radius: 8px; padding: 8px 18px; font-weight: 650; }
+.notice-yes { border: 0; background: #14a37a; color: #fff; }
+.notice-yes:hover { background: #0f916c; }
+.notice-no { background: #fff; color: #1c2c3c; border: 1px solid #c5d2dc; }
+.notice-no:hover { background: #f4f7f9; }
 
 @media (max-width: 1100px) {
   .tasks { grid-template-columns: 1fr 1fr; }
@@ -310,7 +317,7 @@ dialog p { margin: 0 0 10px; color: #526579; }
   .site-nav.is-open { display: flex; }
   .site-nav a { display: block; width: 100%; padding: 10px 0; }
   .hero-grid, .progress, .columns, .docs-grid, .purpose { grid-template-columns: 1fr; }
-  .purpose { padding: 16px 18px; }
+  .purpose { padding: 28px 18px; }
   .purpose-mark { width: min(389px, 100%); justify-self: end; }
   .hero { padding-bottom: 36px; }
   .hero-art img { margin: 0; }
