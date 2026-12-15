@@ -6,6 +6,9 @@
   document.querySelectorAll('[data-release-count]').forEach(element => {
     element.textContent = release.count;
   });
+  document.querySelectorAll('[data-submission-deadline]').forEach(element => {
+    element.textContent = $('submission-deadline').textContent;
+  });
   const downloadURL = release.url;
   document.querySelectorAll('[data-download]').forEach(link => {
     link.href = downloadURL;
