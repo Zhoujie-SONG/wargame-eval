@@ -107,6 +107,12 @@ body { height: auto; background: #03060b; }
   line-height: 1.22;
   letter-spacing: -.055em;
 }
+/* Keep the eight-character strategy line inside the capped copy column. */
+@media (aspect-ratio > 1/1) {
+  #decisions > div { container-type: inline-size; }
+  #decisions h3 { font-size: min(4.84vw, 9.5vh, 12cqi); }
+  #decisions h3 span { white-space: nowrap; }
+}
 .chapter h3 span {
   display: block;
   background: linear-gradient(170deg, white 28%, color-mix(in srgb, var(--tone) 58%, white));
