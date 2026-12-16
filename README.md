@@ -37,17 +37,28 @@ Windows 也可双击 [启动评测.cmd](启动评测.cmd)。依赖已安装时�
 python -m uvicorn app.organizer:app --host 127.0.0.1 --port 8001
 ```
 
-同一份测评数据库只运行一个评测服务进程。并行做界面开发时，可为各自的实例设置不同的 `WARGAME_DATA_DIR` 和端口。当前统一入口包含管理员 API，适合本机或受控环境。公开部署前应隔离主办方接口并接入鉴权。
+同一份测评数据库只运行一个评测服务进程。并行做界面开发时，可为各自的实例设置不同的 `WARGAME_DATA_DIR` 和端口。**默认启动的 `app.main:app` 含主办方 API，只用于本机或受控环境，不要将此端口转发给选手。**
+
+### 单独启动选手门户
+
+```powershell
+# 可选：在当前终端设置已由主办方核实的邮箱；留空时只允许准备模板。
+$env:WARGAME_SUBMISSION_EMAIL = Read-Host "收件邮箱（可留空）"
+python -m uvicorn app.main:public_app --host 127.0.0.1 --port 8010
+```
+
+对外仅代理选手服务端口。该入口不启动主办方评测流程，也不注册主办方页面和管理 API。保留其他赛道及策略赛道的参赛包自检。独立部署时只提供公开资源与只读的 `WARGAME_DATA_DIR/published/results.sqlite`，不拷贝后台数据库与密钥。请从干净的发布副本打包，避免把个人文件放在公开下载目录中。
 
 ## 三赛道入口
 
 | 区域 | 页面地址 | 主要文件 | 当前内容 |
 | --- | --- | --- | --- |
 | 总门户 | `/` | [app/public_web/index.html](app/public_web/index.html) | 三个赛道入口、首页视觉、共用转场 |
-| 01 态势感知 | `/tracks/situation` | [app/web/index.html](app/web/index.html) | 题库、参赛方案、批次启动、监控与榜单 |
+| 01 参赛入口 | `/tracks/situation` | [app/public_web/situation.html](app/public_web/situation.html) | 公开下载、邮件提交模板、周期排行榜 |
 | 01 公开成绩 | `/tracks/situation/results` | [app/public_web/situation.html](app/public_web/situation.html) | 已发布成绩、四维雷达图与综合分对比 |
-| 02 对手 | `/tracks/opponent` | [app/public_web/opponent.html](app/public_web/opponent.html) | 智能体测试预览，排名与画像为示例 |
-| 03 策略 | `/tracks/strategy/` | [app/public_web/strategy/index.html](app/public_web/strategy/index.html) | 参赛指南、练习包下载和提交包检查 |
+| 02 参赛入口 | `/tracks/strategy/` | [app/public_web/strategy/index.html](app/public_web/strategy/index.html) | 参赛指南、练习包下载和提交包检查 |
+| 03 功能预览 | `/tracks/opponent` | [app/public_web/opponent.html](app/public_web/opponent.html) | 已有的智能体测试预览，排名与画像为示例 |
+| 01 主办方工作台 | `/admin/situation` | [app/web/index.html](app/web/index.html) | 仅本机或受控环境，题库、参赛方案、批次与监控 |
 
 ## 分组开发与同步
 
@@ -55,8 +66,8 @@ python -m uvicorn app.organizer:app --host 127.0.0.1 --port 8001
 
 | 负责组 | 分支来源 | 日常修改范围 | 接入约定 |
 | --- | --- | --- | --- |
-| 02 对手 | `wangtong` | `app/public_web/opponent.html`、`app/public_web/agent-track.css`、`app/public_web/agent-track.js`、`app/public_web/agent/` | 保留 `/tracks/opponent`，独立资源通过 `/assets/agent/` 引用 |
-| 03 策略 | `cuilei` | `app/public_web/strategy/`，以及该赛道提交包检查接口 [app/api/strategy_participant.py](app/api/strategy_participant.py) | 保留 `/tracks/strategy/` 和 `/api/participant/check` 系列接口；`assets/` 和 `downloads/` 使用相对于赛道页面的路径 |
+| 02 对手 | `wangtong` | `app/public_web/opponent.html`、`app/public_web/agent-track.css`、`app/public_web/agent-track.js`、`app/public_web/agent/` | 预览保留在 `/tracks/opponent/preview`，独立资源通过 `/assets/agent/` 引用 |
+| 03 策略 | `cuilei` | `app/public_web/strategy/`，以及该赛道提交包检查接口 [app/api/strategy_participant.py](app/api/strategy_participant.py) | 参赛工具保留在 `/tracks/strategy/participant`，同时保留 `/api/participant/check` 系列接口；`assets/` 和 `downloads/` 使用相对于赛道页面的路径 |
 | 门户与 01 | `main` | 门户 `home.css`、`home.js` 与 `index.html`，共用 `portal-transition.*`，以及 `app/web/` 下的 01 工作台 | 共享路由集中在 `app/main.py`，三赛道链接和各自的返回入口保持稳定 |
 
 两组可以独立修改自己的页面、样式、脚本和素材。新增后端功能时，在 `app/api/` 下使用独立的 FastAPI `APIRouter` 和赛道专属前缀，再由 `app/main.py` 注册。涉及共享文件的变更请单独标注，方便两组一起核对。

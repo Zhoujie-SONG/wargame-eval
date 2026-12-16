@@ -64,8 +64,23 @@ def read_results(store=None):
         db.execute('BEGIN')
         if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='published_results'").fetchone():
             return []
-        rows = [normalize(json.loads(body)) for body, in db.execute('SELECT body FROM published_results')]
+        # Reading a pre-timestamp database must stay read-only, even before the
+        # first new publication. Completion time is not a publication time.
+        columns = {row[1] for row in db.execute('PRAGMA table_info(published_results)')}
+        query = ('SELECT body, published_at FROM published_results' if 'published_at' in columns
+                 else 'SELECT body, NULL FROM published_results')
+        rows = [dict(normalize(json.loads(body)), published_at=published_at)
+                for body, published_at in db.execute(query)]
     return sorted(rows, key=lambda row: (row['completed_at'], row['id']), reverse=True)
+
+
+def read_website_results():
+    """Use a separate, optional demo store only before the first publication."""
+    rows = read_results()
+    if rows:
+        return rows
+    return [row for row in read_results(STORE.with_name('demo.sqlite'))
+            if row['kind'] == 'mock' and row['group'] == '模拟演示' and row['id'].startswith('demo-')]
 
 
 def publish(records, source, store=None):
@@ -83,10 +98,16 @@ def publish(records, source, store=None):
     with closing(sqlite3.connect(target, timeout=15)) as db, db:
         db.execute('BEGIN IMMEDIATE')
         db.execute('CREATE TABLE IF NOT EXISTS published_results (id TEXT PRIMARY KEY, source TEXT NOT NULL, body TEXT NOT NULL)')
+        columns = {row[1] for row in db.execute('PRAGMA table_info(published_results)')}
+        if 'published_at' not in columns:
+            db.execute('ALTER TABLE published_results ADD COLUMN published_at TEXT')
+        published_at = datetime.now(timezone.utc).isoformat()
         for result_id, body in by_id.items():
             old = db.execute('SELECT source FROM published_results WHERE id=?', (result_id,)).fetchone()
             if old and old[0] != source:
                 raise ValueError(f'成绩 ID {result_id} 已被另一来源使用。')
-            db.execute('''INSERT INTO published_results VALUES (?,?,?) ON CONFLICT(id) DO UPDATE
-                          SET body=excluded.body WHERE published_results.body != excluded.body''', (result_id, source, body))
+            db.execute('''INSERT INTO published_results (id,source,body,published_at)
+                          VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE
+                          SET body=excluded.body, published_at=excluded.published_at
+                          WHERE published_results.body != excluded.body''', (result_id, source, body, published_at))
     return len(by_id)
