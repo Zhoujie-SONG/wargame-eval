@@ -52,7 +52,7 @@ def test_home_links_open_full_track_pages():
         destinations = {
             "/tracks/situation": ("/tracks/situation/participant", "多模态兵棋态势感知测评"),
             "/tracks/strategy/": ("/tracks/strategy/participant", "检测并提交源码"),
-            "/tracks/opponent": ("/tracks/opponent/preview", "任务驱动的智能体测试"),
+            "/tracks/opponent": ("/tracks/opponent/preview", "多任务智能体赛道"),
         }
         for path, (alias, marker) in destinations.items():
             assert home.count(f'href="{path}"') == 2
