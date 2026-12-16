@@ -3,21 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0d1522">
   <title>态势感知赛道 · 第五届庙算杯</title>
-  <link rel="icon" href="/assets/favicon-transparent.png">
+  <link rel="icon" type="image/png" href="/static/favicon-transparent.png?v=1.4-transparent">
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/assets/situation-track.css">
   <link rel="stylesheet" href="/assets/portal-transition.css">
   <script src="/assets/portal-transition.js"></script>
+  <script src="/static/nav-glass.js" type="module"></script>
   <script src="/assets/situation-track.js" defer></script>
   <script src="/assets/results.js" defer></script>
 </head>
-<body class="situation-page">
+<body class="workbench-page situation-portal-page">
   <a class="skip" href="#downloads">跳至赛题下载</a>
 
-  <!-- Sticky Dark-Navy Topbar -->
+  <!-- Sticky liquid-glass track navigation (matches latest design system) -->
   <header class="topbar">
     <div class="wrap bar">
+      <span class="nav-glass-surface" aria-hidden="true"></span>
       <a class="brand" href="#overview">
         <svg viewBox="0 0 32 32" width="26" height="26" fill="none" aria-hidden="true">
           <path d="M16 16V3.5A12.5 12.5 0 0 1 24.84 7.16Z" fill="#38bdf8" fill-opacity=".3"/>
@@ -32,12 +35,16 @@
       <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">菜单</button>
       <nav id="site-nav" class="site-nav" aria-label="页面导航">
         <a href="#overview" data-nav class="is-current" aria-current="true">赛道概览</a>
-        <a href="#dimensions" data-nav>四维评分</a>
+        <a href="#dimensions" data-nav>四维评测</a>
         <a href="#downloads" data-nav>赛题与工具</a>
-        <a href="#submit" data-nav>提交入口</a>
+        <a href="#submit" data-nav>邮件提交</a>
         <a href="#ranking" data-nav>周期排行榜</a>
       </nav>
       <div class="bar-right">
+        <button class="btn-nav-ghost theme-toggle" id="theme-toggle" type="button" aria-label="深色模式" aria-pressed="false" title="切换到深色模式" hidden>
+          <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z" stroke-linejoin="round"/></svg>
+          <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke-linecap="round"/></svg>
+        </button>
         <a class="btn-nav-ghost" href="/">← 返回门户</a>
       </div>
     </div>
@@ -67,81 +74,114 @@
   </section>
 
   <main class="wrap">
-    <!-- ==================== LAYER 2: 四维评分结构 ==================== -->
+    <!-- ==================== LAYER 2: 四维评测结构卡片（沿用最新版 96x92 立体图标） ==================== -->
     <section id="dimensions" class="band-section" aria-labelledby="dimensions-title">
       <div class="section-head">
-        <h2 id="dimensions-title" class="section-title">四维评测结构</h2>
-        <span class="section-pill">综合分 = 100 × (35% L2主 + 35% L3主 + 15% L1子 + 15% L2子)</span>
+        <h2 id="dimensions-title" class="section-title">四维评测</h2>
+        <span class="tag">综合分 = 100 × (35% L2主 + 35% L3主 + 15% L1子 + 15% L2子)</span>
       </div>
       <div class="dim-cards">
         <article class="dim-card">
           <div class="dim-copy">
-            <h3><span>01</span>L2 主问题</h3>
+            <h3>L2 主问题</h3>
             <p>综合多算子位置与地形，研判当前局部交战态势</p>
             <ul class="pills">
               <li>179 题</li>
               <li>权重 35%</li>
             </ul>
           </div>
-          <svg class="dim-art" viewBox="0 0 110 84" width="110" height="84" aria-hidden="true">
-            <rect x="4" y="4" width="102" height="76" rx="10" fill="#f2f6fa" stroke="#dce6f0"/>
-            <polygon points="32,32 45,24 58,32 58,48 45,56 32,48" fill="#dce7f4" stroke="#0e7490" stroke-width="1.4"/>
-            <polygon points="58,32 71,24 84,32 84,48 71,56 58,48" fill="#f7e1e1" stroke="#b94a4a" stroke-width="1.4"/>
-            <path d="M45 40 Q58 24 71 40" fill="none" stroke="#0e7490" stroke-width="1.6" stroke-dasharray="3 2"/>
+          <svg class="dim-art" viewBox="0 0 96 92" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <defs>
+              <linearGradient id="dim-ice" x2="0.8" y2="1">
+                <stop stop-color="#effbff"/>
+                <stop offset="1" stop-color="#a1dcec"/>
+              </linearGradient>
+              <linearGradient id="dim-ocean" x2="0.8" y2="1">
+                <stop stop-color="#28c6d9"/>
+                <stop offset="1" stop-color="#14609b"/>
+              </linearGradient>
+              <path id="dim-plane" d="M6 53 48 32 90 53 48 75Z"/>
+              <g id="dim-node">
+                <circle r="5.5" fill="#fff" stroke="#2084ad" stroke-width="1.5"/>
+                <circle r="2.6" fill="#0bbacf"/>
+              </g>
+            </defs>
+            <use href="#dim-plane" y="10" fill="#e0f3fa" stroke="#a5cddd"/>
+            <use href="#dim-plane" y="5" fill="#c4e9f4" stroke="#75b9d4"/>
+            <use href="#dim-plane" fill="url(#dim-ice)" stroke="#438eb4" stroke-width="1.5"/>
+            <path d="m20 46 42 22m-28-29 42 21M20 60l42-21M34 68l42-22" stroke="#fff" stroke-width="1.3"/>
+            <path d="M12 55q13-1 18-5t13 0q6 4 14 1t15 2l9 4" stroke="#37adcf" stroke-width="3"/>
+            <ellipse cx="48" cy="52" rx="13" ry="6" stroke="#1988ad" stroke-dasharray="3 3"/>
+            <path d="M48 51C44 46 32 34 32 24a16 16 0 1 1 32 0c0 10-12 22-16 27Z" fill="url(#dim-ocean)" stroke="#fff" stroke-width="2"/>
+            <circle cx="48" cy="24" r="6" fill="white"/>
           </svg>
         </article>
 
         <article class="dim-card">
           <div class="dim-copy">
-            <h3><span>02</span>L3 主问题</h3>
+            <h3>L3 主问题</h3>
             <p>从全局兵力部署与机动趋势推断双方战略意图</p>
             <ul class="pills">
               <li>61 题</li>
               <li>权重 35%</li>
             </ul>
           </div>
-          <svg class="dim-art" viewBox="0 0 110 84" width="110" height="84" aria-hidden="true">
-            <rect x="4" y="4" width="102" height="76" rx="10" fill="#f2f6fa" stroke="#dce6f0"/>
-            <circle cx="55" cy="42" r="24" fill="none" stroke="#9ab5d1" stroke-width="1.3" stroke-dasharray="3 3"/>
-            <circle cx="55" cy="42" r="12" fill="rgba(14,116,144,0.12)" stroke="#0e7490" stroke-width="1.5"/>
-            <path d="M32 54 L55 42 L78 28" fill="none" stroke="#0e7490" stroke-width="1.8" stroke-linecap="round"/>
-            <circle cx="78" cy="28" r="3.5" fill="#b94a4a"/>
+          <svg class="dim-art" viewBox="0 0 96 92" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <circle cx="47" cy="46" r="38" stroke="#a4d0e1" stroke-dasharray="2 5"/>
+            <circle cx="47" cy="46" r="30" fill="url(#dim-ice)" stroke="#398cb5" stroke-width="1.5"/>
+            <g stroke="#69b6d0" stroke-width="1.2" transform="rotate(-22 47 46)">
+              <ellipse cx="47" cy="46" rx="14" ry="30"/>
+              <path d="M17 46h60M47 16v60M21 31q26 10 52 0M21 61q26-10 52 0"/>
+            </g>
+            <path d="M13 70C33 67 26 37 48 42S70 33 81 18" stroke="white" stroke-width="6"/>
+            <path d="M13 70C33 67 26 37 48 42S70 33 81 18" stroke="#117da6" stroke-width="3.5"/>
+            <path d="m69 17 17-6-4 18-5-8Z" fill="#126995" stroke="#126995"/>
+            <use href="#dim-node" x="14" y="70"/>
+            <use href="#dim-node" x="48" y="42"/>
           </svg>
         </article>
 
         <article class="dim-card">
           <div class="dim-copy">
-            <h3><span>03</span>L1 子问题</h3>
+            <h3>L1 子问题</h3>
             <p>精准识别截图中的算子属性、标记归属与坐标状态</p>
             <ul class="pills">
               <li>757 题</li>
               <li>权重 15%</li>
             </ul>
           </div>
-          <svg class="dim-art" viewBox="0 0 110 84" width="110" height="84" aria-hidden="true">
-            <rect x="4" y="4" width="102" height="76" rx="10" fill="#f3f7fb" stroke="#e2eaf2"/>
-            <rect x="26" y="24" width="22" height="16" rx="3" fill="#0e7490" fill-opacity="0.14" stroke="#0e7490" stroke-width="1.4"/>
-            <rect x="60" y="42" width="22" height="16" rx="3" fill="#b94a4a" fill-opacity="0.12" stroke="#b94a4a" stroke-width="1.4"/>
-            <circle cx="37" cy="32" r="2.5" fill="#0e7490"/>
-            <circle cx="71" cy="50" r="2.5" fill="#b94a4a"/>
+          <svg class="dim-art" viewBox="0 0 96 92" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <rect x="15" y="15" width="66" height="62" rx="12" fill="#e3f5fb"/>
+            <path d="M9 31V17q0-8 8-8h14M65 9h14q8 0 8 8v14M9 61v14q0 8 8 8h14M65 83h14q8 0 8-8V61" stroke="#216e99" stroke-width="3"/>
+            <g stroke="#fff" stroke-width="1.6">
+              <path d="M48 20 71 32 48 45 25 32Z" fill="#85d8e8"/>
+              <path d="M25 32 48 45v27L25 59Z" fill="url(#dim-ocean)"/>
+              <path d="M71 32 48 45v27L71 59Z" fill="#175e95"/>
+            </g>
+            <path d="m36 26 24 13v11" stroke="#fff" stroke-width="1.5" opacity=".75"/>
+            <path d="M11 50h74" stroke="#25d2da" stroke-opacity=".25" stroke-width="8"/>
+            <path d="M11 50h74" stroke="#13b8cb" stroke-width="2.5"/>
+            <path d="M24 49h48" stroke="#f1ffff" stroke-width="1.5"/>
           </svg>
         </article>
 
         <article class="dim-card">
           <div class="dim-copy">
-            <h3><span>04</span>L2 子问题</h3>
+            <h3>L2 子问题</h3>
             <p>基于推演规则判断局部掩蔽、通视与距离约束关系</p>
             <ul class="pills">
               <li>282 题</li>
               <li>权重 15%</li>
             </ul>
           </div>
-          <svg class="dim-art" viewBox="0 0 110 84" width="110" height="84" aria-hidden="true">
-            <rect x="4" y="4" width="102" height="76" rx="10" fill="#f3f7fb" stroke="#e2eaf2"/>
-            <line x1="26" y1="54" x2="84" y2="28" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4 3"/>
-            <polygon points="55,34 64,50 46,50" fill="#cbd5e1" stroke="#475569" stroke-width="1.3"/>
-            <circle cx="26" cy="54" r="4" fill="#0e7490"/>
-            <circle cx="84" cy="28" r="4" fill="#b94a4a"/>
+          <svg class="dim-art" viewBox="0 0 96 92" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <use href="#dim-plane" y="9" fill="#d7edf6" stroke="#8abed6"/>
+            <use href="#dim-plane" y="4" fill="url(#dim-ice)" stroke="#569bbe" stroke-width="1.5"/>
+            <path d="M12 60 35 30l21 31-20 9Z" fill="#78c2d9"/>
+            <path d="m35 30 21 31-20 9Z" fill="#438bb5"/>
+            <path d="M27 63 54 19 83 58 51 74Z" fill="url(#dim-ocean)"/>
+            <path d="M54 19 83 58 51 74Z" fill="#165584"/>
+            <path d="m43 37 11-18 14 19-9-4-6 6-4-6Z" fill="#effbff"/>
           </svg>
         </article>
       </div>
@@ -151,10 +191,10 @@
     <section id="downloads" class="band-section" aria-labelledby="downloads-title">
       <div class="section-head">
         <h2 id="downloads-title" class="section-title">赛题与开发工具下载</h2>
-        <span class="section-pill">本地调试 · 离线复现</span>
+        <span class="tag">本地调试 · 离线复现</span>
       </div>
       <div class="resource-grid">
-        <article class="resource-card resource-featured">
+        <article class="panel resource-card resource-featured">
           <div class="resource-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 7.5 12 12l8-4.5L12 3Z"/><path d="M4 12l8 4.5 8-4.5M4 16.5 12 21l8-4.5"/></svg>
           </div>
@@ -162,11 +202,11 @@
           <p>包含 <code>public_test/v1</code> 公开图文样例题、50 张战局截图、标准答案及本地评测计分脚本。</p>
           <div class="resource-foot">
             <span class="file-tag">wargame-situation-public-test-v1.zip</span>
-            <a class="btn-primary" href="/api/public/sample-questions.zip" download="wargame-situation-public-test-v1.zip">下载样例赛题</a>
+            <a class="sp-btn-primary" href="/api/public/sample-questions.zip" download="wargame-situation-public-test-v1.zip">下载样例赛题</a>
           </div>
         </article>
 
-        <article class="resource-card">
+        <article class="panel resource-card">
           <div class="resource-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.1-2.1 2.3-2.1Z"/></svg>
           </div>
@@ -174,11 +214,11 @@
           <p>集成参赛程序骨架、依赖说明、自测脚本与接口规范，一键搭好本地开发环境。</p>
           <div class="resource-foot">
             <span class="file-tag">wargame-developer-kit.zip</span>
-            <a class="btn-secondary" href="/api/agent-packages/developer-kit.zip" download="wargame-developer-kit.zip">下载开发套件</a>
+            <a class="pill-btn" href="/api/agent-packages/developer-kit.zip" download="wargame-developer-kit.zip">下载开发套件</a>
           </div>
         </article>
 
-        <article class="resource-card">
+        <article class="panel resource-card">
           <div class="resource-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
           </div>
@@ -186,11 +226,11 @@
           <p>标准 <code>submission.zip</code> 目录模板，按约定实现推理入口即可打包通过结构检查。</p>
           <div class="resource-foot">
             <span class="file-tag">submission.zip</span>
-            <a class="btn-secondary" href="/api/agent-packages/template.zip" download="submission.zip">下载提交模板</a>
+            <a class="pill-btn" href="/api/agent-packages/template.zip" download="submission.zip">下载提交模板</a>
           </div>
         </article>
 
-        <article class="resource-card">
+        <article class="panel resource-card">
           <div class="resource-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
           </div>
@@ -198,7 +238,7 @@
           <p>官方完整陆战兵棋推演规则文档，可用于 Prompt 构造、知识库检索增强与规则校验。</p>
           <div class="resource-foot">
             <span class="file-tag">wargame-rules-v1.zip</span>
-            <a class="btn-secondary" href="/api/agent-packages/rules.zip" download="wargame-rules-v1.zip">下载规则包</a>
+            <a class="pill-btn" href="/api/agent-packages/rules.zip" download="wargame-rules-v1.zip">下载规则包</a>
           </div>
         </article>
       </div>
@@ -208,21 +248,21 @@
     <section id="submit" class="band-section" aria-labelledby="submit-title">
       <div class="section-head">
         <h2 id="submit-title" class="section-title">方案提交入口</h2>
-        <span class="section-pill pill-accent">暂定邮件提交 · 每周一统一发榜</span>
+        <span class="badge-soft">暂定邮件提交 · 每周一统一发榜</span>
       </div>
       <div class="panel submit-band">
         <div class="submit-primary">
           <p class="submit-label">官方收件邮箱（占位，正式开赛前更新）</p>
           <div class="email-box">
             <code id="submit-email">situation-submit@miaosuan-cup.example.com</code>
-            <button type="button" id="copy-email" class="btn-secondary btn-sm">复制邮箱</button>
+            <button type="button" id="copy-email" class="secondary btn-sm">复制邮箱</button>
           </div>
           <div class="submit-actions">
-            <a id="mailto-btn" class="btn-primary" href="mailto:situation-submit@miaosuan-cup.example.com?subject=%5B%E6%80%81%E5%8A%BF%E6%84%9F%E7%9F%A5%E6%8F%90%E4%BA%A4%5D%20%E9%98%9F%E4%BC%8D%E5%90%8D%E7%A7%B0_%E7%89%88%E6%9C%AC%E5%8F%B7&body=%E9%98%9F%E4%BC%8D%E5%90%8D%E7%A7%B0%EF%BC%9A%0A%E6%8F%90%E4%BA%A4%E7%89%88%E6%9C%AC%EF%BC%9Av1.0%0A%E5%9F%BA%E5%BA%A7%E6%A8%A1%E5%9E%8B%EF%BC%9A%0A%E8%81%94%E7%B3%BB%E4%BA%BA%E4%B8%8E%E6%89%8B%E6%9C%BA%EF%BC%9A%0A%E9%99%84%E4%BB%B6%E6%96%87%E4%BB%B6%E5%90%8D%EF%BC%9A%E9%98%9F%E4%BC%8D%E5%90%8D%E7%A7%B0_v1.0.zip%0A%E5%A4%87%E6%B3%A8%EF%BC%88%E5%A6%82%E4%BD%BF%E7%94%A8%E7%BD%91%E7%9B%98%E8%AF%B7%E9%99%84%E9%93%BE%E6%8E%A5%E4%B8%8E%20SHA-256%EF%BC%89%EF%BC%9A">
+            <a id="mailto-btn" class="sp-btn-primary" href="mailto:situation-submit@miaosuan-cup.example.com?subject=%5B%E6%80%81%E5%8A%BF%E6%84%9F%E7%9F%A5%E6%8F%90%E4%BA%A4%5D%20%E9%98%9F%E4%BC%8D%E5%90%8D%E7%A7%B0_%E7%89%88%E6%9C%AC%E5%8F%B7&body=%E9%98%9F%E4%BC%8D%E5%90%8D%E7%A7%B0%EF%BC%9A%0A%E6%8F%90%E4%BA%A4%E7%89%88%E6%9C%AC%EF%BC%9Av1.0%0A%E5%9F%BA%E5%BA%A7%E6%A8%A1%E5%9E%8B%EF%BC%9A%0A%E8%81%94%E7%B3%BB%E4%BA%BA%E4%B8%8E%E6%89%8B%E6%9C%BA%EF%BC%9A%0A%E9%99%84%E4%BB%B6%E6%96%87%E4%BB%B6%E5%90%8D%EF%BC%9A%E9%98%9F%E4%BC%8D%E5%90%8D%E7%A7%B0_v1.0.zip%0A%E5%A4%87%E6%B3%A8%EF%BC%88%E5%A6%82%E4%BD%BF%E7%94%A8%E7%BD%91%E7%9B%98%E8%AF%B7%E9%99%84%E9%93%BE%E6%8E%A5%E4%B8%8E%20SHA-256%EF%BC%89%EF%BC%9A">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
               打开邮件客户端提交
             </a>
-            <button type="button" id="copy-template" class="btn-secondary">复制邮件正文模板</button>
+            <button type="button" id="copy-template" class="secondary">复制邮件正文模板</button>
           </div>
           <p id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></p>
         </div>
@@ -249,9 +289,9 @@
       <div class="section-head">
         <h2 id="ranking-title" class="section-title">周期性排行榜</h2>
         <div class="ranking-meta">
-          <span class="section-pill pill-ok">每周一更新</span>
+          <span class="tag tag-ok">每周一更新</span>
           <span id="last-updated" class="meta-time">等待读取…</span>
-          <button id="refresh" class="btn-secondary btn-sm" type="button">刷新榜单</button>
+          <button id="refresh" class="secondary btn-sm" type="button">刷新榜单</button>
         </div>
       </div>
 
@@ -270,12 +310,12 @@
     <section id="history" class="band-section" aria-labelledby="history-title" hidden>
       <div class="section-head">
         <h2 id="history-title" class="section-title">历史评测记录与对比选择</h2>
-        <span class="section-pill">勾选 2–8 条记录生成四维雷达对比</span>
+        <span class="tag">勾选 2–8 条记录生成四维雷达对比</span>
       </div>
       <div class="panel">
         <div class="comparison-toolbar">
           <input type="search" id="search" placeholder="搜索队伍、版本或模型" aria-label="搜索队伍、版本或模型">
-          <button type="button" class="btn-secondary btn-sm" id="clear-selection">清空选择</button>
+          <button type="button" class="secondary btn-sm" id="clear-selection">清空选择</button>
           <span id="selection-count" class="meta-time" role="status" aria-live="polite"></span>
         </div>
         <div id="history-table" class="table-scroll"></div>
@@ -292,9 +332,7 @@
       </div>
     </section>
 
-    <footer class="foot">
-      第五届庙算杯 · 态势感知赛道参赛门户 · 每周一更新公开排行榜
-    </footer>
+    <p class="foot">第五届庙算杯 · 态势感知赛道参赛门户 · 每周一更新公开排行榜</p>
   </main>
 </body>
 </html>
