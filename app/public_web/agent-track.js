@@ -141,13 +141,13 @@ function verticalLabel(x, y, label) {
     x: String(x),
     y: String(y),
     "text-anchor": "middle",
-    "font-size": "15",
+    "font-size": "20",
     "font-weight": "700",
     fill: "#111111",
     "font-family": '"Microsoft YaHei", "PingFang SC", sans-serif'
   });
   [...label].forEach((character, index) => {
-    const span = svgEl("tspan", { x: String(x), dy: index === 0 ? "0" : "18" });
+    const span = svgEl("tspan", { x: String(x), dy: index === 0 ? "0" : "24" });
     span.setAttribute("font-weight", "700");
     span.textContent = character;
     text.append(span);
@@ -273,8 +273,8 @@ function drawRadar(agent) {
     else text.setAttribute("dominant-baseline", "middle");
     svg.append(text);
   });
-  svg.append(verticalLabel(18, cy - 27, "能力维度"));
-  svg.append(verticalLabel(562, cy - 27, "风格维度"));
+  svg.append(verticalLabel(18, cy - 36, "能力维度"));
+  svg.append(verticalLabel(562, cy - 36, "风格维度"));
   host.replaceChildren(svg);
 }
 

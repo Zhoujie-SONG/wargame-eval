@@ -30,7 +30,8 @@ def test_opponent_track_is_agent_preview():
     with TestClient(main.app) as client:
         page = client.get("/tracks/opponent")
         assert page.status_code == 200
-        assert "任务驱动的智能体测试" in page.text
+        assert "智胜千里——" in page.text
+        assert "多任务智能体赛道" in page.text
         assert "示例数据" in page.text
         assert 'type="file"' not in page.text
         for name in ("hero_tasks.png", "task_attack.png", "task_recon.png", "task_defense.png"):

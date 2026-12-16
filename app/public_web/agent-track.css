@@ -272,7 +272,7 @@ main { padding: 22px 0 8px; }
 .trait-list { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
 .trait-list li {
   display: inline-flex; align-items: center; gap: 4px;
-  background: #f3fbf8; color: #1f7a5c; border-radius: 999px; padding: 4px 10px; font-size: 12px;
+  background: #f3fbf8; color: #1f7a5c; border-radius: 999px; padding: 6px 14px; font-size: 16px;
 }
 #trait-detail { margin: 8px 0 0; color: #66788b; font-size: 12px; }
 
@@ -281,6 +281,8 @@ main { padding: 22px 0 8px; }
 .docs-card { padding: 18px 18px 8px; }
 .docs-card h3 { margin: 0 0 8px; font-size: 16px; }
 .docs-card p { margin: 0 0 10px; color: #5d6f82; font-size: 13px; line-height: 1.7; }
+.docs-card a { color: #14966f; overflow-wrap: anywhere; }
+.docs-card a:hover { text-decoration: underline; }
 .docs-card ul { margin: 0 0 10px; padding-left: 1.25em; color: #5d6f82; font-size: 13px; line-height: 1.7; }
 .foot { color: #8b9aab; font-size: 12px; padding: 18px 0 28px; }
 
