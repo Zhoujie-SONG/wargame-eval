@@ -3,23 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#122f4a">
+  <meta name="theme-color" content="#0d1522">
   <title>态势感知赛道 · 第五届庙算杯</title>
   <link rel="icon" href="/assets/favicon-transparent.png">
   <link rel="stylesheet" href="/assets/situation-track.css">
+  <link rel="stylesheet" href="/assets/portal-transition.css">
+  <script src="/assets/portal-transition.js"></script>
   <script src="/assets/situation-track.js" defer></script>
   <script src="/assets/results.js" defer></script>
 </head>
 <body class="situation-page">
-  <a class="skip" href="#overview">跳至主要内容</a>
+  <a class="skip" href="#downloads">跳至赛题下载</a>
 
+  <!-- Sticky Dark-Navy Topbar -->
   <header class="topbar">
     <div class="wrap bar">
-      <a class="logo" href="#overview">
-        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
-          <circle cx="16" cy="16" r="12" fill="none" stroke="#60a5fa" stroke-width="2.2"/>
-          <circle cx="16" cy="16" r="5" fill="#60a5fa"/>
-          <path stroke="#fff" stroke-width="2" stroke-linecap="round" d="M16 2v4M16 26v4M2 16h4M26 16h4"/>
+      <a class="brand" href="#overview">
+        <svg viewBox="0 0 32 32" width="26" height="26" fill="none" aria-hidden="true">
+          <path d="M16 16V3.5A12.5 12.5 0 0 1 24.84 7.16Z" fill="#38bdf8" fill-opacity=".3"/>
+          <circle cx="16" cy="16" r="12.5" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="16" cy="16" r="7" stroke="#38bdf8" stroke-width="1.5" stroke-opacity=".65"/>
+          <path d="M16 16 24.84 7.16" stroke="#a5e7ff" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="16" cy="16" r="1.65" fill="#e0f7ff"/>
+          <circle cx="9.8" cy="20.7" r="1.7" fill="#a5e7ff"/>
         </svg>
         <span>态势感知赛道</span>
       </a>
@@ -27,79 +33,268 @@
       <nav id="site-nav" class="site-nav" aria-label="页面导航">
         <a href="#overview" data-nav class="is-current" aria-current="true">赛道概览</a>
         <a href="#dimensions" data-nav>四维评分</a>
-        <a href="#ranking" data-nav>选手排行榜</a>
-        <a href="#history" data-nav>评测记录</a>
-        <a href="#comparison" data-nav>成绩对比</a>
+        <a href="#downloads" data-nav>赛题与工具</a>
+        <a href="#submit" data-nav>提交入口</a>
+        <a href="#ranking" data-nav>周期排行榜</a>
       </nav>
-      <div class="bar-actions">
-        <a class="btn btn-nav-ghost" href="/">← 返回门户</a>
-        <button id="refresh" class="btn btn-nav-solid" type="button">刷新成绩</button>
+      <div class="bar-right">
+        <a class="btn-nav-ghost" href="/">← 返回门户</a>
       </div>
     </div>
   </header>
 
-  <section class="hero" id="overview" aria-labelledby="hero-title">
-    <div class="wrap hero-grid">
+  <!-- ==================== LAYER 1: HERO ==================== -->
+  <section class="hero" id="overview" aria-labelledby="title">
+    <div class="wrap hero-inner">
       <div class="hero-copy">
-        <h1 id="hero-title">多模态兵棋态势感知赛道</h1>
-        <p class="hero-lead">多模态局面理解 · 规则推理 · 四维加权评测</p>
-        <p>面向真实兵棋态势截图与战场文本，考察大模型与智能体对算子状态、地形态势及高层意图的精准感知与推理能力。</p>
+        <h1 id="title">多模态兵棋态势感知测评</h1>
         <div class="hero-actions">
-          <a class="btn btn-hero-solid" href="#ranking">查看选手排行榜</a>
-          <a class="btn btn-hero-ghost" href="#comparison">多任务成绩对比</a>
+          <a class="btn-hero-solid" href="#downloads">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+            下载赛题与工具
+          </a>
+          <a class="btn-hero-ghost" href="#submit">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            邮件提交方案
+          </a>
+          <a class="btn-hero-ghost" href="#ranking">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path stroke-linecap="round" d="M5 19V11M12 19V5M19 19v-8"/></svg>
+            查看每周一榜单
+          </a>
         </div>
-      </div>
-      <div class="hero-stats" aria-label="赛道规模">
-        <div class="hero-stat"><strong>1,279</strong><span>全量正式评测 QA</span></div>
-        <div class="hero-stat"><strong>240</strong><span>唯一战场截图帧</span></div>
-        <div class="hero-stat"><strong>4 维度</strong><span>L1–L3 主子题分级</span></div>
-        <div class="hero-stat"><strong>100 分</strong><span>四维加权综合总分</span></div>
       </div>
     </div>
   </section>
 
-  <main>
-    <div class="wrap">
-      <p id="load-status" class="status-banner" role="status" aria-live="polite">正在读取评测成绩…</p>
-      <noscript><p class="status-banner">请开启 JavaScript 查看成绩。</p></noscript>
+  <main class="wrap">
+    <!-- ==================== LAYER 2: 四维评分结构 ==================== -->
+    <section id="dimensions" class="band-section" aria-labelledby="dimensions-title">
+      <div class="section-head">
+        <h2 id="dimensions-title" class="section-title">四维评测结构</h2>
+        <span class="section-pill">综合分 = 100 × (35% L2主 + 35% L3主 + 15% L1子 + 15% L2子)</span>
+      </div>
+      <div class="dim-cards">
+        <article class="dim-card">
+          <div class="dim-copy">
+            <h3><span>01</span>L2 主问题</h3>
+            <p>综合多算子位置与地形，研判当前局部交战态势</p>
+            <ul class="pills">
+              <li>179 题</li>
+              <li>权重 35%</li>
+            </ul>
+          </div>
+          <svg class="dim-art" viewBox="0 0 110 84" width="110" height="84" aria-hidden="true">
+            <rect x="4" y="4" width="102" height="76" rx="10" fill="#f2f6fa" stroke="#dce6f0"/>
+            <polygon points="32,32 45,24 58,32 58,48 45,56 32,48" fill="#dce7f4" stroke="#0e7490" stroke-width="1.4"/>
+            <polygon points="58,32 71,24 84,32 84,48 71,56 58,48" fill="#f7e1e1" stroke="#b94a4a" stroke-width="1.4"/>
+            <path d="M45 40 Q58 24 71 40" fill="none" stroke="#0e7490" stroke-width="1.6" stroke-dasharray="3 2"/>
+          </svg>
+        </article>
 
-      <section id="dimensions" class="panel" aria-labelledby="dimensions-title">
-        <h2 id="dimensions-title" class="section-title">四维评测结构与加权规则</h2>
-        <p class="result-note">综合分 = 100 × (0.35 × L2 主问题 + 0.35 × L3 主问题 + 0.15 × L1 子问题 + 0.15 × L2 子问题)，单选严格匹配、多选集合精确匹配。</p>
-        <div class="dim-grid">
-          <div class="dim-card"><span class="dim-weight">权重 35%</span><h3>L2 主问题</h3><p>179 道 · 战术态势综合理解</p></div>
-          <div class="dim-card"><span class="dim-weight">权重 35%</span><h3>L3 主问题</h3><p>61 道 · 高阶意图与态势研判</p></div>
-          <div class="dim-card"><span class="dim-weight">权重 15%</span><h3>L1 子问题</h3><p>757 道 · 基础算子与要素识别</p></div>
-          <div class="dim-card"><span class="dim-weight">权重 15%</span><h3>L2 子问题</h3><p>282 道 · 局部关系与状态推理</p></div>
+        <article class="dim-card">
+          <div class="dim-copy">
+            <h3><span>02</span>L3 主问题</h3>
+            <p>从全局兵力部署与机动趋势推断双方战略意图</p>
+            <ul class="pills">
+              <li>61 题</li>
+              <li>权重 35%</li>
+            </ul>
+          </div>
+          <svg class="dim-art" viewBox="0 0 110 84" width="110" height="84" aria-hidden="true">
+            <rect x="4" y="4" width="102" height="76" rx="10" fill="#f2f6fa" stroke="#dce6f0"/>
+            <circle cx="55" cy="42" r="24" fill="none" stroke="#9ab5d1" stroke-width="1.3" stroke-dasharray="3 3"/>
+            <circle cx="55" cy="42" r="12" fill="rgba(14,116,144,0.12)" stroke="#0e7490" stroke-width="1.5"/>
+            <path d="M32 54 L55 42 L78 28" fill="none" stroke="#0e7490" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="78" cy="28" r="3.5" fill="#b94a4a"/>
+          </svg>
+        </article>
+
+        <article class="dim-card">
+          <div class="dim-copy">
+            <h3><span>03</span>L1 子问题</h3>
+            <p>精准识别截图中的算子属性、标记归属与坐标状态</p>
+            <ul class="pills">
+              <li>757 题</li>
+              <li>权重 15%</li>
+            </ul>
+          </div>
+          <svg class="dim-art" viewBox="0 0 110 84" width="110" height="84" aria-hidden="true">
+            <rect x="4" y="4" width="102" height="76" rx="10" fill="#f3f7fb" stroke="#e2eaf2"/>
+            <rect x="26" y="24" width="22" height="16" rx="3" fill="#0e7490" fill-opacity="0.14" stroke="#0e7490" stroke-width="1.4"/>
+            <rect x="60" y="42" width="22" height="16" rx="3" fill="#b94a4a" fill-opacity="0.12" stroke="#b94a4a" stroke-width="1.4"/>
+            <circle cx="37" cy="32" r="2.5" fill="#0e7490"/>
+            <circle cx="71" cy="50" r="2.5" fill="#b94a4a"/>
+          </svg>
+        </article>
+
+        <article class="dim-card">
+          <div class="dim-copy">
+            <h3><span>04</span>L2 子问题</h3>
+            <p>基于推演规则判断局部掩蔽、通视与距离约束关系</p>
+            <ul class="pills">
+              <li>282 题</li>
+              <li>权重 15%</li>
+            </ul>
+          </div>
+          <svg class="dim-art" viewBox="0 0 110 84" width="110" height="84" aria-hidden="true">
+            <rect x="4" y="4" width="102" height="76" rx="10" fill="#f3f7fb" stroke="#e2eaf2"/>
+            <line x1="26" y1="54" x2="84" y2="28" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4 3"/>
+            <polygon points="55,34 64,50 46,50" fill="#cbd5e1" stroke="#475569" stroke-width="1.3"/>
+            <circle cx="26" cy="54" r="4" fill="#0e7490"/>
+            <circle cx="84" cy="28" r="4" fill="#b94a4a"/>
+          </svg>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== CORE 1: 赛题与开发工具下载 ==================== -->
+    <section id="downloads" class="band-section" aria-labelledby="downloads-title">
+      <div class="section-head">
+        <h2 id="downloads-title" class="section-title">赛题与开发工具下载</h2>
+        <span class="section-pill">本地调试 · 离线复现</span>
+      </div>
+      <div class="resource-grid">
+        <article class="resource-card resource-featured">
+          <div class="resource-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 7.5 12 12l8-4.5L12 3Z"/><path d="M4 12l8 4.5 8-4.5M4 16.5 12 21l8-4.5"/></svg>
+          </div>
+          <h3>公开样例赛题包</h3>
+          <p>包含 <code>public_test/v1</code> 公开图文样例题、50 张战局截图、标准答案及本地评测计分脚本。</p>
+          <div class="resource-foot">
+            <span class="file-tag">wargame-situation-public-test-v1.zip</span>
+            <a class="btn-primary" href="/api/public/sample-questions.zip" download="wargame-situation-public-test-v1.zip">下载样例赛题</a>
+          </div>
+        </article>
+
+        <article class="resource-card">
+          <div class="resource-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.1-2.1 2.3-2.1Z"/></svg>
+          </div>
+          <h3>完整开发套件</h3>
+          <p>集成参赛程序骨架、依赖说明、自测脚本与接口规范，一键搭好本地开发环境。</p>
+          <div class="resource-foot">
+            <span class="file-tag">wargame-developer-kit.zip</span>
+            <a class="btn-secondary" href="/api/agent-packages/developer-kit.zip" download="wargame-developer-kit.zip">下载开发套件</a>
+          </div>
+        </article>
+
+        <article class="resource-card">
+          <div class="resource-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
+          </div>
+          <h3>Agent 提交模板</h3>
+          <p>标准 <code>submission.zip</code> 目录模板，按约定实现推理入口即可打包通过结构检查。</p>
+          <div class="resource-foot">
+            <span class="file-tag">submission.zip</span>
+            <a class="btn-secondary" href="/api/agent-packages/template.zip" download="submission.zip">下载提交模板</a>
+          </div>
+        </article>
+
+        <article class="resource-card">
+          <div class="resource-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+          </div>
+          <h3>官方兵棋规则包</h3>
+          <p>官方完整陆战兵棋推演规则文档，可用于 Prompt 构造、知识库检索增强与规则校验。</p>
+          <div class="resource-foot">
+            <span class="file-tag">wargame-rules-v1.zip</span>
+            <a class="btn-secondary" href="/api/agent-packages/rules.zip" download="wargame-rules-v1.zip">下载规则包</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== CORE 2: 邮件提交入口 ==================== -->
+    <section id="submit" class="band-section" aria-labelledby="submit-title">
+      <div class="section-head">
+        <h2 id="submit-title" class="section-title">方案提交入口</h2>
+        <span class="section-pill pill-accent">暂定邮件提交 · 每周一统一发榜</span>
+      </div>
+      <div class="panel submit-band">
+        <div class="submit-primary">
+          <p class="submit-label">官方收件邮箱（占位，正式开赛前更新）</p>
+          <div class="email-box">
+            <code id="submit-email">situation-submit@miaosuan-cup.example.com</code>
+            <button type="button" id="copy-email" class="btn-secondary btn-sm">复制邮箱</button>
+          </div>
+          <div class="submit-actions">
+            <a id="mailto-btn" class="btn-primary" href="mailto:situation-submit@miaosuan-cup.example.com?subject=%5B%E6%80%81%E5%8A%BF%E6%84%9F%E7%9F%A5%E6%8F%90%E4%BA%A4%5D%20%E9%98%9F%E4%BC%8D%E5%90%8D%E7%A7%B0_%E7%89%88%E6%9C%AC%E5%8F%B7&body=%E9%98%9F%E4%BC%8D%E5%90%8D%E7%A7%B0%EF%BC%9A%0A%E6%8F%90%E4%BA%A4%E7%89%88%E6%9C%AC%EF%BC%9Av1.0%0A%E5%9F%BA%E5%BA%A7%E6%A8%A1%E5%9E%8B%EF%BC%9A%0A%E8%81%94%E7%B3%BB%E4%BA%BA%E4%B8%8E%E6%89%8B%E6%9C%BA%EF%BC%9A%0A%E9%99%84%E4%BB%B6%E6%96%87%E4%BB%B6%E5%90%8D%EF%BC%9A%E9%98%9F%E4%BC%8D%E5%90%8D%E7%A7%B0_v1.0.zip%0A%E5%A4%87%E6%B3%A8%EF%BC%88%E5%A6%82%E4%BD%BF%E7%94%A8%E7%BD%91%E7%9B%98%E8%AF%B7%E9%99%84%E9%93%BE%E6%8E%A5%E4%B8%8E%20SHA-256%EF%BC%89%EF%BC%9A">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              打开邮件客户端提交
+            </a>
+            <button type="button" id="copy-template" class="btn-secondary">复制邮件正文模板</button>
+          </div>
+          <p id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></p>
         </div>
-      </section>
 
-      <section id="ranking" class="panel" aria-labelledby="ranking-title" hidden>
-        <h2 id="ranking-title" class="section-title">选手排行榜</h2>
-        <p class="result-note">按同一评测组内每支队伍的最高正式综合分排名，同分并列。</p>
-        <div class="group-field" id="group-field">
-          <label for="group">评测组</label><select id="group"></select>
+        <ol class="submit-checklist">
+          <li>
+            <strong>邮件标题格式</strong>
+            <span><code>[态势感知提交] 队伍名称_版本号</code>（例如：<code>[态势感知提交] 星火战队_v1.2</code>）</span>
+          </li>
+          <li>
+            <strong>附件打包要求</strong>
+            <span>使用提交模板打包为 <code>队伍名称_版本号.zip</code>，提交前请先在公开样例集上完成本地跑通自检。</span>
+          </li>
+          <li>
+            <strong>内部评测与发榜周期</strong>
+            <span>主办方汇总当周有效提交后在内部隔离环境统一评测，结果将于<strong>每周一</strong>上传更新至下方排行榜。</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ==================== CORE 3: 周期性排行榜与成绩对比 ==================== -->
+    <section id="ranking" class="band-section" aria-labelledby="ranking-title">
+      <div class="section-head">
+        <h2 id="ranking-title" class="section-title">周期性排行榜</h2>
+        <div class="ranking-meta">
+          <span class="section-pill pill-ok">每周一更新</span>
+          <span id="last-updated" class="meta-time">等待读取…</span>
+          <button id="refresh" class="btn-secondary btn-sm" type="button">刷新榜单</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="ranking-bar">
+          <p id="load-status" class="status-note" role="status" aria-live="polite">正在读取评测成绩…</p>
+          <div class="group-field" id="group-field" hidden>
+            <label for="group">评测周期 / 组别</label>
+            <select id="group"></select>
+          </div>
         </div>
         <div class="table-scroll" id="ranking-table"></div>
-      </section>
+      </div>
+    </section>
 
-      <section id="history" class="panel" aria-labelledby="history-title" hidden>
-        <h2 id="history-title" class="section-title">评测记录</h2>
-        <p class="result-note">勾选 2 至 8 条记录，可在下方对比综合分和四维准确率。</p>
+    <section id="history" class="band-section" aria-labelledby="history-title" hidden>
+      <div class="section-head">
+        <h2 id="history-title" class="section-title">历史评测记录与对比选择</h2>
+        <span class="section-pill">勾选 2–8 条记录生成四维雷达对比</span>
+      </div>
+      <div class="panel">
         <div class="comparison-toolbar">
-          <input type="search" id="search" placeholder="查找队伍、版本或模型" aria-label="查找队伍、版本或模型">
-          <button type="button" class="secondary" id="clear-selection">清空选择</button>
-          <span id="selection-count" role="status" aria-live="polite"></span>
+          <input type="search" id="search" placeholder="搜索队伍、版本或模型" aria-label="搜索队伍、版本或模型">
+          <button type="button" class="btn-secondary btn-sm" id="clear-selection">清空选择</button>
+          <span id="selection-count" class="meta-time" role="status" aria-live="polite"></span>
         </div>
-        <div id="history-table" class="comparison-table-wrap"></div>
-      </section>
+        <div id="history-table" class="table-scroll"></div>
+      </div>
+    </section>
 
-      <section id="comparison" class="panel" aria-labelledby="comparison-title" hidden>
-        <h2 id="comparison-title" class="section-title">成绩对比</h2>
-        <p id="comparison-note" class="result-note" aria-live="polite"></p>
+    <section id="comparison" class="band-section" aria-labelledby="comparison-title" hidden>
+      <div class="section-head">
+        <h2 id="comparison-title" class="section-title">四维能力对比</h2>
+        <p id="comparison-note" class="meta-time" aria-live="polite"></p>
+      </div>
+      <div class="panel">
         <div id="charts" class="comparison-charts"></div>
-      </section>
-    </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      第五届庙算杯 · 态势感知赛道参赛门户 · 每周一更新公开排行榜
+    </footer>
   </main>
 </body>
 </html>

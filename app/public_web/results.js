@@ -61,7 +61,12 @@
       return true;
     });
     if (!leaders.length) {
-      el('ranking-table').replaceChildren(element('p', '暂无已发布的正式成绩。', 'empty-hint'));
+      const box = element('div', null, 'empty-board');
+      box.append(
+        element('strong', '首期周期榜单将于每周一统一更新'),
+        element('p', '主办方在内部隔离环境完成当周有效提交代码的统一评测后，将结果上传发布至此处。'),
+      );
+      el('ranking-table').replaceChildren(box);
       return;
     }
     let rank = 0;
@@ -220,8 +225,19 @@
       renderRankings();
       renderHistory();
       renderComparison();
-      for (const id of ['ranking', 'history', 'comparison']) el(id).hidden = false;
-      el('load-status').textContent = '已发布 ' + rows.length + ' 条评测记录。';
+      el('ranking').hidden = false;
+      el('history').hidden = rows.length === 0;
+      el('comparison').hidden = rows.length < 2;
+      const lastUpdated = el('last-updated');
+      if (lastUpdated) {
+        const latestTs = rows.length ? Date.parse(rows[0].completed_at) : NaN;
+        lastUpdated.textContent = Number.isFinite(latestTs)
+          ? '最近更新：' + dateFormat.format(latestTs)
+          : '等待首期周一发榜';
+      }
+      el('load-status').textContent = rows.length
+        ? '已发布 ' + rows.length + ' 条评测记录（同组取各队最高正式分，同分并列）。'
+        : '当前暂无已发布的周期榜单，每周一更新。';
     } catch {
       el('load-status').textContent = loaded ? '刷新失败，当前显示上一次读取的成绩。' : '成绩加载失败，请点击“刷新成绩”重试。';
     } finally {

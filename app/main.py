@@ -1,6 +1,9 @@
 """Unified competition portal & three-track evaluation website served by start.py."""
+from functools import lru_cache
+import io
 from pathlib import Path
 from typing import Literal
+from zipfile import ZIP_DEFLATED, ZipFile
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
@@ -19,8 +22,27 @@ from app.services.run_comparison import COLORS, chart_svg
 
 
 APP_DIR = Path(__file__).resolve().parent
+REPO_DIR = APP_DIR.parent
 PUBLIC_WEB = APP_DIR / "public_web"
 WEB_DIR = APP_DIR / "web"
+
+
+@lru_cache(maxsize=1)
+def _public_sample_zip() -> bytes:
+    """Package public_test/v1 and public runner/scorer scripts into a downloadable ZIP."""
+    buf = io.BytesIO()
+    with ZipFile(buf, "w", compression=ZIP_DEFLATED) as zf:
+        sample_dir = REPO_DIR / "public_test" / "v1"
+        if sample_dir.is_dir():
+            for file in sorted(sample_dir.rglob("*")):
+                if file.is_file():
+                    arc = Path("public_test/v1") / file.relative_to(sample_dir)
+                    zf.write(file, arc.as_posix())
+        for script_name in ("run_public.py", "score_public.py"):
+            script_path = REPO_DIR / "scripts" / script_name
+            if script_path.is_file():
+                zf.write(script_path, f"scripts/{script_name}")
+    return buf.getvalue()
 
 app = FastAPI(title="庙算杯竞赛评测平台", version="1.4.0", lifespan=organizer.lifespan, openapi_url=None)
 app.include_router(competition_router)
@@ -74,12 +96,26 @@ def index():
 
 @app.get("/tracks/situation")
 def situation_track():
-    return FileResponse(WEB_DIR / "index.html")
+    return FileResponse(PUBLIC_WEB / "situation.html")
 
 
 @app.get("/tracks/situation/results")
 def situation_public_results():
     return FileResponse(PUBLIC_WEB / "situation.html")
+
+
+@app.get("/admin/situation")
+def situation_admin_workbench():
+    return FileResponse(WEB_DIR / "index.html")
+
+
+@app.get("/api/public/sample-questions.zip")
+def public_sample_questions():
+    return Response(
+        _public_sample_zip(),
+        media_type="application/zip",
+        headers={"Content-Disposition": "attachment; filename=wargame-situation-public-test-v1.zip"},
+    )
 
 
 @app.get("/tracks/opponent")

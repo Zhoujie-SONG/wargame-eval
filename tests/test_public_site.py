@@ -17,6 +17,14 @@ def test_unified_portal_routes_and_tracks():
         assert "多模态兵棋态势感知测评" in situation.text
         assert "开发者选项" not in situation.text
         assert "← 返回门户" in situation.text
+        assert "/api/public/sample-questions.zip" in situation.text
+        assert "mailto:" in situation.text
+        assert "每周一更新" in situation.text
+        assert 'type="file"' not in situation.text
+        sample_zip = client.get("/api/public/sample-questions.zip")
+        assert sample_zip.status_code == 200
+        assert sample_zip.headers["content-type"] == "application/zip"
+        assert client.get("/admin/situation").status_code == 200
         assert client.get("/tracks/situation/results").status_code == 200
         assert client.get("/tracks/unknown").status_code == 404
         assert client.get("/api/competition/status").status_code == 200
