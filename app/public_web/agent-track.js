@@ -101,8 +101,12 @@ const NOTICES = {
     ]
   },
   sdk: {
-    title: "环境与 SDK 开发包",
-    paragraphs: ["SDK_Agent 开发包暂时已下线，当前不能下载。"]
+    title: "是否下载环境与SDK开发包？",
+    paragraphs: [],
+    actions: [
+      { label: "否" },
+      { label: "是", primary: true, download: "/assets/downloads/SDK_Agent.zip", filename: "SDK_Agent.zip" }
+    ]
   }
 };
 
