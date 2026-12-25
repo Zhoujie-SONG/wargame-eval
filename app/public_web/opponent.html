@@ -21,20 +21,19 @@
           <path fill="#1eb98a" d="M16 2.2 28.2 9.2v13.6L16 29.8 3.8 22.8V9.2Z"/>
           <path fill="#fff" d="M16 8.6 22.2 12.2v7.2L16 23 9.8 19.4v-7.2Z"/>
         </svg>
-        <span>智能体测试赛</span>
+        <span>智能体赛道</span>
       </a>
       <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">菜单</button>
       <nav id="site-nav" class="site-nav" aria-label="页面导航">
-        <a href="#overview" data-nav class="is-current" aria-current="true">赛事概览</a>
         <a href="#tracks" data-nav>赛道介绍</a>
-        <a href="#ranking" data-nav>能力榜单</a>
+        <a href="#submit" data-nav>提交智能体</a>
+        <a href="#ranking" data-nav>排行榜</a>
         <a href="#portrait" data-nav>AI 画像</a>
         <a href="#docs" data-nav>开发文档</a>
       </nav>
       <div class="bar-actions">
         <a class="btn btn-nav-ghost" href="/">← 返回门户</a>
         <button class="btn btn-nav-solid" type="button" data-notice="submit">提交智能体</button>
-        <button class="btn btn-nav-ghost" type="button" data-notice="login">登录</button>
       </div>
     </div>
   </header>
@@ -173,7 +172,7 @@
         </div>
       </section>
 
-      <section class="submit-band" aria-labelledby="submit-title">
+      <section class="submit-band" id="submit" aria-labelledby="submit-title">
         <div>
           <h2 id="submit-title">提交智能体通道</h2>
           <p class="flow">接入环境 → 本地迭代 → 提交智能体 → 查看测评</p>
