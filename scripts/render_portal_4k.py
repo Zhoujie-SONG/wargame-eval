@@ -20,25 +20,133 @@ rng = np.random.default_rng(13)
 
 
 def clean_plate():
-    im = cv.imread(str(WEB/'bg-final.png'))
-    mask = np.zeros(im.shape[:2], np.uint8)
-    # Trace baked-in strokes, leaving the illuminated hexagonal tiles intact.
+    im_u8 = cv.imread(str(WEB/'bg-final.png'))
+    h0, w0 = im_u8.shape[:2]
+    im = im_u8.astype(np.float32)
+
+    # Trace all 4 baked-in static orange arcs in bg-final.png (1672x941),
+    # leaving the illuminated ground hexagonal pads intact.
     curves = [
-        [(1034,426),(1097,435),(1150,450),(1200,470),(1230,486),(1260,512),(1275,536)],
-        [(973,605),(1007,560),(1041,524),(1079,496),(1118,476),(1155,468),(1188,469),(1223,481),(1253,499),(1275,517)],
-        [(1001,635),(1045,592),(1083,559),(1119,536),(1158,516),(1200,499),(1259,484),(1304,478),(1348,477),(1390,483),(1430,496),(1469,514)],
-        [(976,604),(1011,582),(1051,564),(1085,556),(1115,555),(1152,560),(1196,577),(1226,598),(1255,627),(1280,677)]]
+        [(1034,426),(1090,432),(1142,444),(1186,460),(1224,480),(1256,505),(1278,528),(1288,540)],
+        [(973,605),(1007,560),(1041,524),(1079,496),(1118,476),(1155,468),(1188,469),(1223,481),(1250,498),(1272,518),(1286,536)],
+        [(1001,635),(1045,592),(1083,559),(1119,536),(1158,516),(1200,499),(1259,484),(1304,478),(1348,477),(1390,483),(1430,496),(1476,518)],
+        [(976,604),(1011,582),(1051,564),(1085,556),(1115,555),(1152,560),(1196,577),(1226,598),(1255,627),(1280,677)],
+    ]
+    wide_corridor = np.zeros((h0, w0), np.uint8)
+    narrow_corridor = np.zeros((h0, w0), np.uint8)
+    tx_map = np.zeros((h0, w0), np.float32)
+    ty_map = np.zeros((h0, w0), np.float32)
+    t_cnt = np.zeros((h0, w0), np.float32)
     for c in curves:
-        cv.polylines(mask,[np.array(c)],False,255,14)
-    # Recover darker hillside color below the former static cones.
-    yy,xx = np.mgrid[:941,:1672]
-    b,g,r = im.astype('f').transpose(2,0,1)
-    peaks = r-cv.GaussianBlur(r,(0,0),2)
-    near = (mask>0)&((peaks>7)|(r>b+9))
-    near |= (r>b+10)&(r>100)&(xx>940)&(xx<1470)&(yy<590)&(yy>421)
-    mask=cv.dilate(near.astype('uint8')*255, np.ones((3,3),np.uint8))
-    im = cv.inpaint(im, mask, 4, cv.INPAINT_TELEA).astype('f')
-    mask[:] = 0
+        pts = np.array(c, dtype=np.int32)
+        cv.polylines(wide_corridor, [pts], False, 255, 20)
+        cv.polylines(narrow_corridor, [pts], False, 255, 11)
+        for p0, p1 in zip(c[:-1], c[1:]):
+            dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+            norm = float(math.hypot(dx, dy)) + 1e-6
+            seg = np.zeros((h0, w0), np.uint8)
+            cv.line(seg, p0, p1, 255, 11)
+            m = seg > 0
+            tx_map[m] += dx / norm
+            ty_map[m] += dy / norm
+            t_cnt[m] += 1.0
+    arc_ang = np.arctan2(ty_map, tx_map)
+    has_ang = t_cnt > 0
+
+    yy, xx = np.mgrid[:h0, :w0]
+    upper_arc_zone = (xx > 940) & (xx < 1490) & (yy > 418) & (yy < 592)
+    b, g, r = im[:, :, 0], im[:, :, 1], im[:, :, 2]
+
+    # Step 1: Locally invert the wide additive orange halo while preserving the
+    # crisp underlying blue-channel hex lines and rocky hillside grain.
+    is_warm_arc = ((wide_corridor > 0) | upper_arc_zone) & (r > b + 5)
+    clean_valid = (~cv.dilate(is_warm_arc.astype(np.uint8), np.ones((7, 7), np.uint8)).astype(bool) & (b > 6)).astype(np.float32)
+
+    def smooth_ratio(num, den, valid, sigma=7.0):
+        w_num = cv.GaussianBlur(num * valid, (0, 0), sigma)
+        w_den = cv.GaussianBlur(den * valid, (0, 0), sigma)
+        fallback = float(np.median(num[valid > 0.5] / np.maximum(den[valid > 0.5], 1.0)))
+        out = np.where(w_den > 1e-2, w_num / np.maximum(w_den, 1e-2), fallback)
+        return np.clip(out, 0.55, 1.05)
+
+    k_rb = smooth_ratio(r, b, clean_valid, sigma=7.0)
+    k_gb = smooth_ratio(g, b, clean_valid, sigma=7.0)
+
+    corridor_soft = cv.GaussianBlur(((wide_corridor > 0) | upper_arc_zone).astype(np.float32), (0, 0), 2.0)
+    excess_r = np.maximum(0.0, r - b * k_rb - 1.0) * corridor_soft
+    r1 = np.clip(r - excess_r, 0, 255)
+    g1 = np.clip(g - excess_r * 0.44, 0, 255)
+    b1 = np.clip(b - excess_r * 0.06, 0, 255)
+    rem_g = np.maximum(0.0, g1 - b1 * k_gb - 1.0) * np.clip(excess_r / 6.0, 0, 1)
+    g1 = np.clip(g1 - rem_g, 0, 255)
+    deoranged = np.stack([b1, g1, r1], axis=2)
+
+    # Step 2: Restrict inpainting strictly to the razor-thin ~3px arc filament.
+    peaks_r = r - cv.GaussianBlur(r, (0, 0), 1.5)
+    warmth = r - b * k_rb
+    core = (
+        ((narrow_corridor > 0) & (((peaks_r > 7.5) & (warmth > 5.0)) | (warmth > 30.0)))
+        | (upper_arc_zone & (peaks_r > 11.0) & (warmth > 10.0))
+    )
+    core = np.where(yy >= 590, core & (narrow_corridor > 0), core)
+    core_mask = cv.dilate(core.astype(np.uint8) * 255, cv.getStructuringElement(cv.MORPH_CROSS, (3, 3)), iterations=1)
+    base_fixed = cv.inpaint(deoranged.astype(np.uint8), core_mask, 3, cv.INPAINT_NS).astype(np.float32)
+
+    # Step 3: Bridge bright hexagonal grid lines seamlessly across the narrow 3px core gap.
+    mask_bool = core_mask > 0
+    ys, xs = np.where(mask_bool)
+    lum = deoranged[:, :, 0] * 0.55 + deoranged[:, :, 1] * 0.35 + deoranged[:, :, 2] * 0.10
+    clean_w = (~mask_bool).astype(np.float32)
+    local_mean_lum = cv.GaussianBlur(np.where(~mask_bool, lum, 0.0), (0, 0), 9.0) / np.maximum(
+        cv.GaussianBlur(clean_w, (0, 0), 9.0), 1e-3
+    )
+    angles = np.linspace(0, math.pi, 24, endpoint=False)
+    bridged = base_fixed.copy()
+    for y, x in zip(ys, xs):
+        a_arc = float(arc_ang[y, x]) if has_ang[y, x] else None
+        best_score = 0.0
+        best_col = None
+        base_l = float(local_mean_lum[y, x])
+        for theta in angles:
+            if a_arc is not None:
+                diff = abs(((theta - a_arc + math.pi / 2) % math.pi) - math.pi / 2)
+                if diff < math.radians(28):
+                    continue
+            dx, dy = math.cos(theta), math.sin(theta)
+            p_pos = p_neg = None
+            for d in range(1, 7):
+                nx, ny = int(round(x + dx * d)), int(round(y + dy * d))
+                if 0 <= nx < w0 and 0 <= ny < h0 and not mask_bool[ny, nx]:
+                    p_pos = (nx, ny, d)
+                    break
+            for d in range(1, 7):
+                nx, ny = int(round(x - dx * d)), int(round(y - dy * d))
+                if 0 <= nx < w0 and 0 <= ny < h0 and not mask_bool[ny, nx]:
+                    p_neg = (nx, ny, d)
+                    break
+            if p_pos is None or p_neg is None:
+                continue
+            x1, y1, d1 = p_pos
+            x2, y2, d2 = p_neg
+            if d1 + d2 > 9:
+                continue
+            l1, l2 = float(lum[y1, x1]), float(lum[y2, x2])
+            min_l = min(l1, l2)
+            if min_l > base_l + 20.0 and abs(l1 - l2) < 42.0:
+                score = (min_l - base_l) - 0.35 * abs(l1 - l2) - 2.0 * (d1 + d2)
+                if score > best_score:
+                    best_score = score
+                    t = d1 / float(d1 + d2)
+                    best_col = (1.0 - t) * deoranged[y1, x1] + t * deoranged[y2, x2]
+        if best_col is not None:
+            bridged[y, x] = np.maximum(base_fixed[y, x], best_col)
+
+    soft_edges = cv.GaussianBlur(np.clip(bridged, 0, 255).astype(np.uint8), (3, 3), 0.6).astype(np.float32)
+    blend_w = cv.GaussianBlur(mask_bool.astype(np.float32), (3, 3), 0.7)[:, :, None] * 0.35
+    im = np.clip(bridged * (1.0 - blend_w) + soft_edges * blend_w, 0, 255).astype(np.float32)
+
+    # Recover darker hillside color below the former static searchlight cones.
+    mask = np.zeros((h0, w0), np.uint8)
     for bx,by in BEACONS:
         d = np.maximum(0,bx-xx)
         delta = yy-by-d*(.65 if bx<1100 else .79)
