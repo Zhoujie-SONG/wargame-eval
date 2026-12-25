@@ -244,6 +244,24 @@
   }
 
   let comparisonRevision = 0;
+  let activeAnims = [];
+  const desktopSplit = matchMedia('(min-width: 1100px)');
+  const easePush = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+  function clearPushAnims() {
+    while (activeAnims.length) {
+      try { activeAnims.pop().cancel(); } catch (_) {}
+    }
+    const layout = document.querySelector('.ranking-layout');
+    if (!layout) return;
+    const tableCard = layout.querySelector(':scope > .panel:first-child');
+    const sideCard = el('comparison');
+    layout.classList.remove('is-push-anim');
+    layout.style.removeProperty('--push-gap');
+    layout.style.removeProperty('--push-h');
+    if (tableCard) tableCard.style.removeProperty('width');
+    if (sideCard) sideCard.style.removeProperty('width');
+  }
 
   function renderPortrait(note) {
     const entry = scoped.find(row => selected.has(row.id));
@@ -278,6 +296,9 @@
     const charts = el('charts');
     const note = el('comparison-note');
     const portrait = el('portrait');
+    const layout = document.querySelector('.ranking-layout');
+    const tableCard = layout ? layout.querySelector(':scope > .panel:first-child') : null;
+    const sideCard = el('comparison');
     const multi = selected.size >= 2;
     const changingLayout = multi !== portrait.hidden;
     const next = multi ? buildComparison() : null;
@@ -297,19 +318,115 @@
         renderPortrait(note);
       }
     };
-    if (!animate || !changingLayout || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+
+    clearPushAnims();
+    if (!animate || !changingLayout || !layout || !tableCard || !sideCard ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches) {
       apply();
-    } else if (document.startViewTransition) {
-      document.startViewTransition(apply);
-    } else {
-      const panel = el('comparison');
-      const fade = panel.animate([{opacity: 1}, {opacity: 0}], {duration: 130, fill: 'forwards'});
-      await fade.finished;
-      fade.cancel();
-      if (revision !== comparisonRevision) return;
-      apply();
-      panel.animate([{opacity: 0}, {opacity: 1}], {duration: 190});
+      return;
     }
+
+    if (!desktopSplit.matches) {
+      apply();
+      const slide = sideCard.animate(
+        [{opacity: 0, transform: 'translateY(12px)'}, {opacity: 1, transform: 'translateY(0)'}],
+        {duration: 240, easing: easePush}
+      );
+      activeAnims.push(slide);
+      try { await slide.finished; } catch (_) {}
+      return;
+    }
+
+    const gap = parseFloat(getComputedStyle(layout).columnGap) || 24;
+    const fullW = layout.getBoundingClientRect().width;
+
+    if (multi) {
+      // Phase 1: left standings card stretches right, physically shoving the rigid radar card off-stage
+      const tableRect = tableCard.getBoundingClientRect();
+      const sideRect = sideCard.getBoundingClientRect();
+      const tableW = tableRect.width;
+      const sideW = sideRect.width;
+      const rowH = Math.max(tableRect.height, sideRect.height);
+
+      layout.style.setProperty('--push-gap', gap + 'px');
+      layout.style.setProperty('--push-h', rowH + 'px');
+      layout.classList.add('is-push-anim');
+      tableCard.style.width = tableW + 'px';
+      sideCard.style.width = sideW + 'px';
+
+      const pushLeft = tableCard.animate(
+        [{width: tableW + 'px'}, {width: fullW + 'px'}],
+        {duration: 460, easing: easePush, fill: 'forwards'}
+      );
+      const pushRight = sideCard.animate(
+        [
+          {opacity: 1, offset: 0},
+          {opacity: 1, offset: 0.58},
+          {opacity: 0, offset: 1},
+        ],
+        {duration: 460, easing: easePush, fill: 'forwards'}
+      );
+      activeAnims.push(pushLeft, pushRight);
+      try {
+        await Promise.all([pushLeft.finished, pushRight.finished]);
+      } catch (_) {
+        return;
+      }
+      if (revision !== comparisonRevision) return;
+
+      // Phase 2: switch to stacked single-column layout and slide in the comparison charts below
+      clearPushAnims();
+      apply();
+      const reveal = sideCard.animate(
+        [{opacity: 0, transform: 'translateY(22px)'}, {opacity: 1, transform: 'translateY(0)'}],
+        {duration: 320, easing: easePush}
+      );
+      activeAnims.push(reveal);
+      try { await reveal.finished; } catch (_) {}
+      return;
+    }
+
+    // Reverse (2+ -> 1/0): retract the comparison charts, then pull the left card back to reveal the radar card
+    const exit = sideCard.animate(
+      [{opacity: 1, transform: 'translateY(0)'}, {opacity: 0, transform: 'translateY(14px)'}],
+      {duration: 180, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards'}
+    );
+    activeAnims.push(exit);
+    try { await exit.finished; } catch (_) { return; }
+    if (revision !== comparisonRevision) return;
+
+    clearPushAnims();
+    apply();
+    const targetSideW = 416;
+    const targetTableW = Math.max(0, fullW - targetSideW - gap);
+    const rowH = Math.max(tableCard.getBoundingClientRect().height, sideCard.getBoundingClientRect().height, 432);
+
+    layout.style.setProperty('--push-gap', gap + 'px');
+    layout.style.setProperty('--push-h', rowH + 'px');
+    layout.classList.add('is-push-anim');
+    tableCard.style.width = fullW + 'px';
+    sideCard.style.width = targetSideW + 'px';
+
+    const pullLeft = tableCard.animate(
+      [{width: fullW + 'px'}, {width: targetTableW + 'px'}],
+      {duration: 420, easing: easePush, fill: 'forwards'}
+    );
+    const pullRight = sideCard.animate(
+      [
+        {opacity: 0, offset: 0},
+        {opacity: 1, offset: 0.38},
+        {opacity: 1, offset: 1},
+      ],
+      {duration: 420, easing: easePush, fill: 'forwards'}
+    );
+    activeAnims.push(pullLeft, pullRight);
+    try {
+      await Promise.all([pullLeft.finished, pullRight.finished]);
+    } catch (_) {
+      return;
+    }
+    if (revision !== comparisonRevision) return;
+    clearPushAnims();
   }
 
   new MutationObserver(() => {

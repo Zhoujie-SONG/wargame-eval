@@ -165,6 +165,40 @@ button.portrait-link:hover:not(:disabled) { background: none; color: var(--accen
   #portrait-plot circle { transition: cx 360ms var(--ease-out), cy 360ms var(--ease-out); }
 }
 #charts:empty { display: none; }
+/* Push-pull comparison choreography: left table expands right and shoves radar card out cleanly */
+.ranking-layout.is-push-anim {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: var(--push-gap, 24px);
+  overflow: hidden;
+  /* Preserve top/bottom glass shadows while clipping cleanly at the left/right edges */
+  clip-path: inset(-28px -2px -36px -2px);
+}
+.ranking-layout.is-push-anim > .panel {
+  flex: 0 0 auto;
+  min-height: var(--push-h, 432px);
+  display: flex;
+  flex-direction: column;
+}
+.ranking-layout.is-push-anim #portrait {
+  flex: 1;
+  display: grid;
+  align-content: center;
+}
+.ranking-layout.is-push-anim #portrait svg {
+  width: 100%;
+}
+.ranking-layout.is-push-anim #comparison {
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+.ranking-layout.is-push-anim > .panel:first-child {
+  will-change: width;
+}
+.ranking-layout.is-push-anim #ranking-table :is(td, th) {
+  white-space: nowrap;
+}
 @media (min-width: 1100px) {
   .ranking-layout:has(#charts:empty) { grid-template-columns: minmax(0, 1fr) 416px; }
   .ranking-layout:has(#charts:empty) > .panel { min-height: 432px; display: flex; flex-direction: column; }
