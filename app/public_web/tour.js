@@ -131,7 +131,15 @@
     return pool;
   });
   let stops, pending, current = -1;
-  let smoothY = scrollY;
+  let scrollIdleTimer = 0;
+  function pauseBgForScroll() {
+    if (!window.__portalBg) return;
+    window.__portalBg.setPaused('scroll', true);
+    clearTimeout(scrollIdleTimer);
+    scrollIdleTimer = setTimeout(() => {
+      if (window.__portalBg) window.__portalBg.setPaused('scroll', false);
+    }, 120);
+  }
   function measure() {
     boardWidth = art.clientWidth;
     // Match the artwork to each chapter as its center passes the viewport center.
@@ -143,14 +151,9 @@
   }
   function draw() {
     pending = 0;
-    const targetY = scrollY;
-    if (reduce.matches || Math.abs(targetY - smoothY) < 0.8) {
-      smoothY = targetY;
-    } else {
-      smoothY += (targetY - smoothY) * 0.22;
-      pending = requestAnimationFrame(draw);
-    }
-    const y = smoothY;
+    // Track scrollY 1:1 on the frame so wheel ticks and scrollbar drags never rubber-band
+    // against a lagging JS lerp loop (browser handles smooth wheel easing natively).
+    const y = scrollY;
     const step = y >= stops[2] ? 2 : y >= stops[1] ? 1 : 0;
     const progress = clamp((y - stops[step]) / (stops[step+1] - stops[step]));
     // Give the featured plate a short still interval while the text passes
@@ -168,35 +171,38 @@
     }
     const cinematic = desktop.matches;
     const ramp = (start,end) => ease(clamp((p-start)/(end-start)));
-    const exit = cinematic ? ramp(0,.30) : 0;
-    const lift = ramp(.24,.88);
-    const enter = cinematic ? ramp(.22,.64) : ease(clamp(p));
-    const sweep = cinematic ? ramp(.06,.56) : 0;
+    const exit = cinematic ? ramp(0,.34) : 0;
+    const lift = ramp(.22,.88);
+    const enter = cinematic ? ramp(.20,.64) : ease(clamp(p));
+    const sweep = cinematic ? ramp(.05,.58) : 0;
     const away = cinematic && p >= .28;
     if (stage.inert !== away) stage.inert = away;
-    // Pause WebGL background shader immediately once scrolling into the tour so GPU focuses on smooth transitions
+    // Disable live backdrop-filter readback on the fading dock during scroll
+    stage.classList.toggle('is-scrolling-out', cinematic && p > .015);
+    // Pause WebGL background shader immediately once leaving the hero
     if (window.__portalBg) {
-      if (cinematic && p >= .08 && !tourPaused) {
+      if (cinematic && p >= .03 && !tourPaused) {
         tourPaused = true;
         window.__portalBg.setPaused('tour', true);
-      } else if ((!cinematic || p < .05) && tourPaused) {
+      } else if ((!cinematic || p < .015) && tourPaused) {
         tourPaused = false;
         window.__portalBg.setPaused('tour', false);
       }
     }
     mesh.style.opacity = cinematic ? .36*ramp(.05,.28)*(1-ramp(.34,.62)) : 0;
     hero.style.opacity = masthead.style.opacity = 1-exit;
-    hero.style.translate = cinematic ? '0 ' + (-exit*7) + 'vh' : '';
-    dock.style.opacity = 1-ramp(.02,.26)*Number(cinematic);
-    dock.style.translate = cinematic ? '0 ' + (exit*5) + 'vh' : '';
+    hero.style.transform = cinematic ? `translate3d(0,${(-exit*7).toFixed(2)}vh,0)` : '';
+    dock.style.opacity = 1-ramp(.01,.28)*Number(cinematic);
+    dock.style.transform = cinematic ? `translate3d(0,${(exit*5).toFixed(2)}vh,0)` : '';
     cue.style.opacity = 1-ramp(0,.16);
     bridge.style.opacity = 1.1*sweep*(1-sweep);
     bridge.style.transform = `translate3d(0,${-44*sweep}vh,0) scaleX(${.3+1.1*sweep})`;
-    backdrop.style.transform = cinematic ? 'scale(' + (1.003+.16*ramp(0,.82)) + ')' : '';
+    backdrop.style.transform = cinematic ? `scale(${(1.003+.16*ramp(0,.82)).toFixed(4)})` : '';
     backdrop.style.visibility = cinematic && p >= .62 ? 'hidden' : '';
     scene.style.opacity = cinematic ? ramp(.06,.60) : ramp(.28,.92);
-    art.style.translate = cinematic ? `${-11*(1-lift)}vw ${6*(1-lift)}vh` : '';
-    art.style.transform = cinematic ? `translate(-50%, -50%) scale(${1+.20*(1-lift)})` : '';
+    art.style.transform = cinematic
+      ? `translate3d(calc(-50% - ${(11*(1-lift)).toFixed(2)}vw), calc(-50% + ${(6*(1-lift)).toFixed(2)}vh), 0) scale(${(1+.20*(1-lift)).toFixed(4)})`
+      : '';
     art.style.opacity = cinematic ? ramp(.22,.54) : 1;
     if (cinematic && renderBoard && p > .18) renderBoard(p,boardWidth);
     if (!cinematic) art.classList.remove('is-3d');
@@ -220,7 +226,7 @@
   }
   new ResizeObserver(measure).observe(document.querySelector('.tour'));
   window.addEventListener('resize',measure);
-  window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('scroll',() => { pauseBgForScroll(); schedule(); },{passive:true});
   reduce.addEventListener('change',schedule);
   desktop.addEventListener('change', () => { prepareBoard(); measure(); });
   measure();
