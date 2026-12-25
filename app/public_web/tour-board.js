@@ -383,7 +383,7 @@ export function createBoard(host) {
         graphic: { value: diagrams[i === 2 ? 1 : 0] },
       },
     });
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(W, W, i ? 1 : 72, i ? 1 : 72), material);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(W, W, i ? 1 : 40, i ? 1 : 40), material);
 
     const sideMat = new THREE.ShaderMaterial({
       transparent: true,
@@ -403,6 +403,9 @@ export function createBoard(host) {
     return { group, material, sideMat, side, face };
   });
 
+  // Pre-compile all 6 shader materials during idle warmup so zero compilation jank hits mid-scroll
+  try { renderer.compile(scene, camera); } catch (_) {}
+
   const canvas = renderer.domElement;
   const fallback = () => host.classList.remove('is-3d');
   canvas.addEventListener('webglcontextlost', fallback);
@@ -413,13 +416,13 @@ export function createBoard(host) {
   const smooth = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x));
 
   return (p, width) => {
-    const size = Math.min(1280, Math.round(width * Math.min(2, Math.max(1.25, devicePixelRatio))));
+    const size = Math.min(896, Math.round(width * Math.min(1.5, Math.max(1.0, devicePixelRatio))));
     if (canvas.width !== size) {
       renderer.setSize(size, size, false);
       last = -1;
     }
     if (renderer.getContext().isContextLost()) return;
-    if (Math.abs(p - last) < 0.0005 && host.classList.contains('is-3d')) return;
+    if (Math.abs(p - last) < 0.0018 && host.classList.contains('is-3d')) return;
     last = p;
 
     const lift = smooth((p - 0.18) / 0.62);

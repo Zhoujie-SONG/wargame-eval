@@ -193,6 +193,7 @@
     bridge.style.opacity = 1.1*sweep*(1-sweep);
     bridge.style.transform = `translate3d(0,${-44*sweep}vh,0) scaleX(${.3+1.1*sweep})`;
     backdrop.style.transform = cinematic ? 'scale(' + (1.003+.16*ramp(0,.82)) + ')' : '';
+    backdrop.style.visibility = cinematic && p >= .62 ? 'hidden' : '';
     scene.style.opacity = cinematic ? ramp(.06,.60) : ramp(.28,.92);
     art.style.translate = cinematic ? `${-11*(1-lift)}vw ${6*(1-lift)}vh` : '';
     art.style.transform = cinematic ? `translate(-50%, -50%) scale(${1+.20*(1-lift)})` : '';
