@@ -1,24 +1,34 @@
 body { height: auto; background: #03060b; }
 #portal { height: 1px; margin-bottom: -1px; }
 .tour .tour-scene {
-  background: #03060b;
+  background: transparent;
   isolation: isolate;
+  opacity: 1;
+  visibility: hidden;
 }
-.tour .tour-scene::before {
+.tour .tour-scene.is-visible { visibility: visible; }
+.tour .tour-scene-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  opacity: 0;
+  background: #03060b;
+  pointer-events: none;
+  will-change: opacity;
+}
+.tour .tour-scene-bg::before {
   content: "";
   position: absolute;
   inset: -16px;
-  z-index: -2;
   background: url("/assets/portal-blur.webp") center 58% / cover no-repeat;
   transform: translateZ(0) scale(1.04);
   opacity: 0.48;
   pointer-events: none;
 }
-.tour .tour-scene::after {
+.tour .tour-scene-bg::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
   background: linear-gradient(105deg, rgba(3, 8, 18, 0.72) 0%, rgba(4, 11, 22, 0.48) 58%, rgba(3, 8, 16, 0.66) 100%);
   pointer-events: none;
 }
@@ -232,7 +242,7 @@ body { height: auto; background: #03060b; }
 }
 
 /* Blend the chapter colors behind the plates without clipping at page boundaries. */
-.tour-pool { position: absolute; inset: 0; opacity: 0; }
+.tour-pool { position: absolute; inset: 0; opacity: 0; contain: strict; pointer-events: none; will-change: opacity; }
 .tour-pool:nth-child(1) { --tone: var(--blue); }
 .tour-pool:nth-child(2) { --tone: var(--red); }
 .tour-pool:nth-child(3) { --tone: var(--green); }
@@ -260,8 +270,6 @@ body { height: auto; background: #03060b; }
   .tour-cue svg { animation: cue-drift 2.1s ease-in-out infinite; }
   .tour-cue path { animation: cue-pulse 2.1s ease-in-out infinite; }
   .tour-cue path + path { animation-delay: .24s; }
-  .tour-pool.is-lit::before { animation: pool-drift 8s ease-in-out infinite alternate; }
-  .tour-pool.is-lit::after { animation: pool-rise 10s ease-in-out infinite alternate; }
 }
 @keyframes cue-drift {
   0%, 100% { transform: translateY(-3px); }

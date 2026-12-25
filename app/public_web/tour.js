@@ -124,6 +124,9 @@
     </svg>`).join('');
 
   const layers = [...art.children];
+  const sceneBg = document.createElement('div');
+  sceneBg.className = 'tour-scene-bg';
+  scene.insertBefore(sceneBg, art);
   const pools = chapters.map(() => {
     const pool = document.createElement('div');
     pool.className = 'tour-pool';
@@ -199,7 +202,9 @@
     bridge.style.transform = `translate3d(0,${-44*sweep}vh,0) scaleX(${.3+1.1*sweep})`;
     backdrop.style.transform = cinematic ? `scale(${(1.003+.16*ramp(0,.82)).toFixed(4)})` : '';
     backdrop.style.visibility = cinematic && p >= .62 ? 'hidden' : '';
-    scene.style.opacity = cinematic ? ramp(.06,.60) : ramp(.28,.92);
+    const sceneAlpha = cinematic ? ramp(.06,.60) : ramp(.28,.92);
+    scene.classList.toggle('is-visible', sceneAlpha > .005);
+    sceneBg.style.opacity = sceneAlpha;
     art.style.transform = cinematic
       ? `translate3d(calc(-50% - ${(11*(1-lift)).toFixed(2)}vw), calc(-50% + ${(6*(1-lift)).toFixed(2)}vh), 0) scale(${(1+.20*(1-lift)).toFixed(4)})`
       : '';
@@ -217,8 +222,8 @@
           : `translate3d(0,${offset * enter / 3.5}%,0) scale(${.87 + weight*.13})`;
         layer.style.opacity = reduce.matches ? weight : enter * (.19 + weight*.81);
       }
-      pools[i].style.opacity = weight;
-      pools[i].classList.toggle('is-lit', weight > 0);
+      pools[i].style.opacity = weight * sceneAlpha;
+      pools[i].classList.toggle('is-lit', weight * sceneAlpha > 0);
     });
   }
   function schedule() {
