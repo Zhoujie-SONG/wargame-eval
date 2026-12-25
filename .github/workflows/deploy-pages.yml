@@ -57,6 +57,7 @@ jobs:
           python scripts/build_static_site.py \
             --out pages_repo \
             --preserve-results \
+            --cname "miaosuan.aitestunion.com" \
             --email "${SUBMISSION_EMAIL}"
 
       - name: Push updated static site to miaosuan-cup

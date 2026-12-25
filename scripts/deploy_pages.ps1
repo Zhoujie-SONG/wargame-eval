@@ -1,6 +1,7 @@
 param(
     [string]$Email = $env:WARGAME_SUBMISSION_EMAIL,
     [string]$OutDir = "D:\Antigravity\wargame-eval-pages",
+    [string]$Cname = "miaosuan.aitestunion.com",
     [string]$Message = "chore: update static portal & rankings"
 )
 
@@ -20,6 +21,7 @@ Push-Location $RepoRoot
 try {
     $argsList = @("scripts/build_static_site.py", "--out", $OutDir)
     if ($Email) { $argsList += @("--email", $Email) }
+    if ($Cname) { $argsList += @("--cname", $Cname) }
     python @argsList
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 } finally {
@@ -38,7 +40,8 @@ try {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     git push origin main
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    Write-Host "Deployed to https://zhoujie-song.github.io/miaosuan-cup/"
+    $targetUrl = if ($Cname) { "https://$Cname/" } else { "https://zhoujie-song.github.io/miaosuan-cup/" }
+    Write-Host "Deployed to $targetUrl"
 } finally {
     Pop-Location
 }
