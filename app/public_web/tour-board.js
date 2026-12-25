@@ -352,7 +352,7 @@ void main() {
 }`;
 
 export function createBoard(host) {
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, powerPreference: 'default' });
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'default' });
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 20);
   camera.position.z = 5;
@@ -362,7 +362,7 @@ export function createBoard(host) {
 
   const W = 1.26;
   const R = 0.096;
-  const sideGeo = createSideRibbon(W, W, R, 0.036, 18);
+  const sideGeo = createSideRibbon(W, W, R, 0.036, 28);
 
   const plates = [
     [0.20, 0.66, 1.00],
@@ -383,7 +383,7 @@ export function createBoard(host) {
         graphic: { value: diagrams[i === 2 ? 1 : 0] },
       },
     });
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(W, W, i ? 1 : 28, i ? 1 : 28), material);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(W, W, i ? 1 : 40, i ? 1 : 40), material);
 
     const sideMat = new THREE.ShaderMaterial({
       transparent: true,
@@ -416,7 +416,7 @@ export function createBoard(host) {
   const smooth = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x));
 
   return (p, width) => {
-    const size = Math.min(768, Math.round(width * Math.min(1.5, Math.max(1.0, devicePixelRatio))));
+    const size = Math.min(1080, Math.round(width * Math.min(1.75, Math.max(1.25, devicePixelRatio))));
     if (canvas.width !== size) {
       renderer.setSize(size, size, false);
       last = -1;
