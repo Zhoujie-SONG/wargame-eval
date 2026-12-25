@@ -274,6 +274,12 @@
     ghost.setAttribute('aria-hidden', 'true');
     ghost.setAttribute('inert', '');
     ghost.classList.add('is-push-ghost');
+    // Remove duplicate #charts/#comparison IDs so :has(#charts:empty) only tracks the real panel
+    ghost.removeAttribute('id');
+    ghost.querySelectorAll('#charts').forEach(node => {
+      if (!node.children.length) node.remove();
+      else node.removeAttribute('id');
+    });
     // Rename SVG gradient IDs so gradients keep rendering even when the real #portrait is display:none
     ghost.querySelectorAll('linearGradient[id], radialGradient[id]').forEach(def => {
       const oldId = def.id;

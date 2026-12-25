@@ -230,6 +230,7 @@ button.portrait-link:hover:not(:disabled) { background: none; color: var(--accen
   margin: 0;
   pointer-events: none;
   will-change: transform, opacity, clip-path;
+  background: radial-gradient(ellipse at 50% 62%, var(--accent-soft), transparent 68%), var(--card);
 }
 .ranking-layout .is-push-ghost #portrait {
   flex: 1;
