@@ -343,7 +343,7 @@ def test_safe_stop_recovery_and_infrastructure_rerun(imported,monkeypatch):
 
 def test_web_security(client):
     r=client.get('/')
-    assert r.status_code==200 and '任务监控' in r.text
+    assert r.status_code==200 and '测评工作台' in r.text
     assert client.get('/static/app.js').status_code==200
     assert client.get('/docs').status_code==200
     assert '/api/runs' in client.get('/openapi.json').text

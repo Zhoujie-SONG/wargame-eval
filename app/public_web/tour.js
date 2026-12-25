@@ -195,8 +195,8 @@
     mesh.style.opacity = cinematic ? .36*ramp(.05,.28)*(1-ramp(.34,.62)) : 0;
     hero.style.opacity = masthead.style.opacity = 1-exit;
     hero.style.transform = cinematic ? `translate3d(0,${(-exit*7).toFixed(2)}vh,0)` : '';
-    dock.style.opacity = 1-ramp(.01,.28)*Number(cinematic);
-    dock.style.transform = cinematic ? `translate3d(0,${(exit*5).toFixed(2)}vh,0)` : '';
+    dock.style.opacity = exit > 0 ? 1-ramp(.01,.28)*Number(cinematic) : '';
+    dock.style.transform = cinematic && exit > 0 ? `translate3d(0,${(exit*5).toFixed(2)}vh,0)` : '';
     cue.style.opacity = 1-ramp(0,.16);
     bridge.style.opacity = 1.1*sweep*(1-sweep);
     bridge.style.transform = `translate3d(0,${-44*sweep}vh,0) scaleX(${.3+1.1*sweep})`;

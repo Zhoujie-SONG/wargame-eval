@@ -1,4 +1,5 @@
 import asyncio
+import base64
 import ipaddress
 import os
 import re
@@ -11,7 +12,7 @@ from app.settings import HOME
 _CIPHER_LOCK = threading.RLock()
 
 
-def cipher():
+def _secret_key():
     with _CIPHER_LOCK:
         key = os.environ.get('WARGAME_SECRET_KEY')
         if not key:
@@ -21,7 +22,21 @@ def cipher():
                 with os.fdopen(fd, 'wb') as stream:
                     stream.write(Fernet.generate_key())
             key = path.read_bytes()
-        return Fernet(key)
+        return key
+
+
+def cipher():
+    return Fernet(_secret_key())
+
+
+def signing_key():
+    """Return the 16-byte HMAC signing half of the active Fernet key.
+
+    Compatible with newer Rust-backed cryptography.fernet.Fernet releases
+    that no longer expose the private `_signing_key` attribute.
+    """
+    raw = _secret_key()
+    return base64.urlsafe_b64decode(raw)[:16]
 
 
 def encrypt(value):

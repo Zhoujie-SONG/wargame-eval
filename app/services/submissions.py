@@ -10,7 +10,7 @@ from uuid import uuid4
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from app.db import db, dumps
-from app.core.security import encrypt, decrypt, validate_url, valid_env, cipher
+from app.core.security import encrypt, decrypt, validate_url, valid_env, signing_key
 from app.core.prompt_manager import version
 from app.schemas import ModelConfig, PromptConfig
 from app.services.runs import now
@@ -46,7 +46,7 @@ def boolean(value):
 
 def fingerprint(value):
     # Keyed digest prevents offline guessing against persisted submission fingerprints.
-    return hmac.new(cipher()._signing_key,dumps(value).encode(),hashlib.sha256).hexdigest()
+    return hmac.new(signing_key(),dumps(value).encode(),hashlib.sha256).hexdigest()
 
 
 def read_rows(content, filename):

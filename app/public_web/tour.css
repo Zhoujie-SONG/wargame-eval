@@ -35,7 +35,8 @@ body { height: auto; background: #03060b; }
 @media (min-width: 861px) and (min-height: 640px) and (aspect-ratio > 1/1) and (prefers-reduced-motion: no-preference) {
   .stage { position: sticky; top: 0; }
   .stage-bg { will-change: transform; }
-  .stage .hero, .stage .masthead, .stage .track-dock { will-change: transform, opacity; }
+  /* Never put will-change on .track-dock: it creates a Backdrop Root that breaks .track-dock-glass backdrop-filter! */
+  .stage .hero, .stage .masthead { will-change: transform, opacity; }
   .stage.is-scrolling-out .track-dock-glass {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
