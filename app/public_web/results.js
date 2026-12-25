@@ -254,12 +254,10 @@
     }
     const layout = document.querySelector('.ranking-layout');
     if (!layout) return;
+    layout.querySelectorAll('.push-ghost-stage, .is-cmp-ghost').forEach(node => node.remove());
     const tableCard = layout.querySelector(':scope > .panel:first-child');
     const sideCard = el('comparison');
-    layout.classList.remove('is-push-anim');
-    layout.style.removeProperty('--push-gap');
-    layout.style.removeProperty('--push-h');
-    layout.style.removeProperty('column-gap');
+    layout.classList.remove('is-sync-anim');
     if (tableCard) {
       tableCard.style.removeProperty('width');
       tableCard.style.removeProperty('height');
@@ -269,6 +267,26 @@
       sideCard.style.removeProperty('width');
       sideCard.style.removeProperty('opacity');
     }
+  }
+
+  function makeSideGhost(sideCard, rect) {
+    const ghost = sideCard.cloneNode(true);
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.setAttribute('inert', '');
+    ghost.classList.add('is-push-ghost');
+    // Rename SVG gradient IDs so gradients keep rendering even when the real #portrait is display:none
+    ghost.querySelectorAll('linearGradient[id], radialGradient[id]').forEach(def => {
+      const oldId = def.id;
+      const newId = oldId + '-ghost';
+      def.id = newId;
+      ghost.querySelectorAll(`[fill="url(#${oldId})"], [stroke="url(#${oldId})"]`).forEach(node => {
+        if (node.getAttribute('fill') === `url(#${oldId})`) node.setAttribute('fill', `url(#${newId})`);
+        if (node.getAttribute('stroke') === `url(#${oldId})`) node.setAttribute('stroke', `url(#${newId})`);
+      });
+    });
+    ghost.style.width = rect.width + 'px';
+    ghost.style.height = rect.height + 'px';
+    return ghost;
   }
 
   function animateTablePadding(tableCard, fromPx, toPx, duration) {
@@ -365,144 +383,126 @@
 
     const gap = parseFloat(getComputedStyle(layout).columnGap) || 24;
     const fullW = layout.getBoundingClientRect().width;
+    const duration = 500;
 
     if (multi) {
-      // Phase 1: stretch left card right, shrink gap and widen cell padding in lockstep — zero post-swap snap
+      // Measure before-state (2-column grid) and capture a rigid radar ghost
       const tableRect = tableCard.getBoundingClientRect();
       const sideRect = sideCard.getBoundingClientRect();
       const tableW = tableRect.width;
       const sideW = sideRect.width;
       const beforeH = tableRect.height;
-      const rowH = Math.max(tableRect.height, sideRect.height);
       const sampleCell = tableCard.querySelector('#ranking-table th, #ranking-table td');
       const fromCellPx = sampleCell ? getComputedStyle(sampleCell).paddingLeft : '6px';
 
-      layout.style.setProperty('--push-gap', gap + 'px');
-      layout.style.setProperty('--push-h', rowH + 'px');
-      layout.classList.add('is-push-anim');
-      tableCard.style.width = tableW + 'px';
-      sideCard.style.width = sideW + 'px';
+      const ghostStage = document.createElement('div');
+      ghostStage.className = 'push-ghost-stage';
+      ghostStage.style.height = (Math.max(beforeH, sideRect.height) + 24) + 'px';
+      const radarGhost = makeSideGhost(sideCard, sideRect);
+      radarGhost.style.top = '0';
+      radarGhost.style.left = (tableW + gap) + 'px';
+      ghostStage.append(radarGhost);
 
-      const duration = 480;
-      const pushLeft = tableCard.animate(
-        [{width: tableW + 'px'}, {width: fullW + 'px'}],
-        {duration, easing: easePush, fill: 'forwards'}
-      );
-      const pushGap = layout.animate(
-        [{columnGap: gap + 'px'}, {columnGap: '0px'}],
-        {duration, easing: easePush, fill: 'forwards'}
-      );
-      const pushRight = sideCard.animate(
-        [
-          {opacity: 1, offset: 0},
-          {opacity: 1, offset: 0.62},
-          {opacity: 0, offset: 1},
-        ],
-        {duration, easing: easePush, fill: 'forwards'}
-      );
-      const padAnims = animateTablePadding(tableCard, fromCellPx, '12px', duration);
-      activeAnims.push(pushLeft, pushGap, pushRight, ...padAnims);
-      try {
-        await Promise.all([pushLeft.finished, pushGap.finished, pushRight.finished]);
-      } catch (_) {
-        return;
-      }
-      if (revision !== comparisonRevision) return;
-
-      // Phase 2: switch to stacked layout and pull the comparison panel + two chart boxes down from the top
-      clearPushAnims();
+      // Switch immediately to stacked layout so top stretch & bottom unroll happen simultaneously
       apply();
+      layout.append(ghostStage);
+      layout.classList.add('is-sync-anim');
       const afterH = tableCard.getBoundingClientRect().height;
-      const settleAnims = [];
-      if (Math.abs(beforeH - afterH) > 1) {
-        tableCard.style.overflow = 'hidden';
-        settleAnims.push(tableCard.animate(
-          [{height: beforeH + 'px'}, {height: afterH + 'px'}],
-          {duration: 240, easing: easePush}
-        ));
-      }
-      const reveal = sideCard.animate(
-        [
-          {opacity: 0.15, transform: 'translateY(-26px)', clipPath: 'inset(-12px -24px 100% -24px)'},
-          {opacity: 1, transform: 'translateY(0)', clipPath: 'inset(-12px -24px -36px -24px)'},
-        ],
-        {duration: 400, easing: easePush, fill: 'backwards'}
-      );
-      settleAnims.push(reveal);
+      const pushDist = fullW - tableW;
 
-      const chartBoxes = charts.querySelectorAll('.comparison-chart, .table-scroll');
-      chartBoxes.forEach((box, idx) => {
-        settleAnims.push(box.animate(
+      const anims = [
+        tableCard.animate(
           [
-            {opacity: 0, transform: 'translateY(-28px) scaleY(0.92)', clipPath: 'inset(0 0 100% 0 round 16px)'},
+            {width: tableW + 'px', height: beforeH + 'px'},
+            {width: fullW + 'px', height: afterH + 'px'},
+          ],
+          {duration, easing: easePush, fill: 'forwards'}
+        ),
+        ...animateTablePadding(tableCard, fromCellPx, '12px', duration),
+        radarGhost.animate(
+          [
+            {transform: 'translateX(0px)', opacity: 1, offset: 0},
+            {transform: `translateX(${(pushDist * 0.68).toFixed(1)}px)`, opacity: 1, offset: 0.6},
+            {transform: `translateX(${pushDist.toFixed(1)}px)`, opacity: 0, offset: 1},
+          ],
+          {duration, easing: easePush, fill: 'forwards'}
+        ),
+        sideCard.animate(
+          [
+            {opacity: 0.1, transform: 'translateY(-18px)', clipPath: 'inset(-12px -24px 100% -24px)'},
+            {opacity: 1, transform: 'translateY(0)', clipPath: 'inset(-12px -24px -36px -24px)'},
+          ],
+          {duration: 460, delay: 45, easing: easePush, fill: 'backwards'}
+        ),
+      ];
+      tableCard.style.overflow = 'hidden';
+
+      charts.querySelectorAll('.comparison-chart, .table-scroll').forEach((box, idx) => {
+        anims.push(box.animate(
+          [
+            {opacity: 0, transform: 'translateY(-22px) scaleY(0.94)', clipPath: 'inset(0 0 100% 0 round 16px)'},
             {opacity: 1, transform: 'translateY(0) scaleY(1)', clipPath: 'inset(0 0 0% 0 round 16px)'},
           ],
-          {duration: 420, delay: 60 + idx * 70, easing: easePush, fill: 'backwards'}
+          {duration: 420, delay: 80 + idx * 65, easing: easePush, fill: 'backwards'}
         ));
       });
 
-      activeAnims.push(...settleAnims);
-      try { await Promise.all(settleAnims.map(a => a.finished)); } catch (_) {}
-      if (revision === comparisonRevision) {
-        tableCard.style.removeProperty('overflow');
-      }
+      activeAnims.push(...anims);
+      try { await Promise.all(anims.map(a => a.finished)); } catch (_) { return; }
+      if (revision === comparisonRevision) clearPushAnims();
       return;
     }
 
-    // Reverse (2+ -> 1/0): roll comparison panel back up into the leaderboard, then pull left card back
-    const beforeStackedH = tableCard.getBoundingClientRect().height;
+    // Reverse (2+ -> 1/0): simultaneously retract left card, pull radar in from right, and roll comparison ghost up
+    const tableRect = tableCard.getBoundingClientRect();
+    const sideRect = sideCard.getBoundingClientRect();
+    const beforeStackedH = tableRect.height;
     const sampleWideCell = tableCard.querySelector('#ranking-table th, #ranking-table td');
     const fromWidePx = sampleWideCell ? getComputedStyle(sampleWideCell).paddingLeft : '12px';
 
-    const exit = sideCard.animate(
-      [
-        {opacity: 1, transform: 'translateY(0)', clipPath: 'inset(-12px -24px -36px -24px)'},
-        {opacity: 0, transform: 'translateY(-22px)', clipPath: 'inset(-12px -24px 100% -24px)'},
-      ],
-      {duration: 240, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards'}
-    );
-    activeAnims.push(exit);
-    try { await exit.finished; } catch (_) { return; }
-    if (revision !== comparisonRevision) return;
+    const cmpGhost = makeSideGhost(sideCard, sideRect);
+    cmpGhost.classList.add('is-cmp-ghost');
+    cmpGhost.style.top = (beforeStackedH + gap) + 'px';
 
-    clearPushAnims();
     apply();
+    layout.append(cmpGhost);
+    layout.classList.add('is-sync-anim');
+
     const targetSideW = 416;
     const targetTableW = Math.max(0, fullW - targetSideW - gap);
-    const rowH = Math.max(beforeStackedH, sideCard.getBoundingClientRect().height, 432);
+    const targetH = Math.max(tableCard.getBoundingClientRect().height, sideCard.getBoundingClientRect().height, 432);
+    const pullDist = targetSideW + gap;
 
-    layout.style.setProperty('--push-gap', '0px');
-    layout.style.setProperty('--push-h', rowH + 'px');
-    layout.classList.add('is-push-anim');
-    tableCard.style.width = fullW + 'px';
-    sideCard.style.width = targetSideW + 'px';
+    tableCard.style.overflow = 'hidden';
+    const revAnims = [
+      tableCard.animate(
+        [
+          {width: fullW + 'px', height: beforeStackedH + 'px'},
+          {width: targetTableW + 'px', height: targetH + 'px'},
+        ],
+        {duration: 460, easing: easePush, fill: 'forwards'}
+      ),
+      ...animateTablePadding(tableCard, fromWidePx, '6px', 460),
+      sideCard.animate(
+        [
+          {transform: `translateX(${pullDist.toFixed(1)}px)`, opacity: 0, offset: 0},
+          {transform: `translateX(${(pullDist * 0.55).toFixed(1)}px)`, opacity: 1, offset: 0.35},
+          {transform: 'translateX(0px)', opacity: 1, offset: 1},
+        ],
+        {duration: 460, easing: easePush, fill: 'forwards'}
+      ),
+      cmpGhost.animate(
+        [
+          {opacity: 1, transform: 'translateY(0)', clipPath: 'inset(-12px -24px -36px -24px)'},
+          {opacity: 0, transform: 'translateY(-22px)', clipPath: 'inset(-12px -24px 100% -24px)'},
+        ],
+        {duration: 300, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards'}
+      ),
+    ];
 
-    const revDuration = 440;
-    const pullLeft = tableCard.animate(
-      [{width: fullW + 'px'}, {width: targetTableW + 'px'}],
-      {duration: revDuration, easing: easePush, fill: 'forwards'}
-    );
-    const pullGap = layout.animate(
-      [{columnGap: '0px'}, {columnGap: gap + 'px'}],
-      {duration: revDuration, easing: easePush, fill: 'forwards'}
-    );
-    const pullRight = sideCard.animate(
-      [
-        {opacity: 0, offset: 0},
-        {opacity: 1, offset: 0.36},
-        {opacity: 1, offset: 1},
-      ],
-      {duration: revDuration, easing: easePush, fill: 'forwards'}
-    );
-    const pullPads = animateTablePadding(tableCard, fromWidePx, '6px', revDuration);
-    activeAnims.push(pullLeft, pullGap, pullRight, ...pullPads);
-    try {
-      await Promise.all([pullLeft.finished, pullGap.finished, pullRight.finished]);
-    } catch (_) {
-      return;
-    }
-    if (revision !== comparisonRevision) return;
-    clearPushAnims();
+    activeAnims.push(...revAnims);
+    try { await Promise.all(revAnims.map(a => a.finished)); } catch (_) { return; }
+    if (revision === comparisonRevision) clearPushAnims();
   }
 
   new MutationObserver(() => {

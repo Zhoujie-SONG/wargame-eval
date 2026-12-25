@@ -197,40 +197,51 @@ button.portrait-link:hover:not(:disabled) { background: none; color: var(--accen
 .comparison-charts .table-scroll {
   transform-origin: top center;
 }
-/* Push-pull comparison choreography: left table expands right and shoves radar card out cleanly */
-.ranking-layout.is-push-anim {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: stretch;
-  gap: var(--push-gap, 24px);
-  overflow: hidden;
-  /* Preserve top/bottom glass shadows while clipping cleanly at the left/right edges */
-  clip-path: inset(-28px -2px -36px -2px);
+/* Simultaneous push-pull + unroll comparison choreography */
+.ranking-layout.is-sync-anim {
+  position: relative;
+  overflow-x: clip;
+  overflow-y: visible;
 }
-.ranking-layout.is-push-anim > .panel {
-  flex: 0 0 auto;
-  min-height: var(--push-h, 432px);
-  display: flex;
-  flex-direction: column;
+.ranking-layout.is-sync-anim > .panel:first-child {
+  position: relative;
+  z-index: 3;
+  will-change: width, height;
 }
-.ranking-layout.is-push-anim #portrait {
+.ranking-layout.is-sync-anim #ranking-table :is(td, th) {
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+.ranking-layout.is-sync-anim #comparison {
+  will-change: transform, opacity, clip-path;
+}
+.ranking-layout .push-ghost-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+.ranking-layout .is-push-ghost {
+  position: absolute;
+  margin: 0;
+  pointer-events: none;
+  will-change: transform, opacity, clip-path;
+}
+.ranking-layout .is-push-ghost #portrait {
   flex: 1;
   display: flex;
   flex-direction: column;
 }
-.ranking-layout.is-push-anim #portrait svg {
+.ranking-layout .is-push-ghost #portrait svg {
   width: 100%;
 }
-.ranking-layout.is-push-anim #comparison {
-  will-change: transform, opacity;
-  pointer-events: none;
-}
-.ranking-layout.is-push-anim > .panel:first-child {
-  will-change: width;
-}
-.ranking-layout.is-push-anim #ranking-table :is(td, th) {
-  white-space: nowrap;
-  box-sizing: border-box;
+.ranking-layout .is-push-ghost.is-cmp-ghost {
+  left: 0;
+  z-index: 1;
 }
 @media (min-width: 1100px) {
   .ranking-layout:has(#charts:empty) { grid-template-columns: minmax(0, 1fr) 416px; }
