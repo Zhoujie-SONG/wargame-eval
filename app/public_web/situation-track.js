@@ -132,7 +132,7 @@
   });
   window.addEventListener('scroll', scheduleHighlight, {passive: true});
   window.addEventListener('resize', scheduleHighlight);
-  if (location.pathname === '/tracks/situation/results' && !location.hash) {
+  if (/\/tracks\/situation\/results\/?$/.test(location.pathname) && !location.hash) {
     history.replaceState(null, '', location.pathname + location.search + '#ranking');
     el('ranking').scrollIntoView({behavior: 'instant'});
   }

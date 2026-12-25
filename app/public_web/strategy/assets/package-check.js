@@ -34,6 +34,12 @@
 
   async function enter() {
     if (ready || loading) return;
+    if (document.documentElement.dataset.staticSite === '1') {
+      service.textContent = '静态站点暂不支持在线检测';
+      detail.textContent = '请下载上方练习包，并在本地运行 pack_agent.py 完成源码打包与结构自检。';
+      updateButton();
+      return;
+    }
     if (location.protocol === 'file:') {
       service.textContent = '离线预览不支持检测';
       detail.replaceChildren();
@@ -176,4 +182,5 @@
     }
   });
   window.StrategyPackageCheck = {enter};
+  if (document.documentElement.dataset.staticSite === '1') enter();
 })();

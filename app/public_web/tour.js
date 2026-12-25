@@ -15,7 +15,7 @@
   const masthead = stage.querySelector('.masthead');
   const dock = stage.querySelector('.track-dock');
   let renderBoard, boardWidth, loading = false;
-  const video = backdrop.querySelector('video');
+  let tourPaused = false;
   // Extract the bright valley mesh once at compact 640x360 (6.25x faster, GPU-scaled smoothly).
   const mesh = document.createElement('canvas');
   function traceValley() {
@@ -44,7 +44,8 @@
       ctx.putImageData(frame, 0, 0);
       backdrop.append(mesh);
     };
-    poster.src = '/assets/portal-4k.webp';
+    const siteRoot = document.documentElement.dataset.siteRoot || '/';
+    poster.src = new URL('assets/portal-4k.webp', new URL(siteRoot, location.href)).href;
   }
   function prepareBoard() {
     if (loading || !desktop.matches) return;
@@ -173,10 +174,15 @@
     const sweep = cinematic ? ramp(.06,.56) : 0;
     const away = cinematic && p >= .28;
     if (stage.inert !== away) stage.inert = away;
-    // Pause 4K background video while hidden behind the tour layer to save GPU decode
-    if (video) {
-      if (cinematic && p >= .38 && !video.paused) video.pause();
-      else if ((!cinematic || p < .32) && video.paused && video.readyState >= 2) video.play().catch(() => {});
+    // Pause WebGL background shader while hidden behind the tour layer to save GPU
+    if (window.__portalBg) {
+      if (cinematic && p >= .38 && !tourPaused) {
+        tourPaused = true;
+        window.__portalBg.setPaused('tour', true);
+      } else if ((!cinematic || p < .32) && tourPaused) {
+        tourPaused = false;
+        window.__portalBg.setPaused('tour', false);
+      }
     }
     mesh.style.opacity = cinematic ? .36*ramp(.05,.28)*(1-ramp(.34,.62)) : 0;
     hero.style.opacity = masthead.style.opacity = 1-exit;

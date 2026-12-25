@@ -2,10 +2,20 @@
 
 (() => {
   const el = id => document.getElementById(id);
+  const siteRoot = document.documentElement.dataset.siteRoot || '/';
+  const isStaticSite = document.documentElement.dataset.staticSite === '1';
+  const siteUrl = path => new URL(path.replace(/^\/+/, ''), new URL(siteRoot, location.href)).href;
   const dimensions = [
     ['L2_main', '态势研判'], ['L3_main', '意图推断'],
     ['L1_sub', '要素识别'], ['L2_sub', '关系推理']
   ];
+  const chartColors = ['#2f6fa8', '#d98224', '#248267', '#8661b2',
+    '#c34966', '#65758c', '#8c692d', '#2295a5'];
+  const chartTints = ['#13c9cb', '#ffb84b', '#48cf9c', '#bb91fa',
+    '#ff8ba5', '#9aadc5', '#e5bf72', '#64d4eb'];
+  const chartAxes = [['L2_main', '态势研判', 0, -1], ['L3_main', '意图推断', 1, 0],
+    ['L1_sub', '要素识别', 0, 1], ['L2_sub', '关系推理', -1, 0]];
+  const blobUrls = [];
   const kinds = {official: '正式', test: '测试', mock: '模拟'};
   const limit = 8;
   let rows = [];
@@ -236,8 +246,92 @@
     }
   }
 
-  function chart(type, title, query) {
-    const url = '/api/public/charts/' + type + '.svg?' + query;
+  function escXml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => (
+      {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]
+    ));
+  }
+
+  function buildComparisonSvg(entries, type, dark) {
+    const radar = type === 'radar';
+    const title = radar ? '四维能力对比' : '综合分对比';
+    const [bg, ink, muted] = dark ? ['#182232', '#f1f5f9', '#b8c9dd'] : ['#ffffff', '#132238', '#52677e'];
+    const height = Math.max(392 + 28 * Math.floor((entries.length - 1) / 2), 66 * entries.length + 48);
+    const sortedIds = entries.map(r => r.id).slice().sort();
+    const colorMap = new Map(sortedIds.map((id, idx) => [id, [chartTints[idx % chartTints.length], chartColors[idx % chartColors.length]]]));
+    const parts = [
+      `<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="${height * 2}" `
+      + `viewBox="0 0 520 ${height}" font-family="Inter, Segoe UI, Microsoft YaHei, sans-serif">`
+      + `<title>${title}</title><rect width="520" height="${height}" fill="${bg}"/>`
+    ];
+    const text = (x, y, val, size = 14, anchor = 'middle', weight = 500, fill = ink) => {
+      parts.push(`<text x="${x}" y="${y}" fill="${fill}" font-size="${size}" text-anchor="${anchor}" font-weight="${weight}">${escXml(val)}</text>`);
+    };
+    const cy = (height - 28 * Math.floor((entries.length + 1) / 2)) / 2;
+    if (radar) {
+      parts.push(`<g transform="translate(260 ${cy})" fill="none" stroke="${muted}" stroke-opacity=".23">`);
+      for (const radius of [32, 64, 96, 128]) parts.push(`<circle r="${radius}" fill="#43a4ce" fill-opacity=".032"/>`);
+      parts.push('<circle r="136" pathLength="120" stroke-dasharray=".2 .8" stroke-width="5"/>'
+        + '<circle r="136" pathLength="12" stroke-dasharray=".024 .976" stroke-width="9" stroke="#2196ae" stroke-opacity=".85"/>'
+        + '<path d="M-128 0H128M0 -128V128" stroke-dasharray="3 4"/></g>');
+      for (const [, name, dx, dy] of chartAxes) text(260 + dx * 190, cy + dy * 160 + 5, name, 15, 'middle', 600);
+    } else {
+      for (let tick = 0; tick <= 100; tick += 20) {
+        const x = 20 + tick * 4.8;
+        text(x, height - 12, tick, 13, 'middle', 500, muted);
+        parts.push(`<path d="M${x} ${height - 36}v5" stroke="${muted}" opacity=".5"/>`);
+      }
+    }
+    let rank = 0;
+    entries.forEach((row, i) => {
+      const [tint, color] = colorMap.get(row.id) || [chartTints[0], chartColors[0]];
+      const name = [row.team, row.version].filter(Boolean).join(' · ');
+      const label = `${name} · ${row.model} · ${row.id}`;
+      parts.push(`<g data-run-id="${escXml(row.id)}"><title>${escXml(label)}</title>`);
+      parts.push(`<defs><linearGradient id="series${i}" x2="1" y2="${radar ? 1 : 0}">`
+        + `<stop stop-color="${tint}"/><stop offset="1" stop-color="${color}"/></linearGradient></defs>`);
+      if (radar) {
+        const pts = [];
+        for (const [key, , dx, dy] of chartAxes) {
+          const val = row.dimensions?.[key]?.accuracy;
+          if (Number.isFinite(val)) pts.push([260 + 128 * val * dx, cy + 128 * val * dy]);
+        }
+        if (pts.length === 4) {
+          const coords = pts.map(([x, y]) => `${x.toFixed(3)},${y.toFixed(3)}`).join(' ');
+          parts.push(`<polygon points="${coords}" fill="url(#series${i})" fill-opacity="${(0.32 / entries.length).toFixed(4)}" `
+            + `stroke="url(#series${i})" stroke-width="2.6" stroke-linejoin="round"/>`);
+        }
+        for (const [x, y] of pts) {
+          parts.push(`<circle cx="${x.toFixed(3)}" cy="${y.toFixed(3)}" r="4.6" fill="${color}" stroke="${bg}" stroke-width="2"/>`);
+        }
+        const lx = 76 + (i % 2) * 230;
+        const ly = 2 * cy + 28 * Math.floor(i / 2) + 10;
+        parts.push(`<circle cx="${lx}" cy="${ly}" r="5" fill="${color}"/>`);
+        text(lx + 13, ly + 5, name.length <= 13 ? name : name.slice(0, 12) + '…', 14, 'start');
+      } else {
+        if (!i || row.score !== entries[i - 1].score) rank = i + 1;
+        const step = Math.min(112, (height - 48) / entries.length);
+        const y = (height - 32 - step * entries.length) / 2 + step * (i + 0.5);
+        text(20, y - 5, String(rank).padStart(2, '0'), 14, 'start', 600, muted);
+        text(54, y - 5, name.length <= 20 ? name : name.slice(0, 19) + '…', 16, 'start', 600);
+        text(500, y - 5, Number(row.score).toFixed(2), 22, 'end', 700);
+        parts.push(`<rect x="20" y="${y + 10}" width="480" height="14" rx="7" fill="${muted}" opacity=".12"/>`
+          + `<rect x="20" y="${y + 10}" width="${(4.8 * row.score).toFixed(4)}" height="14" rx="7" fill="url(#series${i})"/>`);
+      }
+      parts.push('</g>');
+    });
+    return parts.join('') + '</svg>';
+  }
+
+  function chart(type, title, query, entries, dark) {
+    let url;
+    if (isStaticSite) {
+      const svgText = buildComparisonSvg(entries, type, dark);
+      url = URL.createObjectURL(new Blob([svgText], {type: 'image/svg+xml;charset=utf-8'}));
+      blobUrls.push(url);
+    } else {
+      url = '/api/public/charts/' + type + '.svg?' + query;
+    }
     const node = element('article', null, 'comparison-chart');
     const bar = element('div', null, 'chart-head');
     const actions = element('div', null, 'row');
@@ -538,10 +632,12 @@
   }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
 
   function buildComparison() {
+    while (blobUrls.length > 6) URL.revokeObjectURL(blobUrls.shift());
     const ids = [...selected].sort();
     const query = new URLSearchParams();
     ids.forEach(id => query.append('id', id));
-    if (document.documentElement.dataset.theme === 'dark') query.set('dark', 'true');
+    const dark = document.documentElement.dataset.theme === 'dark';
+    if (dark) query.set('dark', 'true');
     const entries = scoped.filter(row => selected.has(row.id)).sort((a, b) => b.score - a.score || recency(a, b));
     const caption = entries.some(row => row.kind !== 'official')
       ? '含非正式记录，仅供参考。'
@@ -556,7 +652,10 @@
     details.append(element('h3', '对比明细'), table(
       ['队伍 / 版本 / 模型', ...dimensions.map(d => d[1]), '综合分 / 100'], body
     ));
-    const plots = [chart('radar', '能力雷达图', query), chart('ranking', '综合分对比', query)];
+    const plots = [
+      chart('radar', '能力雷达图', query, entries, dark),
+      chart('ranking', '综合分对比', query, entries, dark),
+    ];
     return {plots, details, caption};
   }
 
@@ -565,7 +664,8 @@
     el('load-status').classList.remove('error');
     el('load-status').textContent = '正在读取评测成绩…';
     try {
-      const response = await fetch('/api/public/results', {cache: 'no-store'});
+      const endpoint = isStaticSite ? siteUrl('api/public/results.json') : '/api/public/results';
+      const response = await fetch(endpoint, {cache: 'no-store'});
       if (!response.ok) throw Error();
       const data = await response.json();
       if (!Array.isArray(data.results)) throw Error();
