@@ -141,23 +141,51 @@ button.copy:hover:not(:disabled) { background: none; color: var(--accent-hover);
 /* Standings and cross-version comparison */
 .ranking-layout { display: grid; gap: 24px; }
 .ranking-layout > .panel > h3 { margin-bottom: 16px; }
-#comparison .section-head { margin-bottom: 8px; }
-#comparison-note { overflow-wrap: anywhere; }
+#comparison .section-head { margin-bottom: 8px; flex-wrap: nowrap; min-height: 28px; }
+#comparison-note { overflow-wrap: anywhere; white-space: nowrap; }
 #comparison {
   background: radial-gradient(ellipse at 50% 62%, var(--accent-soft), transparent 68%), var(--card);
 }
-#portrait-summary { display: flex; justify-content: space-between; gap: 16px; align-items: center; margin: 8px 0 16px; }
-#portrait-summary div { display: grid; gap: 4px; overflow-wrap: anywhere; }
+#portrait {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+#portrait-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  min-height: 58px;
+  margin: 8px 0 12px;
+  transition: opacity 220ms var(--ease-out);
+}
+#portrait-summary.is-empty {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#portrait-summary div { display: grid; gap: 4px; overflow-wrap: anywhere; min-width: 0; }
+#portrait-summary div:first-child { flex: 1; }
 #portrait-summary div:last-child { flex: none; text-align: right; }
-#portrait-summary strong { font-size: 22px; line-height: 1.2; }
+#portrait-summary strong { font-size: 22px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #portrait-summary span { font-size: 13px; color: var(--ink-3); }
 #portrait-summary #portrait-score { font-size: 28px; color: var(--accent); font-variant-numeric: tabular-nums; }
-#portrait svg { display: block; width: min(100%, 360px); margin: auto; }
+#portrait svg { display: block; width: min(100%, 360px); margin: 8px auto 0; flex: none; }
 #portrait text { text-anchor: middle; fill: var(--ink-2); font-size: 13px; }
 #portrait tspan { font-size: 15px; font-weight: 650; fill: var(--ink); font-variant-numeric: tabular-nums; }
 .portrait-grid { stroke: var(--line-2); fill: none; }
 #portrait-plot circle { stroke: var(--card); stroke-width: 2; fill: var(--accent); }
-#portrait-plot { filter: drop-shadow(0 5px 8px rgb(26 137 197 / 16%)); }
+#portrait-plot {
+  transform-origin: 0px 0px;
+  filter: drop-shadow(0 5px 8px rgb(26 137 197 / 16%));
+  transition: opacity 260ms var(--ease-out), transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+#portrait-plot.is-empty {
+  opacity: 0;
+  transform: scale(0.76);
+  pointer-events: none;
+}
 button.portrait-link { background: none; padding: 0; color: var(--ink); font-weight: 600; height: auto; font-size: inherit; }
 button.portrait-link:hover:not(:disabled) { background: none; color: var(--accent); text-decoration: underline; }
 @media (prefers-reduced-motion: no-preference) {
@@ -165,6 +193,10 @@ button.portrait-link:hover:not(:disabled) { background: none; color: var(--accen
   #portrait-plot circle { transition: cx 360ms var(--ease-out), cy 360ms var(--ease-out); }
 }
 #charts:empty { display: none; }
+.comparison-charts .comparison-chart,
+.comparison-charts .table-scroll {
+  transform-origin: top center;
+}
 /* Push-pull comparison choreography: left table expands right and shoves radar card out cleanly */
 .ranking-layout.is-push-anim {
   display: flex;
@@ -183,8 +215,8 @@ button.portrait-link:hover:not(:disabled) { background: none; color: var(--accen
 }
 .ranking-layout.is-push-anim #portrait {
   flex: 1;
-  display: grid;
-  align-content: center;
+  display: flex;
+  flex-direction: column;
 }
 .ranking-layout.is-push-anim #portrait svg {
   width: 100%;
@@ -203,8 +235,8 @@ button.portrait-link:hover:not(:disabled) { background: none; color: var(--accen
 @media (min-width: 1100px) {
   .ranking-layout:has(#charts:empty) { grid-template-columns: minmax(0, 1fr) 416px; }
   .ranking-layout:has(#charts:empty) > .panel { min-height: 432px; display: flex; flex-direction: column; }
-  .ranking-layout:has(#charts:empty) #ranking-table:has(.empty-board),
-  .ranking-layout:has(#charts:empty) #portrait { flex: 1; display: grid; align-content: center; }
+  .ranking-layout:has(#charts:empty) #ranking-table:has(.empty-board) { flex: 1; display: grid; align-content: center; }
+  .ranking-layout:has(#charts:empty) #portrait { flex: 1; display: flex; flex-direction: column; }
   .ranking-layout .empty-board { padding-block: 64px; }
   #portrait svg { width: 100%; }
   .ranking-layout:has(#charts:empty) td, .ranking-layout:has(#charts:empty) th { padding-inline: 6px; }

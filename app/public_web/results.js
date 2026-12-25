@@ -288,8 +288,13 @@
     const entry = scoped.find(row => selected.has(row.id));
     const accuracy = dimensions.map(([key]) => entry?.dimensions?.[key]?.accuracy);
     const complete = accuracy.every(Number.isFinite);
-    el('portrait-summary').hidden = !entry;
-    el('portrait-plot').style.visibility = complete ? 'visible' : 'hidden';
+    const summary = el('portrait-summary');
+    const plot = el('portrait-plot');
+    // Keep reserved header space so the radar SVG stays locked at the exact same position (0 <-> 1 team)
+    summary.hidden = false;
+    summary.classList.toggle('is-empty', !entry);
+    plot.style.visibility = 'visible';
+    plot.classList.toggle('is-empty', !complete);
     el('portrait-values').querySelectorAll('tspan').forEach((value, i) => {
       value.textContent = percent(accuracy[i]);
     });
@@ -305,7 +310,7 @@
       const [top, right, bottom, left] = accuracy.map(n => n * 102);
       const points = [[0, -top], [right, 0], [0, bottom], [-left, 0]];
       el('portrait-shape').setAttribute('d', 'M' + points.join(' L') + ' Z');
-      el('portrait-plot').querySelectorAll('circle').forEach((dot, i) => {
+      plot.querySelectorAll('circle').forEach((dot, i) => {
         dot.setAttribute('cx', points[i][0]);
         dot.setAttribute('cy', points[i][1]);
       });
@@ -404,7 +409,7 @@
       }
       if (revision !== comparisonRevision) return;
 
-      // Phase 2: swap synchronously to stacked layout with zero opacity flash and smooth height settle
+      // Phase 2: switch to stacked layout and pull the comparison panel + two chart boxes down from the top
       clearPushAnims();
       apply();
       const afterH = tableCard.getBoundingClientRect().height;
@@ -417,10 +422,25 @@
         ));
       }
       const reveal = sideCard.animate(
-        [{opacity: 0, transform: 'translateY(18px)'}, {opacity: 1, transform: 'translateY(0)'}],
-        {duration: 300, easing: easePush, fill: 'backwards'}
+        [
+          {opacity: 0.15, transform: 'translateY(-26px)', clipPath: 'inset(-12px -24px 100% -24px)'},
+          {opacity: 1, transform: 'translateY(0)', clipPath: 'inset(-12px -24px -36px -24px)'},
+        ],
+        {duration: 400, easing: easePush, fill: 'backwards'}
       );
       settleAnims.push(reveal);
+
+      const chartBoxes = charts.querySelectorAll('.comparison-chart, .table-scroll');
+      chartBoxes.forEach((box, idx) => {
+        settleAnims.push(box.animate(
+          [
+            {opacity: 0, transform: 'translateY(-28px) scaleY(0.92)', clipPath: 'inset(0 0 100% 0 round 16px)'},
+            {opacity: 1, transform: 'translateY(0) scaleY(1)', clipPath: 'inset(0 0 0% 0 round 16px)'},
+          ],
+          {duration: 420, delay: 60 + idx * 70, easing: easePush, fill: 'backwards'}
+        ));
+      });
+
       activeAnims.push(...settleAnims);
       try { await Promise.all(settleAnims.map(a => a.finished)); } catch (_) {}
       if (revision === comparisonRevision) {
@@ -429,14 +449,17 @@
       return;
     }
 
-    // Reverse (2+ -> 1/0): retract comparison charts, then pull left card back and tighten spacing simultaneously
+    // Reverse (2+ -> 1/0): roll comparison panel back up into the leaderboard, then pull left card back
     const beforeStackedH = tableCard.getBoundingClientRect().height;
     const sampleWideCell = tableCard.querySelector('#ranking-table th, #ranking-table td');
     const fromWidePx = sampleWideCell ? getComputedStyle(sampleWideCell).paddingLeft : '12px';
 
     const exit = sideCard.animate(
-      [{opacity: 1, transform: 'translateY(0)'}, {opacity: 0, transform: 'translateY(12px)'}],
-      {duration: 180, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards'}
+      [
+        {opacity: 1, transform: 'translateY(0)', clipPath: 'inset(-12px -24px -36px -24px)'},
+        {opacity: 0, transform: 'translateY(-22px)', clipPath: 'inset(-12px -24px 100% -24px)'},
+      ],
+      {duration: 240, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards'}
     );
     activeAnims.push(exit);
     try { await exit.finished; } catch (_) { return; }
