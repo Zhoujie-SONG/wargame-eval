@@ -127,9 +127,9 @@
   const sceneBg = document.createElement('div');
   sceneBg.className = 'tour-scene-bg';
   scene.insertBefore(sceneBg, art);
-  const pools = chapters.map(() => {
+  const pools = chapters.map((_, i) => {
     const pool = document.createElement('div');
-    pool.className = 'tour-pool';
+    pool.className = 'tour-pool tour-pool-' + (i + 1);
     scene.insertBefore(pool, art);
     return pool;
   });

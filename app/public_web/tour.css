@@ -243,9 +243,9 @@ body { height: auto; background: #03060b; }
 
 /* Blend the chapter colors behind the plates without clipping at page boundaries. */
 .tour-pool { position: absolute; inset: 0; opacity: 0; contain: strict; pointer-events: none; will-change: opacity; }
-.tour-pool:nth-child(1) { --tone: var(--blue); }
-.tour-pool:nth-child(2) { --tone: var(--red); }
-.tour-pool:nth-child(3) { --tone: var(--green); }
+.tour-pool-1 { --tone: var(--blue); }
+.tour-pool-2 { --tone: var(--red); }
+.tour-pool-3 { --tone: var(--green); }
 .tour-pool::before, .tour-pool::after {
   content: "";
   position: absolute;
