@@ -259,8 +259,29 @@
     layout.classList.remove('is-push-anim');
     layout.style.removeProperty('--push-gap');
     layout.style.removeProperty('--push-h');
-    if (tableCard) tableCard.style.removeProperty('width');
-    if (sideCard) sideCard.style.removeProperty('width');
+    layout.style.removeProperty('column-gap');
+    if (tableCard) {
+      tableCard.style.removeProperty('width');
+      tableCard.style.removeProperty('height');
+      tableCard.style.removeProperty('overflow');
+    }
+    if (sideCard) {
+      sideCard.style.removeProperty('width');
+      sideCard.style.removeProperty('opacity');
+    }
+  }
+
+  function animateTablePadding(tableCard, fromPx, toPx, duration) {
+    const cells = tableCard.querySelectorAll('#ranking-table th, #ranking-table td');
+    const opts = {duration, easing: easePush, fill: 'forwards'};
+    const anims = [];
+    for (const cell of cells) {
+      anims.push(cell.animate(
+        [{paddingLeft: fromPx, paddingRight: fromPx}, {paddingLeft: toPx, paddingRight: toPx}],
+        opts
+      ));
+    }
+    return anims;
   }
 
   function renderPortrait(note) {
@@ -341,12 +362,15 @@
     const fullW = layout.getBoundingClientRect().width;
 
     if (multi) {
-      // Phase 1: left standings card stretches right, physically shoving the rigid radar card off-stage
+      // Phase 1: stretch left card right, shrink gap and widen cell padding in lockstep — zero post-swap snap
       const tableRect = tableCard.getBoundingClientRect();
       const sideRect = sideCard.getBoundingClientRect();
       const tableW = tableRect.width;
       const sideW = sideRect.width;
+      const beforeH = tableRect.height;
       const rowH = Math.max(tableRect.height, sideRect.height);
+      const sampleCell = tableCard.querySelector('#ranking-table th, #ranking-table td');
+      const fromCellPx = sampleCell ? getComputedStyle(sampleCell).paddingLeft : '6px';
 
       layout.style.setProperty('--push-gap', gap + 'px');
       layout.style.setProperty('--push-h', rowH + 'px');
@@ -354,41 +378,64 @@
       tableCard.style.width = tableW + 'px';
       sideCard.style.width = sideW + 'px';
 
+      const duration = 480;
       const pushLeft = tableCard.animate(
         [{width: tableW + 'px'}, {width: fullW + 'px'}],
-        {duration: 460, easing: easePush, fill: 'forwards'}
+        {duration, easing: easePush, fill: 'forwards'}
+      );
+      const pushGap = layout.animate(
+        [{columnGap: gap + 'px'}, {columnGap: '0px'}],
+        {duration, easing: easePush, fill: 'forwards'}
       );
       const pushRight = sideCard.animate(
         [
           {opacity: 1, offset: 0},
-          {opacity: 1, offset: 0.58},
+          {opacity: 1, offset: 0.62},
           {opacity: 0, offset: 1},
         ],
-        {duration: 460, easing: easePush, fill: 'forwards'}
+        {duration, easing: easePush, fill: 'forwards'}
       );
-      activeAnims.push(pushLeft, pushRight);
+      const padAnims = animateTablePadding(tableCard, fromCellPx, '12px', duration);
+      activeAnims.push(pushLeft, pushGap, pushRight, ...padAnims);
       try {
-        await Promise.all([pushLeft.finished, pushRight.finished]);
+        await Promise.all([pushLeft.finished, pushGap.finished, pushRight.finished]);
       } catch (_) {
         return;
       }
       if (revision !== comparisonRevision) return;
 
-      // Phase 2: switch to stacked single-column layout and slide in the comparison charts below
+      // Phase 2: swap synchronously to stacked layout with zero opacity flash and smooth height settle
       clearPushAnims();
       apply();
+      const afterH = tableCard.getBoundingClientRect().height;
+      const settleAnims = [];
+      if (Math.abs(beforeH - afterH) > 1) {
+        tableCard.style.overflow = 'hidden';
+        settleAnims.push(tableCard.animate(
+          [{height: beforeH + 'px'}, {height: afterH + 'px'}],
+          {duration: 240, easing: easePush}
+        ));
+      }
       const reveal = sideCard.animate(
-        [{opacity: 0, transform: 'translateY(22px)'}, {opacity: 1, transform: 'translateY(0)'}],
-        {duration: 320, easing: easePush}
+        [{opacity: 0, transform: 'translateY(18px)'}, {opacity: 1, transform: 'translateY(0)'}],
+        {duration: 300, easing: easePush, fill: 'backwards'}
       );
-      activeAnims.push(reveal);
-      try { await reveal.finished; } catch (_) {}
+      settleAnims.push(reveal);
+      activeAnims.push(...settleAnims);
+      try { await Promise.all(settleAnims.map(a => a.finished)); } catch (_) {}
+      if (revision === comparisonRevision) {
+        tableCard.style.removeProperty('overflow');
+      }
       return;
     }
 
-    // Reverse (2+ -> 1/0): retract the comparison charts, then pull the left card back to reveal the radar card
+    // Reverse (2+ -> 1/0): retract comparison charts, then pull left card back and tighten spacing simultaneously
+    const beforeStackedH = tableCard.getBoundingClientRect().height;
+    const sampleWideCell = tableCard.querySelector('#ranking-table th, #ranking-table td');
+    const fromWidePx = sampleWideCell ? getComputedStyle(sampleWideCell).paddingLeft : '12px';
+
     const exit = sideCard.animate(
-      [{opacity: 1, transform: 'translateY(0)'}, {opacity: 0, transform: 'translateY(14px)'}],
+      [{opacity: 1, transform: 'translateY(0)'}, {opacity: 0, transform: 'translateY(12px)'}],
       {duration: 180, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards'}
     );
     activeAnims.push(exit);
@@ -399,29 +446,35 @@
     apply();
     const targetSideW = 416;
     const targetTableW = Math.max(0, fullW - targetSideW - gap);
-    const rowH = Math.max(tableCard.getBoundingClientRect().height, sideCard.getBoundingClientRect().height, 432);
+    const rowH = Math.max(beforeStackedH, sideCard.getBoundingClientRect().height, 432);
 
-    layout.style.setProperty('--push-gap', gap + 'px');
+    layout.style.setProperty('--push-gap', '0px');
     layout.style.setProperty('--push-h', rowH + 'px');
     layout.classList.add('is-push-anim');
     tableCard.style.width = fullW + 'px';
     sideCard.style.width = targetSideW + 'px';
 
+    const revDuration = 440;
     const pullLeft = tableCard.animate(
       [{width: fullW + 'px'}, {width: targetTableW + 'px'}],
-      {duration: 420, easing: easePush, fill: 'forwards'}
+      {duration: revDuration, easing: easePush, fill: 'forwards'}
+    );
+    const pullGap = layout.animate(
+      [{columnGap: '0px'}, {columnGap: gap + 'px'}],
+      {duration: revDuration, easing: easePush, fill: 'forwards'}
     );
     const pullRight = sideCard.animate(
       [
         {opacity: 0, offset: 0},
-        {opacity: 1, offset: 0.38},
+        {opacity: 1, offset: 0.36},
         {opacity: 1, offset: 1},
       ],
-      {duration: 420, easing: easePush, fill: 'forwards'}
+      {duration: revDuration, easing: easePush, fill: 'forwards'}
     );
-    activeAnims.push(pullLeft, pullRight);
+    const pullPads = animateTablePadding(tableCard, fromWidePx, '6px', revDuration);
+    activeAnims.push(pullLeft, pullGap, pullRight, ...pullPads);
     try {
-      await Promise.all([pullLeft.finished, pullRight.finished]);
+      await Promise.all([pullLeft.finished, pullGap.finished, pullRight.finished]);
     } catch (_) {
       return;
     }
