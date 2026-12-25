@@ -106,7 +106,7 @@
   }
 
   function warmLink(ev) {
-    const el = ev.target && ev.target.closest && ev.target.closest('a.track-col[href], .chapter a[data-track], a[href="/"]');
+    const el = ev.target && ev.target.closest && ev.target.closest('a.track-col[href], .chapter a[data-track], a[href="/"], a[data-home-link]');
     if (el) prefetch(el.getAttribute('href'));
   }
   document.addEventListener('pointerenter', warmLink, true);
@@ -117,7 +117,7 @@
   document.addEventListener('click', (ev) => {
     if (ev.defaultPrevented || reduced()) return;
     const trackLink = ev.target.closest('a.track-col[href], .chapter a[data-track]');
-    const homeLink = !trackLink && ev.target.closest('a[href="/"]');
+    const homeLink = !trackLink && ev.target.closest('a[href="/"], a[data-home-link]');
     const link = trackLink || homeLink;
     if (!link || !isPlainClick(ev, link)) return;
 
@@ -128,9 +128,8 @@
     navigating = true;
 
     prefetch(href);
-    // Pause 4K background video immediately so GPU is free for View Transition snapshot & cross-fade
-    const bgVideo = document.querySelector('.stage-bg video');
-    if (bgVideo && !bgVideo.paused) bgVideo.pause();
+    // Pause portal WebGL shader immediately so GPU is free for View Transition snapshot & cross-fade
+    if (window.__portalBg) window.__portalBg.setPaused('transition', true);
 
     const currentTrack = location.pathname.match(/^\/tracks\/([^/]+)/)?.[1];
     const track = trackLink ? (trackLink.dataset.track || 'situation') : (currentTrack || 'portal');
@@ -156,9 +155,8 @@
     navigating = false;
     root.classList.remove('pt-fade-arriving');
     cleanup();
-    const bgVideo = document.querySelector('.stage-bg video');
-    if (bgVideo && bgVideo.paused && window.scrollY < 100 && bgVideo.readyState >= 2) {
-      bgVideo.play().catch(() => {});
+    if (window.__portalBg && window.scrollY < 100) {
+      window.__portalBg.setPaused('transition', false);
     }
   });
 })();

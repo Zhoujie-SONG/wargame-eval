@@ -77,14 +77,28 @@
     });
   }
 
-  function trackLight(event) {
-    if (event.pointerType === 'touch') return;
-    const rect = rankingLink.getBoundingClientRect();
-    rankingLink.style.setProperty('--mx', (event.clientX - rect.left) + 'px');
-    rankingLink.style.setProperty('--my', (event.clientY - rect.top) + 'px');
-  }
-  rankingLink.addEventListener('pointerenter', trackLight);
-  rankingLink.addEventListener('pointermove', trackLight);
+  // Delegated cursor-following optical glint strictly for clickable controls
+  // (non-clickable cards/panels never receive pointer light; navbar stays untouched).
+  const OPTICAL_CLICKABLE = [
+    '.btn-hero-solid',
+    '.btn-hero-ghost',
+    '.primary-link',
+    '#open-mail',
+    '.secondary',
+    '#close-mail',
+    '.resource-list > a',
+    '#group-field select',
+  ].join(', ');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  document.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch' || reduceMotion.matches) return;
+    if (!(event.target instanceof Element)) return;
+    const target = event.target.closest(OPTICAL_CLICKABLE);
+    if (!target || target.closest('header.topbar')) return;
+    const rect = target.getBoundingClientRect();
+    target.style.setProperty('--mx', (event.clientX - rect.left).toFixed(1) + 'px');
+    target.style.setProperty('--my', (event.clientY - rect.top).toFixed(1) + 'px');
+  }, {passive: true});
   function releaseAnchor() { anchor = -1; }
   window.addEventListener('wheel', event => {
     if (!event.ctrlKey && Math.abs(event.deltaY) > Math.abs(event.deltaX)) releaseAnchor();
@@ -118,7 +132,7 @@
   });
   window.addEventListener('scroll', scheduleHighlight, {passive: true});
   window.addEventListener('resize', scheduleHighlight);
-  if (location.pathname === '/tracks/situation/results' && !location.hash) {
+  if (/\/tracks\/situation\/results\/?$/.test(location.pathname) && !location.hash) {
     history.replaceState(null, '', location.pathname + location.search + '#ranking');
     el('ranking').scrollIntoView({behavior: 'instant'});
   }

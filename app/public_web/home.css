@@ -67,17 +67,18 @@ a { color: inherit; text-decoration: none; }
   transform: scale(1.003);
 }
 
-.stage-bg video {
+.stage-bg canvas.portal-gl {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 58%;
   opacity: 0;
-  transition: opacity 600ms ease;
+  transition: opacity 500ms ease;
 }
-.stage-bg video.is-playing { opacity: 1; }
+.stage-bg canvas.portal-gl.is-playing { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
-  .stage-bg video { display: none; }
+  .stage-bg canvas.portal-gl { display: none; }
 }
 
 .stage-scrim {

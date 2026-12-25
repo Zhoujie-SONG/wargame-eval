@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/assets/home.css">
   <link rel="stylesheet" href="/assets/portal-transition.css">
   <link rel="stylesheet" href="/assets/tour.css">
+  <script src="/assets/portal-bg.js" defer></script>
   <script src="/assets/tour.js" defer></script>
   <script src="/assets/home.js" defer></script>
   <script src="/assets/portal-transition.js"></script>
@@ -17,7 +18,7 @@
   <div id="portal" aria-hidden="true"></div>
   <div class="stage">
     <div class="stage-bg" aria-hidden="true">
-      <video muted loop playsinline preload="none" src="/assets/portal-4k.mp4"></video>
+      <canvas class="portal-gl"></canvas>
     </div>
     <div class="stage-scrim" aria-hidden="true"></div>
 

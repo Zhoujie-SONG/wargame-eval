@@ -280,7 +280,8 @@
           </div>
           <div class="table-scroll" id="ranking-table"></div>
           <div class="ranking-actions" id="ranking-actions" hidden>
-            <span class="section-note" id="ranking-rule">各队取组内最高正式分，同分并列。勾选记录查看画像，最多对比 8 条。</span>
+            <span class="guide-pill" id="ranking-rule">点击任意行查看四维画像</span>
+            <button type="button" class="clear-inline" id="clear-selection-inline" hidden>清空对比</button>
             <a href="#history">查历史记录</a>
             <a href="#comparison" id="jump-comparison" hidden>查看对比</a>
           </div>
@@ -291,7 +292,7 @@
             <span id="comparison-note" class="section-note" aria-live="polite"></span>
           </div>
           <div id="portrait">
-            <div id="portrait-summary" hidden>
+            <div id="portrait-summary" class="is-empty">
               <div><strong id="portrait-team"></strong><span id="portrait-model"></span></div>
               <div><strong id="portrait-score"></strong><span>综合分</span></div>
             </div>

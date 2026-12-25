@@ -1,0 +1,73 @@
+name: Sync static portal to miaosuan-cup Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/public_web/**'
+      - 'app/web/theme.js'
+      - 'app/web/nav-glass.js'
+      - 'app/web/style.css'
+      - 'app/web/favicon*.png'
+      - 'app/web/situation-hero.jpg'
+      - 'app/main.py'
+      - 'app/api/agent_packages.py'
+      - 'app/services/agent_packages.py'
+      - 'app/services/public_results.py'
+      - 'public_test/**'
+      - 'official_resources/**'
+      - 'submission/**'
+      - 'scripts/build_static_site.py'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-miaosuan-cup-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout wargame-eval
+        uses: actions/checkout@v4
+
+      - name: Checkout miaosuan-cup Pages repo
+        uses: actions/checkout@v4
+        with:
+          repository: Zhoujie-SONG/miaosuan-cup
+          ref: main
+          ssh-key: ${{ secrets.PAGES_DEPLOY_KEY }}
+          path: pages_repo
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install build dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Build static site (preserving published results if present)
+        env:
+          SUBMISSION_EMAIL: ${{ vars.WARGAME_SUBMISSION_EMAIL }}
+        run: |
+          python scripts/build_static_site.py \
+            --out pages_repo \
+            --preserve-results \
+            --email "${SUBMISSION_EMAIL}"
+
+      - name: Push updated static site to miaosuan-cup
+        working-directory: pages_repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to deploy."
+            exit 0
+          fi
+          git commit -m "chore: sync static portal from wargame-eval@${GITHUB_SHA::7}"
+          git push origin main
