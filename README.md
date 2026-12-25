@@ -7,13 +7,54 @@
 <p align="center">人机混合大模型对抗赛</p>
 
 <p align="center">
+  <a href="#界面预览">界面预览</a> ·
   <a href="#本地启动">本地启动</a> ·
   <a href="#三赛道入口">三赛道入口</a> ·
   <a href="#分组开发与同步">分组开发与同步</a> ·
   <a href="#态势感知测评与成绩发布">测评与成绩发布</a>
 </p>
 
-![第五届庙算杯门户首页，含态势感知、对手和策略三个赛道入口](docs/images/portal-home.jpg)
+![第五届庙算杯门户首页，含态势感知、策略和智能体三个赛道入口](docs/images/portal-home.jpg)
+
+---
+
+## 界面预览
+
+### 01 态势感知赛道（亮 / 暗双模式 · 沉浸光感）
+
+- **沉浸光感磨砂界面**：全页采用半透明磨砂玻璃面板与高光描边，亮色 / 暗色双模式自适应，保留纯净背景；鼠标跟随微光严格限定于可点击组件（按钮、下载行、筛选下拉框与可点击表格行）。
+- **核心参赛闭环**：一键下载完整开发套件 / 公开样例题包 / 提交模板 / 官方规则包 / 接口说明；邮件提交弹窗按队伍名称与版本号生成主题、附件名和正文模板；排行榜按周一周期更新并支持历史记录筛选搜索。
+- **交互式四维画像与多队对比**：排行榜整行可点击勾选，0/1 队切换时雷达图位置锁定无抖动；选择 2～8 队后触发左表向右推拉与下方对比图同步向下展开动画，支持能力雷达图、综合分对比图及 SVG / PNG 导出。
+
+<table>
+  <tr>
+    <th width="50%">亮色模式（全页）</th>
+    <th width="50%">暗色模式（全页）</th>
+  </tr>
+  <tr>
+    <td><img src="docs/images/situation-light.jpg" alt="态势感知赛道亮色模式全页截图"></td>
+    <td><img src="docs/images/situation-dark.jpg" alt="态势感知赛道暗色模式全页截图"></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/images/situation-compare.jpg" alt="态势感知赛道多队对比雷达图、综合分对比与明细表">
+  <br>
+  <sub>多队对比展开视图：能力雷达图、综合分对比与对比明细表</sub>
+</p>
+
+### 02 策略赛道与 03 智能体赛道
+
+<table>
+  <tr>
+    <th width="50%">02 策略赛道（运筹帷幄）</th>
+    <th width="50%">03 多任务智能体赛道（智胜千里 · 预览）</th>
+  </tr>
+  <tr>
+    <td><img src="docs/images/strategy-track.jpg" alt="策略赛道页面截图"></td>
+    <td><img src="docs/images/opponent-track.jpg" alt="多任务智能体赛道预览截图"></td>
+  </tr>
+</table>
 
 ---
 
