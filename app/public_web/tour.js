@@ -14,6 +14,9 @@
   const hero = stage.querySelector('.hero');
   const masthead = stage.querySelector('.masthead');
   const dock = stage.querySelector('.track-dock');
+  const dockGlass = dock.querySelector('.track-dock-glass');
+  const dockBlur = dock.querySelector('.track-dock-blur');
+  let dockMetrics = null;
   let renderBoard, boardWidth, loading = false;
   let tourPaused = false;
   // Extract the bright valley mesh once at compact 640x360 (6.25x faster, GPU-scaled smoothly).
@@ -145,6 +148,16 @@
   }
   function measure() {
     boardWidth = art.clientWidth;
+    if (dockGlass && dockBlur) {
+      dockMetrics = {
+        stageW: stage.clientWidth,
+        stageH: stage.clientHeight,
+        x: dock.offsetLeft + dockGlass.clientLeft,
+        y: dock.offsetTop + dockGlass.clientTop,
+      };
+      dockBlur.style.width = `${dockMetrics.stageW}px`;
+      dockBlur.style.height = `${dockMetrics.stageH}px`;
+    }
     // Match the artwork to each chapter as its center passes the viewport center.
     stops = [0, ...chapters.map(section => {
       const {top, height} = section.getBoundingClientRect();
@@ -180,8 +193,6 @@
     const sweep = cinematic ? ramp(.05,.58) : 0;
     const away = cinematic && p >= .28;
     if (stage.inert !== away) stage.inert = away;
-    // Disable live backdrop-filter readback on the fading dock during scroll
-    stage.classList.toggle('is-scrolling-out', cinematic && p > .015);
     // Pause WebGL background shader immediately once leaving the hero
     if (window.__portalBg) {
       if (cinematic && p >= .03 && !tourPaused) {
@@ -192,15 +203,23 @@
         window.__portalBg.setPaused('tour', false);
       }
     }
+    const bgScale = cinematic ? (1.003 + .16 * ramp(0, .82)) : 1.003;
+    const dockTyVh = cinematic && exit > 0 ? exit * 5 : 0;
     mesh.style.opacity = cinematic ? .36*ramp(.05,.28)*(1-ramp(.34,.62)) : 0;
     hero.style.opacity = masthead.style.opacity = 1-exit;
     hero.style.transform = cinematic ? `translate3d(0,${(-exit*7).toFixed(2)}vh,0)` : '';
     dock.style.opacity = exit > 0 ? 1-ramp(.01,.28)*Number(cinematic) : '';
-    dock.style.transform = cinematic && exit > 0 ? `translate3d(0,${(exit*5).toFixed(2)}vh,0)` : '';
+    dock.style.transform = dockTyVh ? `translate3d(0,${dockTyVh.toFixed(2)}vh,0)` : '';
     cue.style.opacity = 1-ramp(0,.16);
     bridge.style.opacity = 1.1*sweep*(1-sweep);
     bridge.style.transform = `translate3d(0,${-44*sweep}vh,0) scaleX(${.3+1.1*sweep})`;
-    backdrop.style.transform = cinematic ? `scale(${(1.003+.16*ramp(0,.82)).toFixed(4)})` : '';
+    backdrop.style.transform = cinematic ? `scale(${bgScale.toFixed(4)})` : '';
+    if (dockBlur && dockMetrics) {
+      const dockTyPx = dockTyVh * innerHeight / 100;
+      const tx = (dockMetrics.stageW / 2) * (1 - bgScale) - dockMetrics.x;
+      const ty = (dockMetrics.stageH / 2) * (1 - bgScale) - dockMetrics.y - dockTyPx;
+      dockBlur.style.transform = `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) scale(${bgScale.toFixed(4)})`;
+    }
     backdrop.style.visibility = cinematic && p >= .62 ? 'hidden' : '';
     const sceneAlpha = cinematic ? ramp(.06,.60) : ramp(.28,.92);
     scene.classList.toggle('is-visible', sceneAlpha > .005);

@@ -35,13 +35,8 @@ body { height: auto; background: #03060b; }
 @media (min-width: 861px) and (min-height: 640px) and (aspect-ratio > 1/1) and (prefers-reduced-motion: no-preference) {
   .stage { position: sticky; top: 0; }
   .stage-bg { will-change: transform; }
-  /* Never put will-change on .track-dock: it creates a Backdrop Root that breaks .track-dock-glass backdrop-filter! */
+  /* Keep static pre-baked blur on .track-dock-glass continuously visible during scroll. */
   .stage .hero, .stage .masthead { will-change: transform, opacity; }
-  .stage.is-scrolling-out .track-dock-glass {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: rgb(11 23 37 / 46%);
-  }
   .stage[inert] .track-dock, .stage[inert] .hero, .stage[inert] .tour-cue { visibility: hidden; }
   .tour-art { will-change: transform, opacity; }
 }
