@@ -41,7 +41,19 @@
   }
 
   const percent = n => Number.isFinite(n) ? (n * 100).toFixed(2) + '%' : '—';
-  const score = row => element('span', Number.isFinite(row.score) ? row.score.toFixed(2) : '—', 'table-score');
+  const score = row => {
+    const val = Number.isFinite(row.score) ? row.score : null;
+    const cell = element('span', null, 'score-cell');
+    cell.append(element('span', val !== null ? val.toFixed(2) : '—', 'table-score'));
+    if (val !== null) {
+      const track = element('span', null, 'score-track');
+      const fill = element('span', null, 'score-fill');
+      fill.style.width = Math.max(4, Math.min(100, val)).toFixed(1) + '%';
+      track.append(fill);
+      cell.append(track);
+    }
+    return cell;
+  };
   const rates = row => dimensions.map(([key]) => percent(row.dimensions?.[key]?.accuracy));
   const identity = row => [row.team, row.version, row.model].filter(Boolean).join(' · ');
   const timeOrder = row => Date.parse(row.completed_at) || 0;
@@ -129,16 +141,9 @@
       let rank = 0;
       const items = leaders.map((row, i) => {
         if (i === 0 || row.score !== leaders[i - 1].score) rank = i + 1;
-        const team = element('button', row.team, 'portrait-link');
-        team.type = 'button';
-        team.setAttribute('aria-label', '查看' + row.team + '的四维画像');
-        team.addEventListener('click', () => {
-          selected.clear();
-          selected.add(row.id);
-          updateChecks();
-          renderComparison();
-        });
-        return [checkbox(row), rank, team, row.version, score(row), ...rates(row)];
+        const badge = element('span', rank, rank <= 3 ? 'rank-badge rank-' + rank : 'rank-badge');
+        const team = element('span', row.team, 'team-label');
+        return [checkbox(row), badge, team, row.version, score(row), ...rates(row)];
       });
       el('ranking-table').replaceChildren(table(
         ['对比', '排名', '队伍', '版本', '综合分 / 100', ...dimensions.map(d => d[1])], items
@@ -163,6 +168,23 @@
       box.disabled = !box.checked && selected.size >= limit;
       box.closest('tr').classList.toggle('comparison-picked', box.checked);
     }
+    const layout = document.querySelector('.ranking-layout');
+    if (layout) layout.classList.toggle('is-single-pick', selected.size === 1);
+    const guide = el('ranking-rule');
+    if (guide) {
+      guide.classList.toggle('guide-pill', true);
+      guide.classList.toggle('is-active', selected.size >= 1);
+      guide.replaceChildren();
+      if (selected.size === 0) {
+        guide.textContent = '点击任意行查看四维画像';
+      } else if (selected.size === 1) {
+        guide.append(element('span', null, 'guide-dot'), document.createTextNode('已选 1 队 · 再点任意行开始对比'));
+      } else {
+        guide.append(element('span', null, 'guide-dot'), document.createTextNode('已选 ' + selected.size + ' / ' + limit + ' 项对比中'));
+      }
+    }
+    const clearInline = el('clear-selection-inline');
+    if (clearInline) clearInline.hidden = selected.size < 2;
     el('jump-comparison').hidden = !selected.size;
     el('jump-comparison').textContent = selected.size === 1 ? '查看画像' : '查看对比（' + selected.size + '）';
     el('clear-selection').disabled = selected.size === 0;
@@ -570,14 +592,41 @@
     updateChecks();
     renderComparison();
   });
+  const clearInline = el('clear-selection-inline');
+  if (clearInline) {
+    clearInline.addEventListener('click', () => {
+      selected.clear();
+      updateChecks();
+      renderComparison();
+    });
+  }
   for (const id of ['ranking-table', 'history-table']) {
-    el(id).addEventListener('change', event => {
+    const host = el(id);
+    host.addEventListener('change', event => {
       const box = event.target;
       if (!(box instanceof HTMLInputElement) || box.type !== 'checkbox') return;
       if (box.checked && selected.size < limit) selected.add(box.value);
       else selected.delete(box.value);
       updateChecks();
       renderComparison();
+    });
+    // Cursor-following luminous glass spotlight across leaderboard & history rows
+    host.addEventListener('pointermove', event => {
+      const row = event.target.closest('tbody tr');
+      if (!row) return;
+      const rect = row.getBoundingClientRect();
+      row.style.setProperty('--rx', (event.clientX - rect.left).toFixed(1) + 'px');
+      row.style.setProperty('--ry', (event.clientY - rect.top).toFixed(1) + 'px');
+    });
+    // Allow clicking anywhere on a row (not just the tiny checkbox) to toggle selection
+    host.addEventListener('click', event => {
+      if (event.target.closest('input[type="checkbox"], a, button')) return;
+      const row = event.target.closest('tbody tr');
+      if (!row) return;
+      const box = row.querySelector('input[type="checkbox"]');
+      if (!box || box.disabled) return;
+      box.checked = !box.checked;
+      box.dispatchEvent(new Event('change', {bubbles: true}));
     });
   }
   load();
