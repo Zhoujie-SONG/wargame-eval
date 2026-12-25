@@ -174,12 +174,12 @@
     const sweep = cinematic ? ramp(.06,.56) : 0;
     const away = cinematic && p >= .28;
     if (stage.inert !== away) stage.inert = away;
-    // Pause WebGL background shader while hidden behind the tour layer to save GPU
+    // Pause WebGL background shader immediately once scrolling into the tour so GPU focuses on smooth transitions
     if (window.__portalBg) {
-      if (cinematic && p >= .38 && !tourPaused) {
+      if (cinematic && p >= .08 && !tourPaused) {
         tourPaused = true;
         window.__portalBg.setPaused('tour', true);
-      } else if ((!cinematic || p < .32) && tourPaused) {
+      } else if ((!cinematic || p < .05) && tourPaused) {
         tourPaused = false;
         window.__portalBg.setPaused('tour', false);
       }

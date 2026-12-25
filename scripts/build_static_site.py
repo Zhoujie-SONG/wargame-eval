@@ -44,6 +44,7 @@ ACTIVE_ASSET_FILES = (
     "home.js",
     "portal-bg.js",
     "portal-plate.webp",
+    "portal-blur.webp",
     "portal-drone.png",
     "portal-4k.webp",
     "portal-transition.css",
